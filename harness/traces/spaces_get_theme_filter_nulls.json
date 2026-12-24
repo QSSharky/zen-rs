@@ -1,0 +1,62 @@
+{
+    "scenario": "spaces_get_theme_filter_nulls",
+    "port": "get_theme",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1867-1880 (Q2480 -- getTheme). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_theme (:104). Cell: spaces_get_theme_filter_nulls -- the truthiness filter drops the null entry (undefined equiv.). Witness: zen_spaces_get_theme_tests.",
+    "facts": {},
+    "call": {
+        "colors": [
+            {
+                "c": "a",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            },
+            null,
+            {
+                "c": [
+                    1,
+                    2,
+                    3
+                ],
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            }
+        ],
+        "opacity": 0.5,
+        "texture": 0,
+        "texture_type": "grain"
+    },
+    "expected": {
+        "result": {
+            "kind": "gradient",
+            "gradient_colors": [
+                {
+                    "c": "a",
+                    "is_primary": false,
+                    "is_custom": false,
+                    "algorithm": "",
+                    "lightness": 50
+                },
+                {
+                    "c": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "is_primary": false,
+                    "is_custom": false,
+                    "algorithm": "",
+                    "lightness": 50
+                }
+            ],
+            "opacity": 0.5,
+            "texture": 0,
+            "texture_type": "grain"
+        },
+        "legs": []
+    }
+}

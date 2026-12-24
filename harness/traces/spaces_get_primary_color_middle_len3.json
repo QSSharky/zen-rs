@@ -1,0 +1,36 @@
+{
+    "scenario": "spaces_get_primary_color_middle_len3",
+    "port": "get_primary_color",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2384-2394 (Q2502 -- getPrimaryColor). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_primary_color (:151). Cell: spaces_get_primary_color_middle_len3 -- no primary + len 3: the MIDDLE (floor 3/2 = 1) entry. Witness: zen_spaces_get_primary_color_tests.",
+    "facts": {},
+    "call": {
+        "colors": [
+            {
+                "c": "a",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            },
+            {
+                "c": "b",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            },
+            {
+                "c": "c",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            }
+        ]
+    },
+    "expected": {
+        "result": "b",
+        "legs": []
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "scenario": "spaces_wrap_boundary_neighbourhood",
+    "port": "wrap",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1583-1591 (Q2460 -- wrap). Rust port rewritten-rust/src/zen/spaces/geometry.rs wrap (:99). Cell: spaces_wrap_boundary_neighbourhood -- the boundary epsilon: PI+1e-15 exceeds PI and wraps below -PI. Witness: zen_spaces_wrap_tests.",
+    "facts": {},
+    "call": {
+        "angle": 3.141592653589794
+    },
+    "expected": {
+        "result": -3.1415926535897922,
+        "legs": []
+    }
+}

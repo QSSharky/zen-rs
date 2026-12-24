@@ -1,0 +1,33 @@
+{
+    "scenario": "spaces_get_most_dominant_color_primary_rgb_passthrough",
+    "port": "get_most_dominant_color",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1981-1989 (Q2489 -- getMostDominantColor). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_most_dominant_color (:176). Cell: spaces_get_most_dominant_color_primary_rgb_passthrough -- the ARRAY primary c passes through (the typeof check). Witness: zen_spaces_get_most_dominant_color_tests.",
+    "facts": {},
+    "call": {
+        "colors": [
+            {
+                "c": [
+                    4,
+                    5,
+                    6
+                ],
+                "is_primary": true,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            }
+        ],
+        "accent_color_pref": "#a5552d",
+        "is_dark_mode": false,
+        "allow_transparency_on_sidebar": false
+    },
+    "expected": {
+        "result": [
+            4,
+            5,
+            6
+        ],
+        "legs": []
+    }
+}

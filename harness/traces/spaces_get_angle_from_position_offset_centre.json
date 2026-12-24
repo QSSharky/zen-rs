@@ -1,0 +1,21 @@
+{
+    "scenario": "spaces_get_angle_from_position_offset_centre",
+    "port": "get_angle_from_position",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1065-1070 (Q2433 -- getAngleFromPosition). Rust port rewritten-rust/src/zen/spaces/geometry.rs get_angle_from_position (:63). Cell: spaces_get_angle_from_position_offset_centre -- the delta-only dependence: centre (1,2) with position (5,-12) equals the origin pair (4,-14). Witness: zen_spaces_get_angle_from_position_tests.",
+    "facts": {},
+    "call": {
+        "position": [
+            5,
+            -12
+        ],
+        "center_position": [
+            1,
+            2
+        ]
+    },
+    "expected": {
+        "result": 285.94539590092285,
+        "legs": []
+    }
+}

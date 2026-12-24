@@ -1,0 +1,17 @@
+{
+    "scenario": "spaces_get_most_dominant_color_empty",
+    "port": "get_most_dominant_color",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1981-1989 (Q2489 -- getMostDominantColor). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_most_dominant_color (:176). Cell: spaces_get_most_dominant_color_empty -- the empty palette yields undefined (null). Witness: zen_spaces_get_most_dominant_color_tests.",
+    "facts": {},
+    "call": {
+        "colors": [],
+        "accent_color_pref": "#a5552d",
+        "is_dark_mode": false,
+        "allow_transparency_on_sidebar": false
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

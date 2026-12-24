@@ -1,0 +1,29 @@
+{
+    "scenario": "spaces_title_colors_white",
+    "port": "title_colors",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1966-1971 (Q2487 -- titleColors). Rust port rewritten-rust/src/zen/spaces/color_outputs.rs title_colors (:206). Cell: spaces_title_colors_white -- the white accent: the dark half stays saturated; the light half rides 12% (30.6 -> 31). Witness: zen_spaces_title_colors_tests.",
+    "facts": {},
+    "call": {
+        "accent_color": [
+            255,
+            255,
+            255
+        ]
+    },
+    "expected": {
+        "result": {
+            "light": [
+                31,
+                31,
+                31
+            ],
+            "dark": [
+                255,
+                255,
+                255
+            ]
+        },
+        "legs": []
+    }
+}

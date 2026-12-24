@@ -1,0 +1,23 @@
+{
+    "scenario": "spaces_get_theme_defaults",
+    "port": "get_theme",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1867-1880 (Q2480 -- getTheme). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_theme (:104). Cell: spaces_get_theme_defaults -- the defaults mirror: opacity 0.5, texture 0, textureType grain (kDefaultTexture). Witness: zen_spaces_get_theme_tests.",
+    "facts": {},
+    "call": {
+        "colors": [],
+        "opacity": 0.5,
+        "texture": 0,
+        "texture_type": "grain"
+    },
+    "expected": {
+        "result": {
+            "kind": "gradient",
+            "gradient_colors": [],
+            "opacity": 0.5,
+            "texture": 0,
+            "texture_type": "grain"
+        },
+        "legs": []
+    }
+}

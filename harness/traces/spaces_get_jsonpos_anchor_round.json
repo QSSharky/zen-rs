@@ -1,0 +1,15 @@
+{
+    "scenario": "spaces_get_jsonpos_anchor_round",
+    "port": "get_jsonpos",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:822-824 (Q2425 -- getJSONPos). Rust port rewritten-rust/src/zen/spaces/geometry.rs get_jsonpos (:31). Cell: spaces_get_jsonpos_anchor_round -- the anchor pair rounds 73.5/59.2 to 74/59 and serialises without spaces. Witness: zen_spaces_get_jsonpos_tests.",
+    "facts": {},
+    "call": {
+        "x": 73.5,
+        "y": 59.2
+    },
+    "expected": {
+        "result": "{\"x\":74,\"y\":59}",
+        "legs": []
+    }
+}

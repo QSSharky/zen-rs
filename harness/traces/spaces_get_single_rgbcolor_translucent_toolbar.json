@@ -1,0 +1,37 @@
+{
+    "scenario": "spaces_get_single_rgbcolor_translucent_toolbar",
+    "port": "get_single_rgbcolor",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1741-1747 (Q2471 -- getSingleRGBColor). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_single_rgbcolor (:208). Cell: spaces_get_single_rgbcolor_translucent_toolbar -- the toolbar+allow translucent branch: windowAlpha(0) = 0.35 (P5). Witness: zen_spaces_get_single_rgbcolor_tests.",
+    "facts": {
+        "color_to_rgba": {
+            "#fff": [
+                100.0,
+                150.0,
+                200.0
+            ]
+        }
+    },
+    "call": {
+        "color": {
+            "c": "#fff",
+            "is_primary": false,
+            "is_custom": false,
+            "algorithm": "",
+            "lightness": 50
+        },
+        "for_toolbar": true,
+        "allow_transparency_on_sidebar": true,
+        "can_be_transparent": false,
+        "layer_intensity": 0,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": "rgba(88, 130, 173, 0.35)",
+        "legs": []
+    }
+}

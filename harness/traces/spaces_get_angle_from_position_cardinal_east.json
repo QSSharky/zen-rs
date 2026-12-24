@@ -1,0 +1,21 @@
+{
+    "scenario": "spaces_get_angle_from_position_cardinal_east",
+    "port": "get_angle_from_position",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1065-1070 (Q2433 -- getAngleFromPosition). Rust port rewritten-rust/src/zen/spaces/geometry.rs get_angle_from_position (:63). Cell: spaces_get_angle_from_position_cardinal_east -- the +x cardinal anchors at 0 degrees. Witness: zen_spaces_get_angle_from_position_tests.",
+    "facts": {},
+    "call": {
+        "position": [
+            1,
+            0
+        ],
+        "center_position": [
+            0,
+            0
+        ]
+    },
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

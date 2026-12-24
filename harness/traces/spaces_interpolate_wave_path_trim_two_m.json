@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_interpolate_wave_path_trim_two_m",
+    "port": "interpolate_wave_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2508-2542 (Q2511 -- interpolateWavePath). Rust port rewritten-rust/src/zen/spaces/wave_path.rs interpolate_wave_path (:88). Cell: spaces_interpolate_wave_path_trim_two_m -- two M segments: no leading space, the trailing space trimmed (N5). Witness: zen_spaces_interpolate_wave_path_tests.",
+    "facts": {},
+    "call": {
+        "line_path": "M 0 27.3 L 100 27.3",
+        "sine_path": "M 0 27.3 C 33 0 66 54.6 100 27.3",
+        "sine_points": [
+            {
+                "type": "M",
+                "x": 1,
+                "y": 0
+            },
+            {
+                "type": "M",
+                "x": 2,
+                "y": 54.6
+            }
+        ],
+        "progress": 0.5
+    },
+    "expected": {
+        "result": "M 1 13.65 M 2 40.95",
+        "legs": []
+    }
+}

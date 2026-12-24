@@ -1,0 +1,15 @@
+{
+    "scenario": "spaces_get_jsonpos_negative_zero",
+    "port": "get_jsonpos",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:822-824 (Q2425 -- getJSONPos). Rust port rewritten-rust/src/zen/spaces/geometry.rs get_jsonpos (:31). Cell: spaces_get_jsonpos_negative_zero -- -0.5 rounds to NEGATIVE zero; JSON.stringify(-0) is 0. Witness: zen_spaces_get_jsonpos_tests.",
+    "facts": {},
+    "call": {
+        "x": -0.5,
+        "y": 2.5
+    },
+    "expected": {
+        "result": "{\"x\":0,\"y\":3}",
+        "legs": []
+    }
+}

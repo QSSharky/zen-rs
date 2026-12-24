@@ -1,0 +1,29 @@
+{
+    "scenario": "spaces_title_colors_probe",
+    "port": "title_colors",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1966-1971 (Q2487 -- titleColors). Rust port rewritten-rust/src/zen/spaces/color_outputs.rs title_colors (:206). Cell: spaces_title_colors_probe -- the probe family: 3.6/7.2/10.8 round to 4/7/11 light; 228.0/231.6/235.2 to 228/232/235 dark. Witness: zen_spaces_title_colors_tests.",
+    "facts": {},
+    "call": {
+        "accent_color": [
+            30,
+            60,
+            90
+        ]
+    },
+    "expected": {
+        "result": {
+            "light": [
+                4,
+                7,
+                11
+            ],
+            "dark": [
+                228,
+                232,
+                235
+            ]
+        },
+        "legs": []
+    }
+}

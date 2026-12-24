@@ -1,0 +1,43 @@
+{
+    "scenario": "spaces_get_primary_color_middle_len4",
+    "port": "get_primary_color",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2384-2394 (Q2502 -- getPrimaryColor). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_primary_color (:151). Cell: spaces_get_primary_color_middle_len4 -- no primary + len 4: floor(4/2) = 2 -- the EVEN split takes the upper-middle. Witness: zen_spaces_get_primary_color_tests.",
+    "facts": {},
+    "call": {
+        "colors": [
+            {
+                "c": "a",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            },
+            {
+                "c": "b",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            },
+            {
+                "c": "c",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            },
+            {
+                "c": "d",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            }
+        ]
+    },
+    "expected": {
+        "result": "c",
+        "legs": []
+    }
+}

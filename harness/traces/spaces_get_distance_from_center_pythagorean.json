@@ -1,0 +1,21 @@
+{
+    "scenario": "spaces_get_distance_from_center_pythagorean",
+    "port": "get_distance_from_center",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1072-1076 (Q2434 -- getDistanceFromCenter). Rust port rewritten-rust/src/zen/spaces/geometry.rs get_distance_from_center (:77). Cell: spaces_get_distance_from_center_pythagorean -- the 3-4-5 triple renders exactly. Witness: zen_spaces_get_distance_from_center_tests.",
+    "facts": {},
+    "call": {
+        "position": [
+            3,
+            4
+        ],
+        "center_position": [
+            0,
+            0
+        ]
+    },
+    "expected": {
+        "result": 5,
+        "legs": []
+    }
+}

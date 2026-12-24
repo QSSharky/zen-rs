@@ -1,0 +1,39 @@
+{
+    "scenario": "spaces_get_theme_parameter_passthrough",
+    "port": "get_theme",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1867-1880 (Q2480 -- getTheme). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_theme (:104). Cell: spaces_get_theme_parameter_passthrough -- the opacity/texture/textureType parameters ride verbatim (the kTextures literal domain). Witness: zen_spaces_get_theme_tests.",
+    "facts": {},
+    "call": {
+        "colors": [
+            {
+                "c": "a",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            }
+        ],
+        "opacity": 0.7,
+        "texture": 3.5,
+        "texture_type": "sand"
+    },
+    "expected": {
+        "result": {
+            "kind": "gradient",
+            "gradient_colors": [
+                {
+                    "c": "a",
+                    "is_primary": false,
+                    "is_custom": false,
+                    "algorithm": "",
+                    "lightness": 50
+                }
+            ],
+            "opacity": 0.7,
+            "texture": 3.5,
+            "texture_type": "sand"
+        },
+        "legs": []
+    }
+}

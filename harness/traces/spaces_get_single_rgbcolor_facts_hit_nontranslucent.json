@@ -1,0 +1,37 @@
+{
+    "scenario": "spaces_get_single_rgbcolor_facts_hit_nontranslucent",
+    "port": "get_single_rgbcolor",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1741-1747 (Q2471 -- getSingleRGBColor). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_single_rgbcolor (:208). Cell: spaces_get_single_rgbcolor_facts_hit_nontranslucent -- the facts-hit triple composites at layerAlpha(1) = 0.88 over the dark underlay (P3). Witness: zen_spaces_get_single_rgbcolor_tests.",
+    "facts": {
+        "color_to_rgba": {
+            "rgb(100, 150, 200)": [
+                100.0,
+                150.0,
+                200.0
+            ]
+        }
+    },
+    "call": {
+        "color": {
+            "c": "rgb(100, 150, 200)",
+            "is_primary": false,
+            "is_custom": false,
+            "algorithm": "",
+            "lightness": 50
+        },
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": false,
+        "layer_intensity": 1,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": "rgb(90, 134, 178)",
+        "legs": []
+    }
+}

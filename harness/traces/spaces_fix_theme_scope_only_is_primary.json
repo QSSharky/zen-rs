@@ -1,0 +1,41 @@
+{
+    "scenario": "spaces_fix_theme_scope_only_is_primary",
+    "port": "fix_theme",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2302-2312 (Q2495 -- fixTheme). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs fix_theme (:132). Cell: spaces_fix_theme_scope_only_is_primary -- the mutation touches ONLY isPrimary: isCustom and the opacity ride unchanged. Witness: zen_spaces_fix_theme_tests.",
+    "facts": {},
+    "call": {
+        "theme": {
+            "gradient_colors": [
+                {
+                    "c": "a",
+                    "is_primary": false,
+                    "is_custom": true,
+                    "algorithm": "",
+                    "lightness": 50
+                }
+            ],
+            "opacity": 0.7,
+            "texture": 0,
+            "texture_type": "grain"
+        }
+    },
+    "expected": {
+        "result": {
+            "kind": "gradient",
+            "gradient_colors": [
+                {
+                    "c": "a",
+                    "is_primary": true,
+                    "is_custom": true,
+                    "algorithm": "",
+                    "lightness": 50
+                }
+            ],
+            "opacity": 0.7,
+            "texture": 0,
+            "texture_type": "grain"
+        },
+        "legs": []
+    }
+}

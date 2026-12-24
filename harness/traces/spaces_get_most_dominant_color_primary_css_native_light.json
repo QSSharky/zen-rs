@@ -1,0 +1,36 @@
+{
+    "scenario": "spaces_get_most_dominant_color_primary_css_native_light",
+    "port": "get_most_dominant_color",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1981-1989 (Q2489 -- getMostDominantColor). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_most_dominant_color (:176). Cell: spaces_get_most_dominant_color_primary_css_native_light -- the STRING primary c is REPLACED by the native accent (the fresh-cache hex branch, light mode). Witness: zen_spaces_get_most_dominant_color_tests.",
+    "facts": {},
+    "call": {
+        "colors": [
+            {
+                "c": "a",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            },
+            {
+                "c": "custom",
+                "is_primary": true,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            }
+        ],
+        "accent_color_pref": "#a5552d",
+        "is_dark_mode": false,
+        "allow_transparency_on_sidebar": false
+    },
+    "expected": {
+        "result": [
+            165,
+            85,
+            45
+        ],
+        "legs": []
+    }
+}

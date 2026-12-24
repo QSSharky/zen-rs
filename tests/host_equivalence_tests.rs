@@ -1331,11 +1331,36 @@ fn recorded_traces_all_match() {
     // scalars/arrays/strings + the solve {color, alpha} object + the
     // overlay 64-strip arrays; legs EMPTY for the pure ports; TOTAL
     // 310 checks). Every scenario MATCHES the pinned observable.
+    // INTEGRATION-184: spaces-theme cluster slice 2a x14 -- the
+    // FOURTEEN pub free-function ports of the
+    // ZenGradientGenerator.mjs theme/geometry/output surface
+    // (getJSONPos Q2425 / getAngleFromPosition Q2433 /
+    // getDistanceFromCenter Q2434 / wrap Q2460 -- geometry.rs;
+    // parseSinePath Q2395 / interpolateWavePath Q2511 --
+    // wave_path.rs; getTheme Q2480 / fixTheme Q2495 /
+    // getPrimaryColor Q2502 / getMostDominantColor Q2489 /
+    // getSingleRGBColor Q2471 -- theme_structure.rs; titleColors
+    // Q2487 / toolbarTextStyles Q2488 / getBrowserBg Q2477 --
+    // color_outputs.rs). The hsl/rgb/hue triad (Q2419/Q2420/
+    // Q2421) stays DEFERRED: the originals are MODULE-PRIVATE fns
+    // (gradient_generator.rs :51/:77/:100) -- a wire call would
+    // require editing src/zen/ (the forbidden lib-crate surface);
+    // the zen_gradient_generator_* bins cover them. The ports live
+    // in geometry.rs (:31/:63/:77/:99) + wave_path.rs (:88/:206) +
+    // theme_structure.rs (:104/:132/:151/:176/:208) +
+    // color_outputs.rs (:206/:240/:270). Witness: the FOURTEEN
+    // family bins (they ARE the contract table; 104 tests); the
+    // generator pins the replica against the bins (151 pin checks)
+    // and the emitted cells cross-check it (73 -- the observables:
+    // the result scalars/arrays/strings/objects; legs EMPTY for the
+    // pure ports; the native-accent seam cross-pinned by the
+    // b145/native_accent family traces; TOTAL 224 checks). Every
+    // scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4559,
-        "the recorded slice covers four thousand five hundred fifty-nine scenarios"
+        4632,
+        "the recorded slice covers four thousand six hundred thirty-two scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1358,7 +1383,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4559; divergence 0; unsupported 0; total 4559"),
+        report.contains("summary: match 4632; divergence 0; unsupported 0; total 4632"),
         "the summary counts: {report}"
     );
     for spec in &specs {

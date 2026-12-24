@@ -1,0 +1,17 @@
+{
+    "scenario": "spaces_interpolate_wave_path_empty_below_half",
+    "port": "interpolate_wave_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2508-2542 (Q2511 -- interpolateWavePath). Rust port rewritten-rust/src/zen/spaces/wave_path.rs interpolate_wave_path (:88). Cell: spaces_interpolate_wave_path_empty_below_half -- the empty point set below 0.5 returns the RAW line path (E1). Witness: zen_spaces_interpolate_wave_path_tests.",
+    "facts": {},
+    "call": {
+        "line_path": "M 0 27.3 L 100 27.3",
+        "sine_path": "M 0 27.3 C 33 0 66 54.6 100 27.3",
+        "sine_points": [],
+        "progress": 0.3
+    },
+    "expected": {
+        "result": "M 0 27.3 L 100 27.3",
+        "legs": []
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "scenario": "spaces_get_jsonpos_ties_toward_pos_inf",
+    "port": "get_jsonpos",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:822-824 (Q2425 -- getJSONPos). Rust port rewritten-rust/src/zen/spaces/geometry.rs get_jsonpos (:31). Cell: spaces_get_jsonpos_ties_toward_pos_inf -- the half-ties round toward +Infinity (2.5 -> 3, 1.5 -> 2). Witness: zen_spaces_get_jsonpos_tests.",
+    "facts": {},
+    "call": {
+        "x": 2.5,
+        "y": 1.5
+    },
+    "expected": {
+        "result": "{\"x\":3,\"y\":2}",
+        "legs": []
+    }
+}

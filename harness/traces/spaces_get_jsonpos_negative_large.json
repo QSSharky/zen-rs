@@ -1,0 +1,15 @@
+{
+    "scenario": "spaces_get_jsonpos_negative_large",
+    "port": "get_jsonpos",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:822-824 (Q2425 -- getJSONPos). Rust port rewritten-rust/src/zen/spaces/geometry.rs get_jsonpos (:31). Cell: spaces_get_jsonpos_negative_large -- the negative large coordinate keeps the sign on the digit run. Witness: zen_spaces_get_jsonpos_tests.",
+    "facts": {},
+    "call": {
+        "x": -1e+20,
+        "y": 0
+    },
+    "expected": {
+        "result": "{\"x\":-100000000000000000000,\"y\":0}",
+        "legs": []
+    }
+}

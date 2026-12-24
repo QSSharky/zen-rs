@@ -1,0 +1,14 @@
+{
+    "scenario": "spaces_wrap_zero",
+    "port": "wrap",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1583-1591 (Q2460 -- wrap). Rust port rewritten-rust/src/zen/spaces/geometry.rs wrap (:99). Cell: spaces_wrap_zero -- the in-range zero passes through. Witness: zen_spaces_wrap_tests.",
+    "facts": {},
+    "call": {
+        "angle": 0
+    },
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

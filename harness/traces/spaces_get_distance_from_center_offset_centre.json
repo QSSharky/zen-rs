@@ -1,0 +1,21 @@
+{
+    "scenario": "spaces_get_distance_from_center_offset_centre",
+    "port": "get_distance_from_center",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1072-1076 (Q2434 -- getDistanceFromCenter). Rust port rewritten-rust/src/zen/spaces/geometry.rs get_distance_from_center (:77). Cell: spaces_get_distance_from_center_offset_centre -- the delta-only dependence on the (4,-14) offset pair. Witness: zen_spaces_get_distance_from_center_tests.",
+    "facts": {},
+    "call": {
+        "position": [
+            5,
+            -12
+        ],
+        "center_position": [
+            1,
+            2
+        ]
+    },
+    "expected": {
+        "result": 14.560219778561036,
+        "legs": []
+    }
+}

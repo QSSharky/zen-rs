@@ -12925,6 +12925,69 @@ Q2481/Q2482/Q2483). Первым шагом разведки — JS-строки
 реестра (кандидат bare snake_case + префиксы spaces_*),
 leg-конвенции по бинам-свидетелям.
 
+(батч INTEGRATION-184 от 2026-12-24; spaces-theme кластер —
+слайс 2a — geometry/wave/theme/output-поверхность
+ZenGradientGenerator.mjs): ЧЕТЫРНАДЦАТЬ pub free-function
+портов. geometry.rs: getJSONPos Q2425 / getAngleFromPosition
+Q2433 / getDistanceFromCenter Q2434 / wrap Q2460 —
+:31/:63/:77/:99; wave_path.rs: parseSinePath Q2395 /
+interpolateWavePath Q2511 — :206/:88; theme_structure.rs:
+getTheme Q2480 / fixTheme Q2495 / getPrimaryColor Q2502 /
+getMostDominantColor Q2489 / getSingleRGBColor Q2471 —
+:104/:132/:151/:176/:208; color_outputs.rs: titleColors
+Q2487 / toolbarTextStyles Q2488 / getBrowserBg Q2477 —
+:206/:240/:270; порты — src/zen/spaces/. DEFER-триада
+зафиксирована (прецедент b182): hslToRgb Q2419 / rgbToHsl
+Q2420 / hueToRgb Q2421 — MODULE-PRIVATE fn
+(gradient_generator.rs :51/:77/:100) — wire-вызов невозможен
+без правки src/zen/ (запрещённая lib-поверхность); покрыты
+zen_gradient_generator_* бинами. Слайс 2b (b185) — четыре
+seam-порта: getGradient Q2476 (gradient_pipeline),
+updateNoise Q2481 / setGrainLayer Q2482 / strength Q2483
+(noise/grain). Witness-бины — ЧЕТЫРНАДЦАТЬ zen_spaces_*
+(104 теста: parse_sine_path 13, остальные по 7). Wire-префикс
+— bare snake_case ключи (семейная конвенция: wired-соседи
+luminance / contrast_ratio / blend_colors); префиксы трасс
+spaces_<порт>_* — все свободны (пограничное spaces_get_gradient_*
+— ДРУГОЙ порт get_gradient_for_workspace).
+
+Швы слайса — ДВА: get_most_dominant_color — NativeAccent
+host-адаптер (hex-ветка выводится заново: "#ff8800" light ->
+[255, 136, 0]; dark blend p=40 -> [55, 29, 16]; "#a5552d"
+dark -> [66, 34, 18]; AccentColor/facts-ветка НЕ выводится заново
+— кросс-пинится трейсами b145/native_accent family);
+get_single_rgbcolor — ColorFacts-адаптер (to_rgb_seam;
+unrecorded имя -> [0, 0, 0] fallback).
+
+Особенности трейсов: NaN-ноги UNREPRESENTABLE (serde_json
+отвергает NaN-литералы — прецедент format_time; NaN-пины
+остаются в бинах); лимит домена экспонент (JS "1e-7" vs Rust
+"0.0000001" — FINDINGS B093; ячейка N2 пинит RUST-значение);
+Theme рендерится Rust-именами полей (kind — OUTPUT-константа
+порта "gradient" — прецедент migration_utils; fix_theme-вызов
+несёт только mutable-домен); WavePoint — JS object-форма
+({type, x, y} / {type, x1..y}); texture_type — kTextures
+литеральный домен (none/grain/sand/denim/tweed), вне-домен
+панькает на wire-границе.
+
+Генератор: 151 пинов + 73 ячейки = 224 проверки; три
+итерации до чистоты (литерал texture_type вне домена —
+"noise" -> "sand"; форма fix_theme-вызова — kind есть
+OUTPUT-константа; диспетчер раннеров — унифицированная
+сигнатура (call, facts)); трейсы PURE ASCII. quick чист
+по бейслайнам: 120 check-варнингов, 192 clippy, eq_op 2 —
+варнинг-бейслайны НЕ сдвинулись; харнес 2/2 (4632/4632) — все 73
+новых MATCH; witness 104/104 (14 бинов); wire-код — одна
+коллизия имён: render_gradient_color уже определён в :818
+(Action::CreateDot батч) — дубликат удалён,
+render_gradient_value сохранён; dup — отдельным вызовом
+ПОСЛЕ доков; полный сьёт — дельта к b183 ОЖИДАЕТСЯ НУЛЕВАЯ:
+11970 / 0 @ 1432 (73 новых файлов — СЦЕНАРИИ, тест-функции
+не прибавляются).
+
+Слайс подведён — четырнадцать портов в 73 ячейках; DEFER-
+триада зафиксирована; слайс 2b (b185) — четыре seam-порта.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

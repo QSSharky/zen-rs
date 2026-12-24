@@ -1,0 +1,14 @@
+{
+    "scenario": "spaces_wrap_negative_ten",
+    "port": "wrap",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1583-1591 (Q2460 -- wrap). Rust port rewritten-rust/src/zen/spaces/geometry.rs wrap (:99). Cell: spaces_wrap_negative_ten -- the mirror pin: -10 rad wraps to +2.566.... Witness: zen_spaces_wrap_tests.",
+    "facts": {},
+    "call": {
+        "angle": -10
+    },
+    "expected": {
+        "result": 2.5663706143591725,
+        "legs": []
+    }
+}

@@ -10275,6 +10275,103 @@ b182 ОЖИДАЕТСЯ НУЛЕВАЯ: 11970 / 0 @ 1432 (60 новых файл
 Слайс подведён — семнадцать портов в 60 ячейках; compositeExact
 впервые wired hand-fixture-слайсом (DEFER-пометка в шапке
 spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
+
+## Срез 157 (INTEGRATION-184): spaces-theme кластер — слайс 2a —
+geometry / wave_path / theme_structure / color_outputs
+Слайс 2a — ЧЕТЫРНАДЦАТЬ pub free-function портов
+theme/geometry/output-поверхности ZenGradientGenerator.mjs.
+geometry.rs: getJSONPos Q2425 :822-824 / getAngleFromPosition
+Q2433 :1065-1070 / getDistanceFromCenter Q2434 :1072-1076 /
+wrap Q2460 :1583-1591 — Rust :31/:63/:77/:99. wave_path.rs:
+parseSinePath Q2395 :101-137 / interpolateWavePath Q2511
+:2508-2542 — Rust :206/:88. theme_structure.rs: getTheme
+Q2480 :1867-1880 / fixTheme Q2495 :2302-2312 / getPrimaryColor
+Q2502 :2384-2394 / getMostDominantColor Q2489 :1981-1989 /
+getSingleRGBColor Q2471 :1741-1747 — Rust :104/:132/:151/
+:176/:208. color_outputs.rs: titleColors Q2487 :1966-1971 /
+toolbarTextStyles Q2488 :1975-1978 / getBrowserBg Q2477
+:1782-1795 — Rust :206/:240/:270.
+
+DEFER-триада зафиксирована (прецедент b182): hslToRgb Q2419 /
+rgbToHsl Q2420 / hueToRgb Q2421 — MODULE-PRIVATE fn в
+gradient_generator.rs :51/:77/:100 — wire-вызов невозможен
+без правки src/zen/ (запрещённая lib-crate поверхность);
+покрыты zen_gradient_generator_* бинами.
+
+Слайс 2b (INTEGRATION-185) — четыре seam/pipeline порта:
+getGradient Q2476 (gradient_pipeline), updateNoise Q2481 /
+setGrainLayer Q2482 / strength Q2483 (noise/grain).
+
+Witness-контракт — ЧЕТЫРНАДЦАТЬ бинов (они И ЕСТЬ контрактная
+таблица): 104 теста (parse_sine_path — 13, остальные — по 7).
+Генератор: 151 пинов из bin-тестов + 73 emitted-ячейки = 224
+проверки. Legs ПУСТЫ у всех ЧЕТЫРНАДЦАТИ; у слайса ДВА шва:
+get_most_dominant_color — native-accent резолвер (NativeAccent
+host-адаптер; hex-ветка выводится заново, AccentColor/facts-ветка
+кросс-пинится трейсами b145/native_accent family),
+get_single_rgbcolor — color_to_rgb facts (ColorFacts-адаптер).
+
+RESULT-формы: get_jsonpos / interpolate_wave_path /
+toolbar_text_styles / get_browser_bg — СТРОКИ (собственная
+сериализация порта, VERBATIM-шаблоны); get_angle_from_position
+/ get_distance_from_center / wrap — json_f64-скаляры;
+parse_sine_path — массив объектов {type, x, y} / {type, x1,
+y1, x2, y2, x, y} (JS-форма); get_theme / fix_theme — Theme-
+объект с Rust-именами полей (kind/gradient_colors/opacity/
+texture/texture_type — прецедент migration_utils; kind —
+OUTPUT-константа порта "gradient" — getTheme :1873; fix_theme-
+вызов несёт только mutable-домен); get_primary_color — c-union
+(строка/массив) или null; get_most_dominant_color — [f64; 3]
+или null; get_single_rgbcolor — c-union (non-custom-путь
+ВСЕГДА Css); title_colors — {light, dark}.
+
+Особенности (записаны, НЕ починены): (1) NaN-ноги
+UNREPRESENTABLE в трейсах — JSON не несёт NaN (serde_json
+отвергает NaN-литералы даже в call — прецедент format_time);
+NaN-пины остаются в бинах (грамматики "1.2.3" и "-" в
+parse_sine_path; NaN-позиции в angle); (2) лимит домена
+экспонент — JS String(1e-7) = "1e-7" vs Rust Display =
+"0.0000001" (FINDINGS B093); трейсы держат совпадающий домен
+(ячейка N2 пинит RUST-значение); (3) native-accent — hex-
+ветка: "#ff8800" light -> [255, 136, 0]; dark blend([137, 73,
+41], [0, 0, 0], 40) = [55, 29, 16]; "#a5552d" dark -> [66,
+34, 18]; (4) facts — unrecorded имя -> [0, 0, 0] fallback
+(P4); non-custom ВСЕГДА colorStop(to_rgb, alpha_scale = 1.0);
+(5) toolbar_text_styles — Rust-шов сворачивает style MAP
+--toolbox-textcolor в строку значения (документированный шов
+порта); (6) get_browser_bg — platform-сравнение CASE-
+SENSITIVE (=== "linux": "LINUX" и "Linux " -> transparent);
+(7) interpolate_wave_path — L-кейс печатает RAW y (без
+интерполяции — квирк I1); пороги 0.001/0.999 INCLUSIVE;
+финальный trim схлопывает хвостовые пробелы; (8)
+parse_sine_path — голое M без class run ("ML3,4" -> один L —
+квирк R6); пустой токен -> Number("") = 0 (квирк R3); C-guard
+len >= 6 && len % 6 === 0; (9) fix_theme — мутация трогает
+ТОЛЬКО is_primary; JS мутирует на месте и возвращает тот же
+объект — трейс несёт value-форму; (10) get_theme —
+truthiness-фильтр дропает None (undefined/null-эквивалент);
+all-null -> [].
+
+Метрики: трейсы 4559 -> 4632 (+73); cp 129.68%; DONE 1469 /
+NS 1364; остаток 1217 — инвариантен. Инциденты: генератор —
+три итерации до чистоты (литерал texture_type вне домена
+kTextures — "noise" -> "sand"; форма fix_theme-вызова — kind
+есть OUTPUT-константа порта; диспетчер раннеров —
+унифицированная сигнатура (call, facts)), 224/224 проверки,
+трейсы PURE ASCII; wire-код — одна коллизия имён:
+render_gradient_color уже определён в :818 (Action::CreateDot
+батч) — дубликат удалён, render_gradient_value сохранён (нужен
+get_primary_color / get_single_rgbcolor); quick чист (check
+120 = baseline, clippy 192 = baseline — футер «192 warnings
+emitted» авторитетен, eq_op 2 — бейслайны НЕ дрейфуют);
+харнес 2/2 (4632/4632) — все 73 новых MATCH; witness 104/104
+(14 бинов); dup — отдельным вызовом ПОСЛЕ доков; полный сьёт
+— дельта к b183 ОЖИДАЕТСЯ НУЛЕВАЯ: 11970 / 0 @ 1432 (73
+новых файлов — СЦЕНАРИИ, тест-функции не прибавляются).
+
+Слайс подведён — четырнадцать портов в 73 ячейках; DEFER-
+триада зафиксирована (hsl/rgb/hue — module-private, покрыты
+бинами); слайс 2b (b185) — четыре seam-порта.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -13333,6 +13430,11 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | spaces_editing_workspace_id_empty | editing_workspace_id | hand-fixture | match |
 | spaces_editing_workspace_id_null | editing_workspace_id | oracle | match |
 | spaces_editing_workspace_id_uuid | editing_workspace_id | hand-fixture | match |
+| spaces_fix_theme_empty_no_crash | fix_theme | hand-fixture | match |
+| spaces_fix_theme_existing_primary_untouched | fix_theme | hand-fixture | match |
+| spaces_fix_theme_no_primary_sets_first | fix_theme | hand-fixture | match |
+| spaces_fix_theme_scope_only_is_primary | fix_theme | hand-fixture | match |
+| spaces_fix_theme_single_entry | fix_theme | hand-fixture | match |
 | spaces_get_accent_color_for_ui_a1_dark_early_return | get_accent_color_for_ui | hand-fixture | match |
 | spaces_get_accent_color_for_ui_a2_grayscale_early_return | get_accent_color_for_ui | hand-fixture | match |
 | spaces_get_accent_color_for_ui_a3_light_blend_042 | get_accent_color_for_ui | hand-fixture | match |
@@ -13341,6 +13443,17 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | spaces_get_accent_color_for_ui_a6_negative_hue_wrap | get_accent_color_for_ui | hand-fixture | match |
 | spaces_get_accent_color_for_ui_a7_near_black_round_edge | get_accent_color_for_ui | hand-fixture | match |
 | spaces_get_accent_color_for_ui_a8_inert_bytes_dark | get_accent_color_for_ui | hand-fixture | match |
+| spaces_get_angle_from_position_cardinal_east | get_angle_from_position | hand-fixture | match |
+| spaces_get_angle_from_position_cardinal_north | get_angle_from_position | hand-fixture | match |
+| spaces_get_angle_from_position_cardinal_south | get_angle_from_position | hand-fixture | match |
+| spaces_get_angle_from_position_diagonal_ne | get_angle_from_position | hand-fixture | match |
+| spaces_get_angle_from_position_offset_centre | get_angle_from_position | hand-fixture | match |
+| spaces_get_browser_bg_case_sensitive | get_browser_bg | hand-fixture | match |
+| spaces_get_browser_bg_opaque_dark | get_browser_bg | hand-fixture | match |
+| spaces_get_browser_bg_opaque_light | get_browser_bg | hand-fixture | match |
+| spaces_get_browser_bg_transparent_dark | get_browser_bg | hand-fixture | match |
+| spaces_get_browser_bg_transparent_light_linux | get_browser_bg | hand-fixture | match |
+| spaces_get_browser_bg_transparent_light_other | get_browser_bg | hand-fixture | match |
 | spaces_get_color_from_position_angle_wrap_negative | get_color_from_position | hand-fixture | match |
 | spaces_get_color_from_position_blackwhite_member_written | get_color_from_position | hand-fixture | match |
 | spaces_get_color_from_position_center_negative_distance | get_color_from_position | hand-fixture | match |
@@ -13349,6 +13462,10 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | spaces_get_color_from_position_no_wrap_at_180 | get_color_from_position | hand-fixture | match |
 | spaces_get_color_from_position_rect_left_top_unread | get_color_from_position | hand-fixture | match |
 | spaces_get_color_from_position_white_boundary | get_color_from_position | hand-fixture | match |
+| spaces_get_distance_from_center_family | get_distance_from_center | hand-fixture | match |
+| spaces_get_distance_from_center_offset_centre | get_distance_from_center | hand-fixture | match |
+| spaces_get_distance_from_center_origin | get_distance_from_center | hand-fixture | match |
+| spaces_get_distance_from_center_pythagorean | get_distance_from_center | hand-fixture | match |
 | spaces_get_gradient_for_workspace_d10_absent_theme | get_gradient_for_workspace | hand-fixture | match |
 | spaces_get_gradient_for_workspace_d12_hit_false_flag | get_gradient_for_workspace | hand-fixture | match |
 | spaces_get_gradient_for_workspace_d14_palette_dark | get_gradient_for_workspace | hand-fixture | match |
@@ -13361,6 +13478,32 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | spaces_get_gradient_for_workspace_d7_legacy_skip | get_gradient_for_workspace | hand-fixture | match |
 | spaces_get_gradient_for_workspace_d8_save_restore | get_gradient_for_workspace | hand-fixture | match |
 | spaces_get_gradient_for_workspace_d9_grain_textured | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_jsonpos_anchor_round | get_jsonpos | hand-fixture | match |
+| spaces_get_jsonpos_large_digits | get_jsonpos | hand-fixture | match |
+| spaces_get_jsonpos_negative_large | get_jsonpos | hand-fixture | match |
+| spaces_get_jsonpos_negative_zero | get_jsonpos | hand-fixture | match |
+| spaces_get_jsonpos_ties_toward_pos_inf | get_jsonpos | hand-fixture | match |
+| spaces_get_most_dominant_color_empty | get_most_dominant_color | hand-fixture | match |
+| spaces_get_most_dominant_color_middle_css_native_dark | get_most_dominant_color | hand-fixture | match |
+| spaces_get_most_dominant_color_middle_rgb_passthrough | get_most_dominant_color | hand-fixture | match |
+| spaces_get_most_dominant_color_primary_css_native_light | get_most_dominant_color | hand-fixture | match |
+| spaces_get_most_dominant_color_primary_rgb_passthrough | get_most_dominant_color | hand-fixture | match |
+| spaces_get_primary_color_empty | get_primary_color | hand-fixture | match |
+| spaces_get_primary_color_middle_len3 | get_primary_color | hand-fixture | match |
+| spaces_get_primary_color_middle_len4 | get_primary_color | hand-fixture | match |
+| spaces_get_primary_color_primary_found | get_primary_color | hand-fixture | match |
+| spaces_get_primary_color_primary_wins_over_middle | get_primary_color | hand-fixture | match |
+| spaces_get_single_rgbcolor_custom_css_passthrough | get_single_rgbcolor | hand-fixture | match |
+| spaces_get_single_rgbcolor_custom_rgb_passthrough | get_single_rgbcolor | hand-fixture | match |
+| spaces_get_single_rgbcolor_facts_hit_nontranslucent | get_single_rgbcolor | hand-fixture | match |
+| spaces_get_single_rgbcolor_facts_miss_fallback | get_single_rgbcolor | hand-fixture | match |
+| spaces_get_single_rgbcolor_rgb_no_clamp | get_single_rgbcolor | hand-fixture | match |
+| spaces_get_single_rgbcolor_translucent_toolbar | get_single_rgbcolor | hand-fixture | match |
+| spaces_get_theme_all_null | get_theme | hand-fixture | match |
+| spaces_get_theme_defaults | get_theme | hand-fixture | match |
+| spaces_get_theme_entry_preservation | get_theme | hand-fixture | match |
+| spaces_get_theme_filter_nulls | get_theme | hand-fixture | match |
+| spaces_get_theme_parameter_passthrough | get_theme | hand-fixture | match |
 | spaces_gradient_signature_literal_dark_false | gradient_signature | hand-fixture | match |
 | spaces_gradient_signature_t1_empty_accent | gradient_signature | hand-fixture | match |
 | spaces_gradient_signature_t2_lazy_null | gradient_signature | hand-fixture | match |
@@ -13404,6 +13547,13 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | spaces_hsb_tiny_negative | hsb_to_rgb | oracle | match |
 | spaces_hsb_wrap_360 | hsb_to_rgb | oracle | match |
 | spaces_hsb_wrap_450 | hsb_to_rgb | oracle | match |
+| spaces_interpolate_wave_path_blend_half | interpolate_wave_path | hand-fixture | match |
+| spaces_interpolate_wave_path_blend_quarter | interpolate_wave_path | hand-fixture | match |
+| spaces_interpolate_wave_path_empty_above_half | interpolate_wave_path | hand-fixture | match |
+| spaces_interpolate_wave_path_empty_below_half | interpolate_wave_path | hand-fixture | match |
+| spaces_interpolate_wave_path_threshold_high | interpolate_wave_path | hand-fixture | match |
+| spaces_interpolate_wave_path_threshold_low | interpolate_wave_path | hand-fixture | match |
+| spaces_interpolate_wave_path_trim_two_m | interpolate_wave_path | hand-fixture | match |
 | spaces_invalidate_gradient_cache_absent_key | invalidate_gradient_cache | hand-fixture | match |
 | spaces_invalidate_gradient_cache_existing_key | invalidate_gradient_cache | hand-fixture | match |
 | spaces_invalidate_gradient_cache_notify | invalidate_gradient_cache | oracle | match |
@@ -13497,6 +13647,13 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | spaces_painted_stop_opaque_li_one | painted_stop | hand-fixture | match |
 | spaces_painted_stop_tie_pins | painted_stop | hand-fixture | match |
 | spaces_painted_stop_translucent_li_half | painted_stop | hand-fixture | match |
+| spaces_parse_sine_path_c_length_guard | parse_sine_path | hand-fixture | match |
+| spaces_parse_sine_path_c_valid | parse_sine_path | hand-fixture | match |
+| spaces_parse_sine_path_empty_tokens_zeros | parse_sine_path | hand-fixture | match |
+| spaces_parse_sine_path_junk_stop | parse_sine_path | hand-fixture | match |
+| spaces_parse_sine_path_l_then_m_order | parse_sine_path | hand-fixture | match |
+| spaces_parse_sine_path_letter_run_quirk | parse_sine_path | hand-fixture | match |
+| spaces_parse_sine_path_m_basic | parse_sine_path | hand-fixture | match |
 | spaces_recalculate_dots_empty | recalculate_dots | oracle | match |
 | spaces_recalculate_dots_two | recalculate_dots | oracle | match |
 | spaces_reset_custom_color_list_handle_7_verbatim_empty | reset_custom_color_list | hand-fixture | match |
@@ -13526,6 +13683,10 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | spaces_srgb_to_linear_255 | srgb_to_linear | oracle | match |
 | spaces_srgb_to_linear_zero | srgb_to_linear | oracle | match |
 | spaces_themed_colors_copy | themed_colors | hand-fixture | match |
+| spaces_title_colors_black | title_colors | hand-fixture | match |
+| spaces_title_colors_orange | title_colors | hand-fixture | match |
+| spaces_title_colors_probe | title_colors | hand-fixture | match |
+| spaces_title_colors_white | title_colors | hand-fixture | match |
 | spaces_to_gamma_half | to_gamma | oracle | match |
 | spaces_to_gamma_linear_seg | to_gamma | oracle | match |
 | spaces_to_gamma_one | to_gamma | oracle | match |
@@ -13545,6 +13706,10 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | spaces_toolbar_raw_dark_transparent | get_toolbar_modified_base_raw | hand-fixture | match |
 | spaces_toolbar_raw_light_opaque | get_toolbar_modified_base_raw | hand-fixture | match |
 | spaces_toolbar_raw_light_transparent | get_toolbar_modified_base_raw | hand-fixture | match |
+| spaces_toolbar_text_styles_dark_orange | toolbar_text_styles | hand-fixture | match |
+| spaces_toolbar_text_styles_light_orange | toolbar_text_styles | hand-fixture | match |
+| spaces_toolbar_text_styles_white_dark | toolbar_text_styles | hand-fixture | match |
+| spaces_toolbar_text_styles_zero_rendering | toolbar_text_styles | hand-fixture | match |
 | spaces_translucent_layer_alpha_crossing | translucent_layer_alpha | hand-fixture | match |
 | spaces_translucent_layer_alpha_li_half | translucent_layer_alpha | hand-fixture | match |
 | spaces_translucent_layer_alpha_li_one | translucent_layer_alpha | hand-fixture | match |
@@ -13557,6 +13722,11 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| spaces_wrap_boundary_neighbourhood | wrap | hand-fixture | match |
+| spaces_wrap_large_hundred | wrap | hand-fixture | match |
+| spaces_wrap_negative_ten | wrap | hand-fixture | match |
+| spaces_wrap_positive_ten | wrap | hand-fixture | match |
+| spaces_wrap_zero | wrap | hand-fixture | match |
 | split_view_activate_split_view_duplicate_groups | split_view_activate_split_view | hand-fixture | match |
 | split_view_activate_split_view_fresh | split_view_activate_split_view | hand-fixture | match |
 | split_view_activate_split_view_layout_tree_none | split_view_activate_split_view | hand-fixture | match |
@@ -14837,4 +15007,4 @@ spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4559; divergence 0; unsupported 0; total 4559
+summary: match 4632; divergence 0; unsupported 0; total 4632

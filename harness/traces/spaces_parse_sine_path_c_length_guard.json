@@ -1,0 +1,14 @@
+{
+    "scenario": "spaces_parse_sine_path_c_length_guard",
+    "port": "parse_sine_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:101-137 (Q2395 -- parseSinePath). Rust port rewritten-rust/src/zen/spaces/wave_path.rs parse_sine_path (:206). Cell: spaces_parse_sine_path_c_length_guard -- five coordinates fail the >= 6 && % 6 === 0 guard. Witness: zen_spaces_parse_sine_path_tests.",
+    "facts": {},
+    "call": {
+        "path_str": "C1,2,3,4,5"
+    },
+    "expected": {
+        "result": [],
+        "legs": []
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "spaces_get_browser_bg_transparent_dark",
+    "port": "get_browser_bg",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1782-1795 (Q2477 -- getBrowserBg). Rust port rewritten-rust/src/zen/spaces/color_outputs.rs get_browser_bg (:270). Cell: spaces_get_browser_bg_transparent_dark -- the transparent dark branch short-circuits the platform compare. Witness: zen_spaces_get_browser_bg_tests.",
+    "facts": {},
+    "call": {
+        "can_be_transparent": true,
+        "is_dark_mode": true,
+        "platform": "linux"
+    },
+    "expected": {
+        "result": "rgba(0, 0, 0, 0.4)",
+        "legs": []
+    }
+}

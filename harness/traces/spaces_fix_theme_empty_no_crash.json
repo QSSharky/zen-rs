@@ -1,0 +1,25 @@
+{
+    "scenario": "spaces_fix_theme_empty_no_crash",
+    "port": "fix_theme",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2302-2312 (Q2495 -- fixTheme). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs fix_theme (:132). Cell: spaces_fix_theme_empty_no_crash -- the length truthiness guard: the empty array never reaches the [0] index. Witness: zen_spaces_fix_theme_tests.",
+    "facts": {},
+    "call": {
+        "theme": {
+            "gradient_colors": [],
+            "opacity": 0.5,
+            "texture": 0,
+            "texture_type": "grain"
+        }
+    },
+    "expected": {
+        "result": {
+            "kind": "gradient",
+            "gradient_colors": [],
+            "opacity": 0.5,
+            "texture": 0,
+            "texture_type": "grain"
+        },
+        "legs": []
+    }
+}

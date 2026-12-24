@@ -1,0 +1,37 @@
+{
+    "scenario": "spaces_interpolate_wave_path_blend_quarter",
+    "port": "interpolate_wave_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2508-2542 (Q2511 -- interpolateWavePath). Rust port rewritten-rust/src/zen/spaces/wave_path.rs interpolate_wave_path (:88). Cell: spaces_interpolate_wave_path_blend_quarter -- the t=0.25 blend renders the shortest round-trip lexemes. Witness: zen_spaces_interpolate_wave_path_tests.",
+    "facts": {},
+    "call": {
+        "line_path": "M 0 27.3 L 100 27.3",
+        "sine_path": "M 0 27.3 C 33 0 66 54.6 100 27.3",
+        "sine_points": [
+            {
+                "type": "M",
+                "x": 0,
+                "y": 27.3
+            },
+            {
+                "type": "C",
+                "x1": 33,
+                "y1": 0,
+                "x2": 66,
+                "y2": 54.6,
+                "x": 100,
+                "y": 27.3
+            },
+            {
+                "type": "L",
+                "x": 100,
+                "y": 40
+            }
+        ],
+        "progress": 0.25
+    },
+    "expected": {
+        "result": "M 0 27.3 C 33 20.475 66 34.125 100 27.3 L 100 40",
+        "legs": []
+    }
+}

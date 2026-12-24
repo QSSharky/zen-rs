@@ -1,0 +1,43 @@
+{
+    "scenario": "spaces_get_most_dominant_color_middle_css_native_dark",
+    "port": "get_most_dominant_color",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1981-1989 (Q2489 -- getMostDominantColor). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_most_dominant_color (:176). Cell: spaces_get_most_dominant_color_middle_css_native_dark -- the middle STRING c -> the native accent, the dark blend p=40 toward black. Witness: zen_spaces_get_most_dominant_color_tests.",
+    "facts": {},
+    "call": {
+        "colors": [
+            {
+                "c": "a",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            },
+            {
+                "c": "b",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            },
+            {
+                "c": "c",
+                "is_primary": false,
+                "is_custom": false,
+                "algorithm": "",
+                "lightness": 50
+            }
+        ],
+        "accent_color_pref": "#a5552d",
+        "is_dark_mode": true,
+        "allow_transparency_on_sidebar": false
+    },
+    "expected": {
+        "result": [
+            66,
+            34,
+            18
+        ],
+        "legs": []
+    }
+}

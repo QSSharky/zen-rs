@@ -1,0 +1,29 @@
+{
+    "scenario": "spaces_get_single_rgbcolor_facts_miss_fallback",
+    "port": "get_single_rgbcolor",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1741-1747 (Q2471 -- getSingleRGBColor). Rust port rewritten-rust/src/zen/spaces/theme_structure.rs get_single_rgbcolor (:208). Cell: spaces_get_single_rgbcolor_facts_miss_fallback -- the UNRECORDED colour name falls back to [0,0,0]; 19*0.12 rounds to 2 (P4). Witness: zen_spaces_get_single_rgbcolor_tests.",
+    "facts": {},
+    "call": {
+        "color": {
+            "c": "#000",
+            "is_primary": false,
+            "is_custom": false,
+            "algorithm": "",
+            "lightness": 50
+        },
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": false,
+        "layer_intensity": 1,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": "rgb(2, 2, 2)",
+        "legs": []
+    }
+}

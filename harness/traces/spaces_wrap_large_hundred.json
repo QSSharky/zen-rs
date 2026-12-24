@@ -1,0 +1,14 @@
+{
+    "scenario": "spaces_wrap_large_hundred",
+    "port": "wrap",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1583-1591 (Q2460 -- wrap). Rust port rewritten-rust/src/zen/spaces/geometry.rs wrap (:99). Cell: spaces_wrap_large_hundred -- the 100 rad pin: the loop terminates after 16 subtractions. Witness: zen_spaces_wrap_tests.",
+    "facts": {},
+    "call": {
+        "angle": 100
+    },
+    "expected": {
+        "result": -0.5309649148734152,
+        "legs": []
+    }
+}

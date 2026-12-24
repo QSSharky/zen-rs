@@ -63,7 +63,7 @@
 //! may follow).
 
 use crate::host::spaces::{
-    Action, ActionRecorder, ColorFacts, MediaFacts, PanelTimer, WorkspaceFacts,
+    Action, ActionRecorder, ColorFacts, MediaFacts, NativeAccent, PanelTimer, WorkspaceFacts,
 };
 use crate::zen::spaces::accent_color::{get_native_accent_color, resolve_system_accent_color};
 use crate::zen::spaces::add_swipe;
@@ -73,7 +73,12 @@ use crate::zen::spaces::color_compositing::{
 use crate::zen::spaces::color_conversions::{
     linear_to_srgb, oklab_to_rgb, rgb_to_oklab, srgb_to_linear, to_gamma, to_linear,
 };
-use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
+use crate::zen::spaces::color_outputs::{
+    get_browser_bg, hex_to_rgb, hsb_to_rgb, title_colors, toolbar_text_styles,
+};
+use crate::zen::spaces::geometry::{
+    get_angle_from_position, get_distance_from_center, get_jsonpos, wrap,
+};
 use crate::zen::spaces::gradient_alpha::{
     layer_alpha, layer_intensity, mix_in_linear, mix_in_oklab, translucent_layer_alpha,
     window_alpha,
@@ -100,11 +105,15 @@ use crate::zen::spaces::picker_actions::{
     invalidate_gradient_cache, open_theme_picker_for_workspace, recalculate_dots,
     workspace_being_edited,
 };
-use crate::zen::spaces::theme_structure::{color_to_rgb, GradientColor, GradientColorValue};
+use crate::zen::spaces::theme_structure::{
+    color_to_rgb, fix_theme, get_most_dominant_color, get_primary_color, get_single_rgbcolor,
+    get_theme, GradientColor, GradientColorValue, Theme,
+};
 use crate::zen::spaces::theme_values::{
     color_harmonies, get_color_harmony_type, get_toolbar_modified_base,
     get_toolbar_modified_base_raw, is_dark_mode, themed_colors, underlay,
 };
+use crate::zen::spaces::wave_path::{interpolate_wave_path, parse_sine_path, WavePoint};
 use crate::zen::spaces::Workspace;
 
 use serde::Deserialize;
@@ -6330,6 +6339,466 @@ pub(in crate::host::equivalence) fn wire_overlay_layers(spec: &TraceSpec) -> Ver
         underlay,
     );
     let actual = Value::Array(layers.into_iter().map(Value::String).collect());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+// ================================================================
+// INTEGRATION-184 -- spaces-theme cluster slice 2a: the geometry /
+// wave_path / theme_structure / color_outputs ports (Q2425/Q2433/
+// Q2434/Q2460/Q2395/Q2511/Q2480/Q2495/Q2502/Q2489/Q2471/Q2487/
+// Q2488/Q2477). The hsl/rgb/hue triad (Q2419/Q2420/Q2421) stays
+// DEFERRED: the originals are MODULE-PRIVATE fns (gradient_generator.rs
+// :51/:77/:100) -- a wire call would require editing src/zen/ (the
+// forbidden lib-crate surface); the zen_gradient_generator_* bins
+// cover them.
+// ================================================================
+
+/// The trace-side wave-point decode (the parseSinePath JS object shape
+/// -- {type, x, y} for M/L, {type, x1..y2, x, y} for C; the type tag
+/// drives the WavePoint variant). The trace format carries NO NaN --
+/// the grammar-NaN legs (Number("1.2.3")) stay in the bins (the
+/// format_time precedent).
+fn wave_point_from_value(v: &Value) -> WavePoint {
+    let typ = v
+        .get("type")
+        .and_then(Value::as_str)
+        .expect("the wave-point trace object carries the type tag");
+    let num = |key: &str| {
+        v.get(key)
+            .and_then(Value::as_f64)
+            .unwrap_or_else(|| panic!("the wave-point trace carries the {key} coordinate"))
+    };
+    match typ {
+        "M" => WavePoint::M {
+            x: num("x"),
+            y: num("y"),
+        },
+        "C" => WavePoint::C {
+            x1: num("x1"),
+            y1: num("y1"),
+            x2: num("x2"),
+            y2: num("y2"),
+            x: num("x"),
+            y: num("y"),
+        },
+        "L" => WavePoint::L {
+            x: num("x"),
+            y: num("y"),
+        },
+        other => panic!("the wave-point trace carries a known type tag (got {other})"),
+    }
+}
+
+/// The wave-point render (the JS object shape back -- the type tag +
+/// the variant's coordinates; the json_f64 lexing convention).
+fn render_wave_point(p: &WavePoint) -> Value {
+    match p {
+        WavePoint::M { x, y } => {
+            serde_json::json!({ "type": "M", "x": json_f64(*x), "y": json_f64(*y) })
+        }
+        WavePoint::C {
+            x1,
+            y1,
+            x2,
+            y2,
+            x,
+            y,
+        } => serde_json::json!({
+            "type": "C",
+            "x1": json_f64(*x1),
+            "y1": json_f64(*y1),
+            "x2": json_f64(*x2),
+            "y2": json_f64(*y2),
+            "x": json_f64(*x),
+            "y": json_f64(*y),
+        }),
+        WavePoint::L { x, y } => {
+            serde_json::json!({ "type": "L", "x": json_f64(*x), "y": json_f64(*y) })
+        }
+    }
+}
+
+/// The GradientColorValue render (the Css/Rgb union -- the string /
+/// array shape of the trace's untagged c union).
+fn render_gradient_value(v: &GradientColorValue) -> Value {
+    match v {
+        GradientColorValue::Css(s) => Value::String(s.clone()),
+        GradientColorValue::Rgb(rgb) => json_f64_array(*rgb),
+    }
+}
+
+/// The flat trace entry -> the port GradientColor (the
+/// TraceWorkspaceColor schema -- the B088-family flat entry; the c
+/// union discrimination mirrors the get_gradient_for_workspace wiring).
+fn gradient_from_trace_entry(c: &TraceWorkspaceColor) -> GradientColor {
+    GradientColor {
+        c: match &c.c {
+            TraceColorValue::Css(s) => GradientColorValue::Css(s.clone()),
+            TraceColorValue::Rgb(rgb) => GradientColorValue::Rgb(*rgb),
+        },
+        is_primary: c.is_primary,
+        is_custom: c.is_custom,
+        algorithm: c.algorithm.clone(),
+        lightness: c.lightness,
+    }
+}
+
+/// The Theme render (the Rust field names -- kind/gradient_colors/
+/// opacity/texture/texture_type; the migration_utils spaceThemeJson
+/// precedent: the JS type/gradientColors/textureType ride the Rust
+/// keywords).
+fn render_theme(theme: &Theme<GradientColor>) -> Value {
+    serde_json::json!({
+        "kind": theme.kind,
+        "gradient_colors": theme
+            .gradient_colors
+            .iter()
+            .map(render_gradient_color)
+            .collect::<Vec<_>>(),
+        "opacity": json_f64(theme.opacity),
+        "texture": json_f64(theme.texture),
+        "texture_type": theme.texture_type,
+    })
+}
+
+/// The trace-side theme CALL shape (the fix_theme mutable domain --
+/// `kind` is the port's OUTPUT constant ("gradient" -- getTheme :1873;
+/// fixTheme never touches it), the wire fills it).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TraceThemeArg {
+    gradient_colors: Vec<TraceWorkspaceColor>,
+    opacity: f64,
+    texture: f64,
+    texture_type: String,
+}
+
+/// The `&'static str` texture-type decode: the port's signature demands
+/// a 'static literal (every value in the original is a literal -- the
+/// kTextures domain ["none", "grain", "sand", "denim", "tweed"],
+/// gradient_generator.rs:281); an OUT-OF-DOMAIN trace value panics (the
+/// trace-domain violation -- the house about.rs precedent).
+fn texture_type_static(value: &str) -> &'static str {
+    match value {
+        "none" => "none",
+        "grain" => "grain",
+        "sand" => "sand",
+        "denim" => "denim",
+        "tweed" => "tweed",
+        other => panic!("the theme traces carry a kTextures literal (got {other})"),
+    }
+}
+
+/// The getJSONPos wiring (Q2425, geometry.rs:31): the pointer-position
+/// JSON -- Math.round (the B084 js_round ties) + the JSON.stringify
+/// number/null rules. The result rides as a STRING (the port's own
+/// serialisation -- the NaN/null leg IS representable: the port renders
+/// null itself). PURE -- zero legs.
+pub(in crate::host::equivalence) fn wire_get_jsonpos(spec: &TraceSpec) -> Verdict {
+    let x: f64 = serde_json::from_value(spec.call["x"].clone())
+        .expect("the get_jsonpos traces carry the x operand");
+    let y: f64 = serde_json::from_value(spec.call["y"].clone())
+        .expect("the get_jsonpos traces carry the y operand");
+    let actual = Value::String(get_jsonpos(x, y));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The getAngleFromPosition wiring (Q2433, geometry.rs:63): the
+/// atan2-based pointer angle in degrees with the (angle + 360) % 360
+/// normalization. The NaN-position leg stays in the bins (the trace
+/// format carries no NaN). PURE.
+pub(in crate::host::equivalence) fn wire_get_angle_from_position(spec: &TraceSpec) -> Verdict {
+    let position: [f64; 2] = serde_json::from_value(spec.call["position"].clone())
+        .expect("the get_angle_from_position traces carry the position operand");
+    let center_position: [f64; 2] = serde_json::from_value(spec.call["center_position"].clone())
+        .expect("the get_angle_from_position traces carry the center_position operand");
+    let actual = json_f64(get_angle_from_position(position, center_position));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The getDistanceFromCenter wiring (Q2434, geometry.rs:77): the
+/// Euclidean sqrt(dx^2 + dy^2). The NaN/overflow legs stay in the bins.
+/// PURE.
+pub(in crate::host::equivalence) fn wire_get_distance_from_center(spec: &TraceSpec) -> Verdict {
+    let position: [f64; 2] = serde_json::from_value(spec.call["position"].clone())
+        .expect("the get_distance_from_center traces carry the position operand");
+    let center_position: [f64; 2] = serde_json::from_value(spec.call["center_position"].clone())
+        .expect("the get_distance_from_center traces carry the center_position operand");
+    let actual = json_f64(get_distance_from_center(position, center_position));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The wrap wiring (Q2460, geometry.rs:99): the radian wrap into
+/// (-PI, PI] via the 2PI subtraction loops. The NaN pass-through leg
+/// stays in the bins. PURE.
+pub(in crate::host::equivalence) fn wire_wrap(spec: &TraceSpec) -> Verdict {
+    let angle: f64 = serde_json::from_value(spec.call["angle"].clone())
+        .expect("the wrap traces carry the angle operand");
+    let actual = json_f64(wrap(angle));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The parseSinePath wiring (Q2395, wave_path.rs:206): the SVG path
+/// string -> the Vec<WavePoint> (the M/C/L discriminants). The result
+/// rides the JS object shape ({type, x, y} / {type, x1..y}); the
+/// grammar-NaN legs stay in the bins -- the trace format carries no
+/// NaN. PURE.
+pub(in crate::host::equivalence) fn wire_parse_sine_path(spec: &TraceSpec) -> Verdict {
+    let path_str: String = serde_json::from_value(spec.call["path_str"].clone())
+        .expect("the parse_sine_path traces carry the path_str operand");
+    let points = parse_sine_path(&path_str);
+    let actual = Value::Array(points.iter().map(render_wave_point).collect());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The interpolateWavePath wiring (Q2511, wave_path.rs:88): the
+/// line/sine path blend at progress t -- the M/C Y-blend around 27.3,
+/// the L raw-y QUIRK, the inclusive 0.001/0.999 thresholds, the final
+/// trim. The result rides as a STRING (the template-literal shape --
+/// the NaN-progress leak leg stays in the bins). The exponential-
+/// notation domain limit (JS "1e-7" vs Rust "0.0000001" -- FINDINGS
+/// B093) is documented at the helper; the cells stay in the agreement
+/// domain. PURE.
+pub(in crate::host::equivalence) fn wire_interpolate_wave_path(spec: &TraceSpec) -> Verdict {
+    let line_path: String = serde_json::from_value(spec.call["line_path"].clone())
+        .expect("the interpolate_wave_path traces carry the line_path operand");
+    let sine_path: String = serde_json::from_value(spec.call["sine_path"].clone())
+        .expect("the interpolate_wave_path traces carry the sine_path operand");
+    let sine_points: Vec<Value> = serde_json::from_value(spec.call["sine_points"].clone())
+        .expect("the interpolate_wave_path traces carry the sine_points operand");
+    let progress: f64 = serde_json::from_value(spec.call["progress"].clone())
+        .expect("the interpolate_wave_path traces carry the progress operand");
+    let points: Vec<WavePoint> = sine_points.iter().map(wave_point_from_value).collect();
+    let actual = Value::String(interpolate_wave_path(
+        &line_path, &sine_path, &points, progress,
+    ));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The getTheme wiring (Q2480, theme_structure.rs:104): the
+/// workspace-theme spec -- the truthiness filter over the Option
+/// entries (the None entry = the undefined/null equivalent) + the
+/// parameter passthrough. The T=GradientColor instantiation; the
+/// result rides the Rust field names (the migration_utils
+/// precedent). The texture_type decodes into
+/// the 'static kTextures literal domain. PURE.
+pub(in crate::host::equivalence) fn wire_get_theme(spec: &TraceSpec) -> Verdict {
+    let colors: Vec<Option<TraceWorkspaceColor>> =
+        serde_json::from_value(spec.call["colors"].clone())
+            .expect("the get_theme traces carry the colors operand");
+    let opacity: f64 = serde_json::from_value(spec.call["opacity"].clone())
+        .expect("the get_theme traces carry the opacity operand");
+    let texture: f64 = serde_json::from_value(spec.call["texture"].clone())
+        .expect("the get_theme traces carry the texture operand");
+    let texture_type: String = serde_json::from_value(spec.call["texture_type"].clone())
+        .expect("the get_theme traces carry the texture_type operand");
+    let theme = get_theme(
+        colors
+            .into_iter()
+            .map(|c| c.map(|c| gradient_from_trace_entry(&c)))
+            .collect(),
+        opacity,
+        texture,
+        texture_type_static(&texture_type),
+    );
+    let actual = render_theme(&theme);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The fixTheme wiring (Q2495, theme_structure.rs:132): the in-place
+/// primary repair -- &mut Theme in/out mirrors the JS mutation + the
+/// `return theme` identity. The CALL carries the mutable domain (kind
+/// is the output constant); the observable is the mutated theme. PURE
+/// (the mutation is the port's own state -- no seam).
+pub(in crate::host::equivalence) fn wire_fix_theme(spec: &TraceSpec) -> Verdict {
+    let theme_arg: TraceThemeArg = serde_json::from_value(spec.call["theme"].clone())
+        .expect("the fix_theme traces carry the theme operand");
+    let mut theme = Theme {
+        kind: "gradient",
+        gradient_colors: theme_arg
+            .gradient_colors
+            .iter()
+            .map(gradient_from_trace_entry)
+            .collect(),
+        opacity: theme_arg.opacity,
+        texture: theme_arg.texture,
+        texture_type: texture_type_static(&theme_arg.texture_type),
+    };
+    fix_theme(&mut theme);
+    let actual = render_theme(&theme);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The getPrimaryColor wiring (Q2502, theme_structure.rs:151): the
+/// first truthy isPrimary entry's c; the empty array -> undefined; else
+/// the MIDDLE entry (floor len/2). The result rides the c union
+/// (string/array) or null. PURE.
+pub(in crate::host::equivalence) fn wire_get_primary_color(spec: &TraceSpec) -> Verdict {
+    let colors: Vec<TraceWorkspaceColor> = serde_json::from_value(spec.call["colors"].clone())
+        .expect("the get_primary_color traces carry the colors operand");
+    let gradient_colors: Vec<GradientColor> =
+        colors.iter().map(gradient_from_trace_entry).collect();
+    let actual = match get_primary_color(&gradient_colors) {
+        Some(value) => render_gradient_value(value),
+        None => Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The getMostDominantColor wiring (Q2489, theme_structure.rs:176): the
+/// primary c; the STRING (Css) c is REPLACED by the native accent --
+/// the SEAM rides the NativeAccent host adapter (the fresh-cache
+/// resolver chain over the recorded color_to_rgba facts; the cache
+/// layer itself is pinned by the native_accent family, NOT re-derived
+/// here); the ARRAY (Rgb) c passes through. The empty palette -> null.
+pub(in crate::host::equivalence) fn wire_get_most_dominant_color(spec: &TraceSpec) -> Verdict {
+    let colors: Vec<TraceWorkspaceColor> = serde_json::from_value(spec.call["colors"].clone())
+        .expect("the get_most_dominant_color traces carry the colors operand");
+    let accent_color_pref: String = serde_json::from_value(spec.call["accent_color_pref"].clone())
+        .expect("the get_most_dominant_color traces carry the accent_color_pref operand");
+    let is_dark_mode: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the get_most_dominant_color traces carry the is_dark_mode operand");
+    let allow_transparency_on_sidebar: bool = serde_json::from_value(
+        spec.call["allow_transparency_on_sidebar"].clone(),
+    )
+    .expect("the get_most_dominant_color traces carry the allow_transparency_on_sidebar operand");
+    let facts = color_facts_from_spec(spec);
+    let native = NativeAccent::new(
+        &accent_color_pref,
+        is_dark_mode,
+        allow_transparency_on_sidebar,
+        facts,
+    );
+    let gradient_colors: Vec<GradientColor> =
+        colors.iter().map(gradient_from_trace_entry).collect();
+    let actual = match get_most_dominant_color(&gradient_colors, &native.native_accent_seam()) {
+        Some(rgb) => json_f64_array(rgb),
+        None => Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The getSingleRGBColor wiring (Q2471, theme_structure.rs:208): the
+/// isCustom passthrough (the c rides AS-IS) vs the colorStop(to_rgb)
+/// path -- the to_rgb SEAM rides the ColorFacts adapter (the DONE
+/// color_to_rgb Q2462 over the recorded color_to_rgba facts; the
+/// unrecorded name -> the [0,0,0] fallback). The result rides the c
+/// union (the non-custom path always yields Css). PURE + the facts
+/// seam.
+pub(in crate::host::equivalence) fn wire_get_single_rgbcolor(spec: &TraceSpec) -> Verdict {
+    let entry: TraceWorkspaceColor = serde_json::from_value(spec.call["color"].clone())
+        .expect("the get_single_rgbcolor traces carry the color operand");
+    let color = gradient_from_trace_entry(&entry);
+    let for_toolbar: bool = serde_json::from_value(spec.call["for_toolbar"].clone())
+        .expect("the get_single_rgbcolor traces carry the for_toolbar operand");
+    let allow_transparency_on_sidebar: bool = serde_json::from_value(
+        spec.call["allow_transparency_on_sidebar"].clone(),
+    )
+    .expect("the get_single_rgbcolor traces carry the allow_transparency_on_sidebar operand");
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the get_single_rgbcolor traces carry the can_be_transparent operand");
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the get_single_rgbcolor traces carry the layer_intensity operand");
+    let underlay: [i32; 3] = serde_json::from_value(spec.call["underlay"].clone())
+        .expect("the get_single_rgbcolor traces carry the underlay operand");
+    let facts = color_facts_from_spec(spec);
+    let actual = render_gradient_value(&get_single_rgbcolor(
+        &color,
+        for_toolbar,
+        &facts.to_rgb_seam(),
+        allow_transparency_on_sidebar,
+        can_be_transparent,
+        layer_intensity,
+        underlay,
+    ));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The titleColors wiring (Q2487, color_outputs.rs:206): the accent
+/// tinted toward black (light) and white (dark) via the B084
+/// blend_colors at kTextTint * 100 (exactly 12.0 -- the K_TEXT_TINT
+/// doc). The result rides the {light, dark} object. PURE.
+pub(in crate::host::equivalence) fn wire_title_colors(spec: &TraceSpec) -> Verdict {
+    let accent_color: [f64; 3] = serde_json::from_value(spec.call["accent_color"].clone())
+        .expect("the title_colors traces carry the accent_color operand");
+    let titles = title_colors(accent_color);
+    let actual = serde_json::json!({
+        "light": json_f64_array(titles.light),
+        "dark": json_f64_array(titles.dark),
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The toolbarTextStyles wiring (Q2488, color_outputs.rs:240): the
+/// SELECTED titleColors half inside the rgba template at kTextOpacity
+/// 0.9 -- the Rust seam COLLAPSES the --toolbox-textcolor style MAP to
+/// the value string (the port's documented seam). PURE.
+pub(in crate::host::equivalence) fn wire_toolbar_text_styles(spec: &TraceSpec) -> Verdict {
+    let accent_color: [f64; 3] = serde_json::from_value(spec.call["accent_color"].clone())
+        .expect("the toolbar_text_styles traces carry the accent_color operand");
+    let is_dark_mode: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the toolbar_text_styles traces carry the is_dark_mode operand");
+    let actual = Value::String(toolbar_text_styles(accent_color, is_dark_mode));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The getBrowserBg wiring (Q2477, color_outputs.rs:270): the named
+/// arrow inside the gradient/base decision -- the VERBATIM background
+/// strings; the platform compare is CASE-SENSITIVE (=== "linux"). The
+/// seam parameters stand in for the closure captures (the
+/// canBeTransparent/isDarkMode class getters, AppConstants.platform).
+/// PURE.
+pub(in crate::host::equivalence) fn wire_get_browser_bg(spec: &TraceSpec) -> Verdict {
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the get_browser_bg traces carry the can_be_transparent operand");
+    let is_dark_mode: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the get_browser_bg traces carry the is_dark_mode operand");
+    let platform: String = serde_json::from_value(spec.call["platform"].clone())
+        .expect("the get_browser_bg traces carry the platform operand");
+    let actual =
+        Value::String(get_browser_bg(can_be_transparent, is_dark_mode, &platform).to_string());
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, actual),
         compare_legs(spec.expected.legs.as_ref(), &[]),
