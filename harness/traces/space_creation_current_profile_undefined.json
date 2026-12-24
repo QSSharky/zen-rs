@@ -1,0 +1,14 @@
+{
+    "scenario": "space_creation_current_profile_undefined",
+    "port": "space_creation_current_profile",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:334-336 (Q2610 -- currentProfile getter). Rust port src/zen/spaces/space_creation.rs current_profile (:127). Cell: space_creation_current_profile_undefined -- the UNDEFINED-initialization quirk -- never-set answers None. Witness: behavioral_get_undefined_null.",
+    "facts": {},
+    "call": {
+        "stored_profile_id": null
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

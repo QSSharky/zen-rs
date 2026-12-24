@@ -1,0 +1,19 @@
+{
+    "scenario": "space_creation_previous_workspace_id_independence",
+    "port": "space_creation_previous_workspace_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:83-85 (Q2596 -- previousWorkspaceId). Rust port src/zen/spaces/space_creation.rs previous_workspace_id (:75). Cell: space_creation_previous_workspace_id_independence -- the sibling leg does NOT read workspace-id (the name log -- single read). Witness: behavioral_prev_independence.",
+    "facts": {},
+    "call": {
+        "attributes": {
+            "workspace-id": "ws-7",
+            "previous-workspace-id": "ws-3"
+        }
+    },
+    "expected": {
+        "result": "ws-3",
+        "legs": [
+            "get:previous-workspace-id"
+        ]
+    }
+}

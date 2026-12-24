@@ -1192,11 +1192,39 @@ fn recorded_traces_all_match() {
     // "seam:<window>|<component>", ONE per invocation; TOTAL 33
     // checks). Each emitted scenario MATCHES its pinned
     // observable.
+    // INTEGRATION-179 slice 1: the ZenSpaceCreation family
+    // (spaces -- nsZenWorkspaceCreation) x32 -- the EIGHT pub
+    // ports of the family DONE-tier (elementsToDisable Q2593 /
+    // workspaceId Q2595 / previousWorkspaceId Q2596 /
+    // connectedMoveCallback Q2601 / currentProfile setter Q2609 +
+    // getter Q2610 / onProfileCommand Q2611 / onProfilePopupCommand
+    // Q2613; the SIXTEEN NS rows stay layer 5, UNTOUCHED: markup
+    // Q2594 / elementsToAnimate Q2597 / spaceSwitchDuration Q2598
+    // / dimUrlbar Q2599 / restoreUrlbar Q2600 / connectedCallback
+    // Q2602 / addEventListener Q2603 + Q2604 / disconnectedCallback
+    // Q2605 / onCreateButtonCommand Q2606 / onCancelButtonCommand
+    // Q2607 / onIconCommand Q2608 / onProfilePopupShowing Q2612 /
+    // finishSetup Q2614 / handleZenWorkspacesChange Q2615 /
+    // cleanup Q2616). The ports live in space_creation.rs
+    // (:26/:62/:75/:99/:127/:144/:171 -- 196 lines; B362 + B373) +
+    // workspace_creation.rs (:17 -- 19 lines; the
+    // ElementMoveDisposition empty contract). Witness: the FIVE
+    // family bins (they ARE the contract table; 58 tests --
+    // accessors 14 + profile 15 + popup 16 + elements 9 +
+    // connected_move 4; the b362/b373 probe families E1-E9 /
+    // A1-A5 / P1-P8 / C1-C13); the generator pins the replica
+    // against the bins (58 pin checks transcribed from the bin
+    // tests) and the emitted cells cross-check it (32 -- the
+    // observables: the result + the leg chains "get:<name>" /
+    // "label:<name>" / "open-popup:<anchor>|after_start" /
+    // "parse:<raw>" / "disposition:no-base-behavior"; legs EMPTY
+    // for elements_to_disable + current_profile; TOTAL 90
+    // checks). Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4295,
-        "the recorded slice covers four thousand two hundred ninety-five scenarios"
+        4327,
+        "the recorded slice covers four thousand three hundred twenty-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1219,7 +1247,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4295; divergence 0; unsupported 0; total 4295"),
+        report.contains("summary: match 4327; divergence 0; unsupported 0; total 4327"),
         "the summary counts: {report}"
     );
     for spec in &specs {

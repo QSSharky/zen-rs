@@ -1,0 +1,17 @@
+{
+    "scenario": "space_creation_on_profile_popup_command_absent_early",
+    "port": "space_creation_on_profile_popup_command",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:358-369 (Q2613 -- onProfilePopupCommand). Rust port src/zen/spaces/space_creation.rs on_profile_popup_command (:171). Cell: space_creation_on_profile_popup_command_absent_early -- the absent attribute -- the parse NEVER fires (the early return). Witness: behavioral_popup_absent_early.",
+    "facts": {},
+    "call": {
+        "item_label": "L",
+        "attribute_value": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:data-usercontextid"
+        ]
+    }
+}

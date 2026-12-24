@@ -1,0 +1,16 @@
+{
+    "scenario": "space_creation_connected_move_callback_basic",
+    "port": "space_creation_connected_move_callback",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:154 (Q2601 -- connectedMoveCallback). Rust port src/zen/spaces/workspace_creation.rs connected_move_callback (:17). Cell: space_creation_connected_move_callback_basic -- the empty method -- the disposition leg records the contract. Witness: unit_returns_no_base_behavior.",
+    "facts": {},
+    "call": {
+        "calls": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "disposition:no-base-behavior"
+        ]
+    }
+}

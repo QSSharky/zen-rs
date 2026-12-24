@@ -1,0 +1,18 @@
+{
+    "scenario": "space_creation_workspace_id_empty_value",
+    "port": "space_creation_workspace_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:79-81 (Q2595 -- workspaceId). Rust port src/zen/spaces/space_creation.rs workspace_id (:62). Cell: space_creation_workspace_id_empty_value -- the EMPTY-STRING value is VALID (present-with-empty -- not null). Witness: behavioral_ws_empty_value.",
+    "facts": {},
+    "call": {
+        "attributes": {
+            "workspace-id": ""
+        }
+    },
+    "expected": {
+        "result": "",
+        "legs": [
+            "get:workspace-id"
+        ]
+    }
+}

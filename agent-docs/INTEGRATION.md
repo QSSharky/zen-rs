@@ -12481,38 +12481,122 @@ eq_op 2 — варнинг-бейслайны НЕ дрейфуют; харне�
 Слайс подведён — два порта в 12 ячейках; NS-остаток семьи 4
 строки — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-179: ZenSpaceCreation семья
-(spaces — nsZenWorkspaceCreation) — слайс 1 — ВОСЕМЬ pub-порта
-(elementsToDisable Q2593 / workspaceId Q2595 / previousWorkspaceId
-Q2596 / connectedMoveCallback Q2601 / currentProfile Q2609 getter
-+ Q2610 setter / onProfileCommand Q2611 / onProfilePopupCommand
-Q2613; порты — src/zen/spaces/space_creation.rs :26/:62/:75/:99/
-:127/:144/:171 (196 строк — B362+B373) +
-src/zen/spaces/workspace_creation.rs :17 (19 строк —
-ElementMoveDisposition пустой контракт); JS ZenSpaceCreation.mjs —
-470 строк — :27/:79/:83/:154/:329/:334/:338/:358). Семья — 24
-строки очереди: 8 DONE (слайс wired 8/8) + 16 NS (markup Q2594 /
-elementsToAnimate Q2597 / spaceSwitchDuration Q2598 / dimUrlbar
-Q2599 / restoreUrlbar Q2600 / connectedCallback Q2602 /
-addEventListener Q2603+Q2604 / disconnectedCallback Q2605 /
-onCreateButtonCommand Q2606 / onCancelButtonCommand Q2607 /
-onIconCommand Q2608 / onProfilePopupShowing Q2612 / finishSetup
-Q2614 / handleZenWorkspacesChange Q2615 / cleanup Q2616 — не
-тронуты, отдельная цель). Witness-бины — ПЯТЬ (zen_space_creation_
-accessors 14 + zen_space_creation_profile 15 + zen_space_creation_
-popup 16 + zen_spaces_space_creation_elements_to_disable 9 +
-zen_spaces_connected_move_callback 4 тестов — 58 тестов; бины
-делят zen_spaces_* префикс с spaces-семьёй — b177 прецедент;
-probe-семьи b362 E1-E8 + b373). Wire-префикс кандидат
-space_creation_* — преверифицирован при выборе кандидата (0
-dispatch-ключей); перепроверить с реестром ПЕРВЫМ шагом разведки:
-JS-строки портов, wire-имена + dispatch-ключи против реестра,
-конвенции ног (get_attribute-шов workspace_id/previous_workspace_id
-— observable legs; open_popup-шов on_profile_command; popup-flow
-on_profile_popup_command; ElementMoveDisposition::
-NoBaseBehavior — пустой контракт записан; шесть VERBATIM command
-ID elements_to_disable — fresh Vec per call), ожидание ячеек
-трасс).
+(батч INTEGRATION-179 от 2026-12-24; семья ZenSpaceCreation.mjs —
+spaces (nsZenWorkspaceCreation, custom element
+zen-workspace-creation) — слайс 1):
+ВОСЕМЬ pub-порта (elementsToDisable Q2593 / workspaceId Q2595 /
+previousWorkspaceId Q2596 / connectedMoveCallback Q2601 /
+currentProfile setter Q2609 + getter Q2610 / onProfileCommand
+Q2611 / onProfilePopupCommand Q2613; порты —
+src/zen/spaces/space_creation.rs :26/:62/:75/:99/:127/:144/
+:171 (196 строк — B362 + B373) + src/zen/spaces/
+workspace_creation.rs :17 (19 строк — ElementMoveDisposition
+пустой контракт); JS — 470 строк — :27/:79/:83/:154/:329/
+:334/:338/:358). Семья — 24 строки очереди: 8 DONE (слайс
+wired 8/8) + 16 NS (markup Q2594 / elementsToAnimate Q2597 /
+spaceSwitchDuration Q2598 / dimUrlbar Q2599 / restoreUrlbar
+Q2600 / connectedCallback Q2602 / addEventListener Q2603 +
+Q2604 / disconnectedCallback Q2605 / onCreateButtonCommand
+Q2606 / onCancelButtonCommand Q2607 / onIconCommand Q2608 /
+onProfilePopupShowing Q2612 / finishSetup Q2614 /
+handleZenWorkspacesChange Q2615 / cleanup Q2616 — не
+тронуты, отдельная цель).
+
+Witness-контракт — ПЯТЬ бинов (они И ЕСТЬ контрактная
+таблица): accessors 14 + profile 15 + popup 16 +
+elements_to_disable 9 + connected_move_callback 4 = 58 тестов
+(бины делят zen_spaces_* префикс с spaces-семьёй — b177
+прецедент; probe-семьи b362 + b373). Генератор: 58 пинов из
+bin-тестов + 32 emitted-ячейки = 90 проверок. Ноги:
+«get:<name>» — аксессоры (имя шва отдаёт ПОРТ —
+VERBATIM-капча; чужое имя ПРОМАХИВАЕТ; шов РОВНО ОДИН раз —
+A5-shape); «label:<name>» — сеттер currentProfile;
+«open-popup:<anchor>|after_start» — команда (якоря 42 / 0 /
+u64::MAX); «get:data-usercontextid» -> «parse:<raw>» ->
+«label:<item>» — popup-цепочка (порядок C11; absent -> parse
+НЕ fire-ится; empty или не-число -> parse fire-ится, label НЕ
+fire-ится — NaN-guard); «disposition:no-base-behavior» —
+пустой контракт; legs ПУСТЫ у elements + current_profile.
+RESULT: value-порты — Rust-возврат; VOID-порты
+(onProfileCommand / connectedMoveCallback — JS undefined) ->
+Value::Null.
+
+Особенности (записаны, НЕ починены): (1) шесть VERBATIM
+command ID elements_to_disable — оригинальный порядок, fresh
+Vec per call (pure builder); (2) знаковые границы швов РАЗНЫЕ:
+id_large = i64::MAX против anchor_large = u64::MAX;
+(3) ElementMoveDisposition::NoBaseBehavior — пустой
+enum-контракт (ветвления НЕТ); (4) workspaceId и
+previousWorkspaceId НЕЗАВИСИМЫ (independence-ячейка); (5)
+хелпер js_parse_int_seam — имя УНИКАЛЬНО (js_parse_int занят
+в tab_switch.rs:240 — dup per-file, коллизий НЕТ); (6) 16
+NS-строк семьи — слой 5.
+
+Wire — НОВЫЙ семейный файл wirings/space_creation.rs (восемь
+wire-функций + хелпер js_parse_int_seam; doc-комментарий
+несёт leg-конвенции попорта; префикс space_creation_*
+СВОБОДЕН — сверено ДВАЖДЫ: реестр + dispatch-таблица — 0
+ключей). Register: wirings/mod.rs (mod + ре-экспорт между
+share_manager / space_element) + equivalence/mod.rs
+(use-имена между wire_should_be_dark_mode и
+wire_space_element_active + 8
+dispatch-арм после window_sync_with_tab_swap_in_flight, перед
+space_element_active — соседство spaces-домена). Реестр
+1169 -> 1177 named-арм (+8); run_spec 612 -> 617 / 1528 ->
+1540 (audit re-extraction); очередь md5 06a0df43 -> 1778ca4a
+(audit-регенерация — tool-managed, x2 стабилен; occ 3997 ->
+4006, mine 3475 -> 3484 — +9 уникальных имён: 8 wire плюс
+хелпер; дедупликации НЕТ); cp Rust 3364 -> 3373; cp 126.70%
+-> 127.04% (3373 / 2655); трассы 4295 -> 4327 (+32); DONE
+1469 / NS 1364 — без движений; остаток 1217 — без движений.
+
+Инциденты: компиляция — E0631 / E0599 (Value::String от
+&str-итератора -> map с to_string()) + E0597 (инлайн
+legs.borrow().clone() -> биндинг observed_legs заранее — b178
+прецедент); генератор — одна правка elements-ячейки (реплика
+возвращала список вместо кортежа), далее 58 / 58 пинов и
+32 / 32 ячейки; quick-гейты чисты (check 120 = baseline,
+clippy 192 = baseline — футер «192 warnings emitted»
+авторитетен, eq_op 2 — варнинг-бейслайны НЕ дрейфуют);
+харнес 2 / 2 (4327 / 4327) — все 32 MATCH с первого прогона;
+witness-бины 58 / 58 (5 бинов); dup-гейт — отдельным вызовом
+ПОСЛЕ доковых правок (дисциплина гейтов); deepscan по коду и
+трейсам — чист.
+
+Слайс подведён — восемь портов в 32 ячейках; NS-остаток
+семьи 16 строк — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-180: ZenSettingsShortcuts
+семья (settings/sections — панель шорткатов настроек) —
+слайс 1 — ШЕСТЬ pub-порта (shortcutsWindow Q2264 /
+refreshShortcutRow Q2273 / shortcutKeys Q2276 / removeShortcut
+Q2285 / resetShortcut Q2286 / openExtensionShortcuts Q2288;
+порты — src/zen/settings/shortcuts_ops.rs :35/:64/:87/:129/
+:185 (221 строка) + src/zen/settings/lib.rs :161
+(shortcuts_window — файл 202 строки); JS
+ZenSettingsShortcuts.mjs — 655 строк — :179/:354/:410/:611/
+:618/:648; таблица kModifierSymbols живёт на :24 —
+VERBATIM-кандидат). Семья — 33 строки очереди: 6 DONE (слайс
+wired 6/6) + 27 NS (initLittleWindow Q2256 / updateLittleWindow
+Q2257 / initConflicts Q2258 / updateConflict Q2259 / onPaneShown
+Q2260 / shortcutsList Q2261 / shortcutRows Q2262 /
+selectedShortcutRow Q2263 / initShortcuts Q2265 /
+addEventListener Q2266 + Q2267 / setShortcutsMessage Q2268 /
+buildShortcuts Q2269 / isShortcutInView Q2270 /
+createShortcutRow Q2271 / updateShortcutRow Q2272 /
+filterShortcuts Q2274 / selectShortcut Q2275 / followPointer
+Q2277 / snap Q2278 / updateShortcutDetails Q2279 /
+startRecording Q2280 / stopRecording Q2281 / showRecordedText
+Q2282 / onRecordedKey Q2283 / resolveShortcutConflict Q2284 /
+resetAllShortcuts Q2287 — не тронуты, отдельная цель).
+Witness-бины — ТРИ (zen_settings_shortcuts_ops 29 +
+zen_settings_shortcuts_shortcut_keys 15 +
+zen_settings_shortcuts_window 7 тестов — 51 тест). Wire-
+префикс — кандидат shortcuts_* — преверифицирован (0
+dispatch-ключей реестра); перепроверить с реестром ПЕРВЫМ
+шагом разведки: JS-строки портов, wire-имена + dispatch-
+ключи против реестра, leg-конвенции по бинам-свидетелям,
+ожидание ячеек трасс).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

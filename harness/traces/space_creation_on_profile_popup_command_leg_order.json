@@ -1,0 +1,19 @@
+{
+    "scenario": "space_creation_on_profile_popup_command_leg_order",
+    "port": "space_creation_on_profile_popup_command",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:358-369 (Q2613 -- onProfilePopupCommand). Rust port src/zen/spaces/space_creation.rs on_profile_popup_command (:171). Cell: space_creation_on_profile_popup_command_leg_order -- the leg order get -> parse -> label (the call log). Witness: behavioral_popup_leg_order.",
+    "facts": {},
+    "call": {
+        "item_label": "L9",
+        "attribute_value": "9"
+    },
+    "expected": {
+        "result": 9,
+        "legs": [
+            "get:data-usercontextid",
+            "parse:9",
+            "label:L9"
+        ]
+    }
+}

@@ -9729,6 +9729,93 @@ eq_op 2 — варнинг-бейслайны НЕ дрейфуют; харне�
 НУЛЕВАЯ: 12 новых файлов суть СЦЕНАРИИ (тест-функции не
 растут; пул из 1432 бинов инвариантен).
 
+## Срез 152 (INTEGRATION-179): ZenSpaceCreation.mjs (spaces —
+nsZenWorkspaceCreation, custom element zen-workspace-creation) —
+слайс 1 — ВОСЕМЬ pub-порта (elementsToDisable Q2593 /
+workspaceId Q2595 / previousWorkspaceId Q2596 /
+connectedMoveCallback Q2601 / currentProfile setter Q2609 +
+getter Q2610 / onProfileCommand Q2611 / onProfilePopupCommand
+Q2613; порты — src/zen/spaces/space_creation.rs
+:26/:62/:75/:99/:127/:144/:171 (196 строк — B362 + B373) +
+src/zen/spaces/workspace_creation.rs :17 (19 строк —
+ElementMoveDisposition пустой контракт); JS — 470 строк —
+:27/:79/:83/:154/:329/:334/:338/:358). Семья — 24 строки
+очереди: 8 DONE (слайс wired 8/8) + 16 NS (markup Q2594 /
+elementsToAnimate Q2597 / spaceSwitchDuration Q2598 /
+dimUrlbar Q2599 / restoreUrlbar Q2600 / connectedCallback
+Q2602 / addEventListener Q2603 + Q2604 / disconnectedCallback
+Q2605 / onCreateButtonCommand Q2606 / onCancelButtonCommand
+Q2607 / onIconCommand Q2608 / onProfilePopupShowing Q2612 /
+finishSetup Q2614 / handleZenWorkspacesChange Q2615 / cleanup
+Q2616 — не тронуты, отдельная цель).
+
+Witness-контракт — ПЯТЬ бинов (они И ЕСТЬ контрактная
+таблица): accessors 14 + profile 15 + popup 16 +
+elements_to_disable 9 + connected_move_callback 4 = 58 тестов
+(бины делят zen_spaces_* префикс с spaces-семьёй — b177
+прецедент; probe-семьи b362 + b373). Генератор: 58 пинов из
+bin-тестов + 32 emitted-ячейки = 90 проверок. Конвенции ног:
+«get:<name>» — аксессоры workspaceId / previousWorkspaceId
+(имя шва отдаёт ПОРТ — VERBATIM-капча: чужое имя ПРОМАХИВАЕТ;
+шов fire-ится РОВНО ОДИН раз — A5-shape); «label:<name>» —
+сеттер currentProfile; «open-popup:<anchor>|after_start» —
+onProfileCommand (якоря 42 / 0 / u64::MAX); цепочка
+«get:data-usercontextid» -> «parse:<raw>» -> «label:<item>» —
+popup-flow onProfilePopupCommand (порядок C11; absent -> parse
+НЕ fire-ится; empty или не-число -> parse fire-ится, label НЕ
+fire-ится — NaN-guard); «disposition:no-base-behavior» —
+connectedMoveCallback; legs ПУСТЫ у elements_to_disable +
+current_profile (результат сам есть observable). RESULT:
+value-порты отвечают Rust-возвратом; VOID-порты
+(onProfileCommand / connectedMoveCallback — JS undefined) ->
+Value::Null.
+
+Особенности (записаны, НЕ починены): (1) шесть VERBATIM
+command ID в elements_to_disable — оригинальный порядок +
+fresh Vec per call (pure builder, side-effect-free); (2)
+знаковые границы швов РАЗНЫЕ: id_large = i64::MAX,
+anchor_large = u64::MAX; (3) ElementMoveDisposition::
+NoBaseBehavior — пустой enum-контракт (ветвления НЕТ —
+контракт записан); (4) workspaceId и previousWorkspaceId
+НЕЗАВИСИМЫ (independence-ячейка — аксессоры не пересекаются);
+(5) хелпер js_parse_int_seam — имя УНИКАЛЬНО (js_parse_int
+уже занят в tab_switch.rs:240 — dup-гейт per-file, коллизий
+НЕТ); (6) 16 NS-строк семьи — слой 5.
+
+Wire — НОВЫЙ семейный файл wirings/space_creation.rs (восемь
+wire-функций + хелпер js_parse_int_seam; doc-комментарий несёт
+leg-конвенции попорта; префикс space_creation_* СВОБОДЕН —
+сверено ДВАЖДЫ: реестр + dispatch-таблица, 0 ключей).
+Register: wirings/mod.rs (mod + ре-экспорт между
+share_manager / space_element) + equivalence/mod.rs
+(use-имена между wire_should_be_dark_mode и
+wire_space_element_active + 8 dispatch-арм после
+window_sync_with_tab_swap_in_flight, перед
+space_element_active — соседство spaces-домена). Метрики:
+трассы 4295 -> 4327 (+32); cp 126.70% -> 127.04% (rust
+3364 -> 3373, +9 — восемь wire-имён плюс хелпер; пул 2655
+инвариантен — он описывает оригинальную сторону); occ
+3997 -> 4006 (+9); mine 3475 -> 3484 (+9); реестр 1169 ->
+1177 named-арм (+8); run_spec строка 612 -> 617 / размер
+1528 -> 1540 (audit re-extraction); очередь md5 06a0df43 ->
+1778ca4a (audit-регенерация — tool-managed, x2 стабилен;
+DONE / NS-метки не тронуты); счётчики DONE 1469 / NS 1364 —
+без движений; остаток 1217 — без движений.
+Происшествия: компиляция — E0631 / E0599 (Value::String от
+&str-итератора -> map с to_string()) + E0597 (инлайн
+legs.borrow().clone() -> биндинг observed_legs заранее — b178
+прецедент); генератор — одна правка elements-ячейки (реплика
+возвращала список вместо кортежа), после чего 58 / 58 пинов и
+32 / 32 ячейки. Quick-гейты чисты: check 120 = baseline,
+clippy 192 = baseline (футер «192 warnings emitted»
+авторитетен), eq_op 2 — варнинг-бейслайны НЕ дрейфуют;
+харнес 2 / 2 (4327 / 4327) — все 32 MATCH с первого прогона;
+witness-бины 58 / 58 (5 бинов); dup-гейт — отдельным вызовом
+ПОСЛЕ доковых правок (дисциплина гейтов); полный сьёт —
+дельта к b178 ОЖИДАЕТСЯ НУЛЕВАЯ: 11970 / 0 @ 1432 (32 новых
+файла суть СЦЕНАРИИ — тест-функции не прибавляются; witness-
+58 тестов уже жили в существующих бинах).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -12457,6 +12544,38 @@ eq_op 2 — варнинг-бейслайны НЕ дрейфуют; харне�
 | share_manager_theme_non_gradient_null | share_manager_theme | hand-fixture | match |
 | share_manager_theme_null_theme_type | share_manager_theme | hand-fixture | match |
 | share_manager_theme_partial_filter | share_manager_theme | hand-fixture | match |
+| space_creation_connected_move_callback_basic | space_creation_connected_move_callback | hand-fixture | match |
+| space_creation_connected_move_callback_repeated | space_creation_connected_move_callback | hand-fixture | match |
+| space_creation_current_profile_large | space_creation_current_profile | hand-fixture | match |
+| space_creation_current_profile_negative | space_creation_current_profile | hand-fixture | match |
+| space_creation_current_profile_undefined | space_creation_current_profile | hand-fixture | match |
+| space_creation_current_profile_value | space_creation_current_profile | hand-fixture | match |
+| space_creation_current_profile_zero | space_creation_current_profile | hand-fixture | match |
+| space_creation_elements_to_disable_basic | space_creation_elements_to_disable | hand-fixture | match |
+| space_creation_on_profile_command_anchor_large | space_creation_on_profile_command | hand-fixture | match |
+| space_creation_on_profile_command_anchor_zero | space_creation_on_profile_command | hand-fixture | match |
+| space_creation_on_profile_command_basic | space_creation_on_profile_command | hand-fixture | match |
+| space_creation_on_profile_popup_command_absent_early | space_creation_on_profile_popup_command | hand-fixture | match |
+| space_creation_on_profile_popup_command_empty_parse_fires | space_creation_on_profile_popup_command | hand-fixture | match |
+| space_creation_on_profile_popup_command_happy_path | space_creation_on_profile_popup_command | hand-fixture | match |
+| space_creation_on_profile_popup_command_leg_order | space_creation_on_profile_popup_command | hand-fixture | match |
+| space_creation_on_profile_popup_command_nan_early | space_creation_on_profile_popup_command | hand-fixture | match |
+| space_creation_on_profile_popup_command_negative_fires | space_creation_on_profile_popup_command | hand-fixture | match |
+| space_creation_on_profile_popup_command_zero_fires | space_creation_on_profile_popup_command | hand-fixture | match |
+| space_creation_previous_workspace_id_absent | space_creation_previous_workspace_id | hand-fixture | match |
+| space_creation_previous_workspace_id_basic | space_creation_previous_workspace_id | hand-fixture | match |
+| space_creation_previous_workspace_id_empty_value | space_creation_previous_workspace_id | hand-fixture | match |
+| space_creation_previous_workspace_id_independence | space_creation_previous_workspace_id | hand-fixture | match |
+| space_creation_set_current_profile_basic | space_creation_set_current_profile | hand-fixture | match |
+| space_creation_set_current_profile_empty_name | space_creation_set_current_profile | hand-fixture | match |
+| space_creation_set_current_profile_id_large | space_creation_set_current_profile | hand-fixture | match |
+| space_creation_set_current_profile_id_negative | space_creation_set_current_profile | hand-fixture | match |
+| space_creation_set_current_profile_id_zero | space_creation_set_current_profile | hand-fixture | match |
+| space_creation_set_current_profile_name_verbatim | space_creation_set_current_profile | hand-fixture | match |
+| space_creation_workspace_id_absent | space_creation_workspace_id | hand-fixture | match |
+| space_creation_workspace_id_basic | space_creation_workspace_id | hand-fixture | match |
+| space_creation_workspace_id_empty_value | space_creation_workspace_id | hand-fixture | match |
+| space_creation_workspace_id_special_value | space_creation_workspace_id | hand-fixture | match |
 | space_element_active_absent | space_element_active | hand-fixture | match |
 | space_element_active_present | space_element_active | hand-fixture | match |
 | space_element_add_event_listener_click_button0_pinned | space_element_add_event_listener | hand-fixture | match |
@@ -14027,4 +14146,4 @@ eq_op 2 — варнинг-бейслайны НЕ дрейфуют; харне�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4295; divergence 0; unsupported 0; total 4295
+summary: match 4327; divergence 0; unsupported 0; total 4327

@@ -1,0 +1,18 @@
+{
+    "scenario": "space_creation_workspace_id_special_value",
+    "port": "space_creation_workspace_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:79-81 (Q2595 -- workspaceId). Rust port src/zen/spaces/space_creation.rs workspace_id (:62). Cell: space_creation_workspace_id_special_value -- the value with spaces/quotes rides byte-identical (pass-through). Witness: behavioral_ws_special_value.",
+    "facts": {},
+    "call": {
+        "attributes": {
+            "workspace-id": "ws 7\"x\""
+        }
+    },
+    "expected": {
+        "result": "ws 7\"x\"",
+        "legs": [
+            "get:workspace-id"
+        ]
+    }
+}

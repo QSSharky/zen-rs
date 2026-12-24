@@ -1,0 +1,14 @@
+{
+    "scenario": "space_creation_current_profile_zero",
+    "port": "space_creation_current_profile",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:334-336 (Q2610 -- currentProfile getter). Rust port src/zen/spaces/space_creation.rs current_profile (:127). Cell: space_creation_current_profile_zero -- the stored 0 rides through (0 is a VALID stored id -- not None). Witness: behavioral_get_zero_rides.",
+    "facts": {},
+    "call": {
+        "stored_profile_id": 0
+    },
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

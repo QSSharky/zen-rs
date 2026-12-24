@@ -1,0 +1,17 @@
+{
+    "scenario": "space_creation_set_current_profile_name_verbatim",
+    "port": "space_creation_set_current_profile",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:329-332 (Q2609 -- currentProfile setter). Rust port src/zen/spaces/space_creation.rs set_current_profile (:99). Cell: space_creation_set_current_profile_name_verbatim -- the name with spaces/quotes rides byte-identical to the label write. Witness: behavioral_set_name_verbatim.",
+    "facts": {},
+    "call": {
+        "profile_name": "Zen Profile 7 \"x\"",
+        "profile_id": 1
+    },
+    "expected": {
+        "result": 1,
+        "legs": [
+            "label:Zen Profile 7 \"x\""
+        ]
+    }
+}

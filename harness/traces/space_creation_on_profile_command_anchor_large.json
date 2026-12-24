@@ -1,0 +1,16 @@
+{
+    "scenario": "space_creation_on_profile_command_anchor_large",
+    "port": "space_creation_on_profile_command",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:338-340 (Q2611 -- onProfileCommand). Rust port src/zen/spaces/space_creation.rs on_profile_command (:144). Cell: space_creation_on_profile_command_anchor_large -- the large anchor rides through (u64::MAX). Witness: behavioral_cmd_anchor_large.",
+    "facts": {},
+    "call": {
+        "anchor": 18446744073709551615
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "open-popup:18446744073709551615|after_start"
+        ]
+    }
+}

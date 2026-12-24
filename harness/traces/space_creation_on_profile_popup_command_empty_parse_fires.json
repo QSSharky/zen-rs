@@ -1,0 +1,18 @@
+{
+    "scenario": "space_creation_on_profile_popup_command_empty_parse_fires",
+    "port": "space_creation_on_profile_popup_command",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:358-369 (Q2613 -- onProfilePopupCommand). Rust port src/zen/spaces/space_creation.rs on_profile_popup_command (:171). Cell: space_creation_on_profile_popup_command_empty_parse_fires -- the empty string -- the parse FIRES but NaN-guards (the C6 contrast). Witness: behavioral_popup_empty_parse_fires.",
+    "facts": {},
+    "call": {
+        "item_label": "L",
+        "attribute_value": ""
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:data-usercontextid",
+            "parse:"
+        ]
+    }
+}

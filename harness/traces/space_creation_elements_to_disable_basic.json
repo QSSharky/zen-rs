@@ -1,0 +1,19 @@
+{
+    "scenario": "space_creation_elements_to_disable_basic",
+    "port": "space_creation_elements_to_disable",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:27-36 (Q2593 -- elementsToDisable). Rust port src/zen/spaces/space_creation.rs elements_to_disable (:26). Cell: space_creation_elements_to_disable_basic -- the SIX VERBATIM command IDs in the original order; legs EMPTY (pure builder -- no seams). Witness: unit_order_verbatim.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": [
+            "cmd_zenOpenWorkspacePanel",
+            "cmd_zenOpenWorkspaceCreation",
+            "cmd_zenOpenFolderCreation",
+            "cmd_zenToggleSidebar",
+            "cmd_newNavigatorTab",
+            "cmd_newNavigatorTabNoEvent"
+        ],
+        "legs": []
+    }
+}

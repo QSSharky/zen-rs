@@ -1,0 +1,18 @@
+{
+    "scenario": "space_creation_previous_workspace_id_empty_value",
+    "port": "space_creation_previous_workspace_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:83-85 (Q2596 -- previousWorkspaceId). Rust port src/zen/spaces/space_creation.rs previous_workspace_id (:75). Cell: space_creation_previous_workspace_id_empty_value -- the EMPTY-STRING value is valid (the A4 shape on the sibling leg). Witness: behavioral_prev_empty_value.",
+    "facts": {},
+    "call": {
+        "attributes": {
+            "previous-workspace-id": ""
+        }
+    },
+    "expected": {
+        "result": "",
+        "legs": [
+            "get:previous-workspace-id"
+        ]
+    }
+}

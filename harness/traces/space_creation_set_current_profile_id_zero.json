@@ -1,0 +1,17 @@
+{
+    "scenario": "space_creation_set_current_profile_id_zero",
+    "port": "space_creation_set_current_profile",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:329-332 (Q2609 -- currentProfile setter). Rust port src/zen/spaces/space_creation.rs set_current_profile (:99). Cell: space_creation_set_current_profile_id_zero -- id 0 is a VALID write (the falsy trap -- 0 WRITES, not skips). Witness: behavioral_set_id_zero.",
+    "facts": {},
+    "call": {
+        "profile_name": "Default",
+        "profile_id": 0
+    },
+    "expected": {
+        "result": 0,
+        "legs": [
+            "label:Default"
+        ]
+    }
+}

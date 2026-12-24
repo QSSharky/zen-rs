@@ -39,6 +39,7 @@ mod selector_ops;
 mod session_manager;
 mod share_dialog;
 mod share_manager;
+mod space_creation;
 mod space_element;
 mod spaces;
 mod split_view;
@@ -428,6 +429,12 @@ pub(super) use share_manager::{
     wire_share_manager_share_folder, wire_share_manager_share_split_view,
     wire_share_manager_show_create_error, wire_share_manager_split_group, wire_share_manager_tab,
     wire_share_manager_theme,
+};
+pub(super) use space_creation::{
+    wire_space_creation_connected_move_callback, wire_space_creation_current_profile,
+    wire_space_creation_elements_to_disable, wire_space_creation_on_profile_command,
+    wire_space_creation_on_profile_popup_command, wire_space_creation_previous_workspace_id,
+    wire_space_creation_set_current_profile, wire_space_creation_workspace_id,
 };
 pub(super) use space_element::{
     wire_space_element_active, wire_space_element_add_event_listener,

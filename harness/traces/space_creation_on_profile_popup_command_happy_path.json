@@ -1,0 +1,19 @@
+{
+    "scenario": "space_creation_on_profile_popup_command_happy_path",
+    "port": "space_creation_on_profile_popup_command",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpaceCreation.mjs:358-369 (Q2613 -- onProfilePopupCommand). Rust port src/zen/spaces/space_creation.rs on_profile_popup_command (:171). Cell: space_creation_on_profile_popup_command_happy_path -- the whole chain get -> parse -> label; the written-state return. Witness: behavioral_popup_happy_path.",
+    "facts": {},
+    "call": {
+        "item_label": "Item Label",
+        "attribute_value": "5"
+    },
+    "expected": {
+        "result": 5,
+        "legs": [
+            "get:data-usercontextid",
+            "parse:5",
+            "label:Item Label"
+        ]
+    }
+}
