@@ -1,0 +1,29 @@
+{
+    "scenario": "rss_provider_build_radio_option_mismatch_false",
+    "port": "rss_provider_build_radio_option",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:109-118 (Q1888 -- _buildRadioOption). Rust port src/zen/live_folders/rss_provider.rs build_radio_option (:96). Cell: rss_provider_build_radio_option_mismatch_false -- the mismatch: Some(5) vs value 6 -> false (the === is VALUE-equality, not presence, R10). Witness: edge_checked_mismatch_false.",
+    "facts": {},
+    "call": {
+        "key": "k",
+        "value": 6,
+        "l10n_id": "id",
+        "l10n_args": {
+            "limit": 6
+        },
+        "state_value": 5
+    },
+    "expected": {
+        "result": {
+            "type": "radio",
+            "key": "k",
+            "value": 6,
+            "l10n_id": "id",
+            "l10n_args": {
+                "limit": 6
+            },
+            "checked": false
+        },
+        "legs": []
+    }
+}

@@ -9454,6 +9454,113 @@ add()-ячеек (10 ячеек без патча + двойные запяты�
 ожидаема (52 новых файла суть СЦЕНАРИИ — тест-функции не
 прибавляются; пул бинов 1432 инвариантен).
 
+## Срез 149 (INTEGRATION-176): RssLiveFolder.sys.mjs
+(RSS-сторона, live-folders/providers) — слайс 1 — СЕМЬ pub-портов
+(fetchItems Q1885 / _buildRadioOption Q1888 / _buildItemLimitOptions
+Q1889 / _buildTimeRangeOptions Q1891 / options Q1893 / getMetadata
+Q1894 / serialize Q1898; порты — src/zen/live_folders/rss_provider.rs
+:96/:134/:173/:248/:284 (288 строк — квинтет options RSS-провайдера)
++ ДВЕ BASE-STUB позиции (src/zen/live_folders/live_folder.rs :31/:37
+— queue-строки fetchItems/getMetadata атрибутятся BY NAME базовым
+стабам); JS RssLiveFolder.sys.mjs — 316 строк — :29/:109/:120/:132/
+:166/:186/:311). Семья — 14 строк очереди: 7 DONE (слайс ЗАКРЫВАЕТ
+тир 7/7) + 7 NS (map Q1886/Q1890/Q1892 — ТРИ строки с коллизией имён
+/ filter Q1887 / promptForFeedUrl Q1895 / getMetadata Q1896 —
+instance-делегат / onOptionTrigger Q1897 — слой 5, не тронуты).
+
+СЕМЕЙСТВЕННЫЙ КОНТЕКСТ: базовый класс (ZenLiveFolder — b175, СЕМЬ
+портов под live_folder_* ключами) + MANAGER-сторона
+(ZenLiveFoldersManager — b163, ПЯТНАДЦАТЬ портов под zen_live_
+folders_* ключами); witness-бины делят bin-префикс zen_live_folders_*.
+Wire-префикс rss_provider_* СВОБОДЕН (сверено с реестром — коллизий
+НЕТ). Witness-контракт — СЕМЬ семейных бинов (они И ЕСТЬ контрактная
+таблица): fetch_items 7 / get_metadata 7 / build_radio_option 10
+(R1-R10) / build_item_limit_options 9 (L1-L9) /
+build_time_range_options 13 (T1-T11 + два branch-sweep) /
+rss_options 8 (O1-O8) / serialize 7 (S1-S7) — TOTAL 61 тестов (probe
+b355). Генератор пинит реплику против бинов (61 пин-проверка,
+транскрибированных из 61 bin-теста); emitted-ячейки кросс-чекают
+(42 — observable: результат + порядок ног; ноги — ПУСТЫЕ у ВСЕХ
+СЕМИ портов: pure-builders + стабы, швов нет — прецедент request_save
+b175; TOTAL 103 проверки). Конвенции RESULT: fetch_items/
+get_metadata — {"error": message} (Err-сторона — message едет
+VERBATIM, 13 байт; Ok-сторона UNREACHABLE на stub-позициях);
+build_radio_option — рекорд {type, key, value, l10n_id, l10n_args,
+checked}; build_item_limit_options/build_time_range_options — массив
+записей (separator-рекорд {type: "separator"}); options — 3-entry
+settings-массив (feedURL-нога options: null); serialize — {"state":
+N} (конверт). HOST-стенды: state-значения едут HOST-EXTRACTED
+фактами (None = undefined-нога — constructor-дефолты ?? 10 / ?? 0
+host-side); нога `checked` — STRICT === (state-read host-side, ===
+port-side); территория DOMParser/Services.io/PlacesUtils/l10n/
+Services.prompt НАСТОЯЩИХ тел провайдера (fetchItems :29-107 /
+static getMetadata :186-235 / promptForFeedUrl :237-266 /
+onOptionTrigger :275-309) — host-side, НЕ портирована (stub-позиции
+фиксируют; bin family-pins держат имена сестёр). Квирки (записаны,
+НЕ починены): (1) CANONICAL-NAME COLLISION — fetchItems Q1885 /
+getMetadata Q1894 атрибутятся BY NAME BASE-STUB портам (live_folder.rs
+:31/:37 — позиции Q1825/Q1826); настоящее поведение провайдера (XML-
+разбор / fetch-and-meta конвейер) — host-территория, записано НЕ
+фабрикуется — контракт стаба есть unconditional Err "Unimplemented"
+(13 байт, zero-sized ошибка); (2) build_radio_option — нога `checked`
+есть STRICT === (Some(v)==v true / None false / Some(0)==0 true —
+zero-edge НЕ приводится, в отличие от falsy-проверки); type-нога
+PORT-OWNED VERBATIM "radio"; (3) build_item_limit_options — entries
+[5,10,25,50] PORT-OWNED VERBATIM + композиция с radio-братом IN-PORT
+(B175-аффинити); (4) build_time_range_options — константы HOUR_MS/
+DAY_MS VERBATIM; ALL-TIME-запись ПЕРВАЯ (value 0, БЕЗ args-ноги);
+SEPARATOR на индексе 1; isDays-ветка ("days" in entry) — days-id +
+{days} args vs hours-id + {hours} args; JS-множитель `1 * HOUR_MS`
+no-op несётся как HOUR_MS (clippy no-effect lint — ЗНАЧЕНИЕ
+идентично); entries строго возрастают (порядок списка И ЕСТЬ порядок
+отображения); (5) options — NON-FLAT: flat-имя `options` ПРИНАДЛЕЖИТ
+базовому стабу Q1831 + github-трио B398 Q1881 (glob-collision trio)
+— доступ через rss_provider::options; feedURL-запись НИКОГДА не
+несёт options-ногу (disjoint-форма); (6) serialize — flat-имя
+уникально crate-wide (Github-сестра Q1884 :425 — ДРУГОЕ тело —
+держит будущее flat-право; B190-гард); state едет OPAQUE host-
+хендлом (identity pass-through — порт WRAPS, никогда не inspect-ит;
+zero-хендл всё равно оборачивается); (7) static getMetadata (url,
+window) подпись ПРИНАДЛЕЖИТ Q1894 (записано, не портировано — base
+stub-позиция владеет именем); instance-делегат Q1896 — NS слой 5.
+Метрики: трассы 4218 -> 4260 (+42); cp 126.10% -> 126.52% (rust
+3348 -> 3359, +11 — СЕМЬ wire-имён + ЧЕТЫРЕ fact-reader хелпера
+(args_to_json / radio_to_json / option_to_json / settings_to_json) —
+дедупликации НЕТ); occ 3981 -> 3992 (+11); mine 3459 -> 3470 (+11);
+реестр 1157 -> 1164 named-арм (+7); run_spec строка 607 -> 610 /
+размер 1514 -> 1521 (audit re-extraction — dispatch-армы + use-
+имена); очередь md5 072956ca -> 0dc544fa (audit-регенерация — tool-
+managed, x2 стабилен; Inventory-числа 3981->3992 / 3459->3470 /
+Rust=3348->3359 + сдвиги нумерации; DONE/NS-метки не тронуты);
+счётчики DONE 1469 / NS 1364 — без движений; остаток 1217 — без
+движений. Wire — НОВЫЙ семейный файл wirings/rss_provider.rs (+7
+wire-функций + 4 хелпера; импорт crate::zen::live_folders::{шесть
+flat + carriers} + NON-FLAT options через модульный путь
+rss_provider::options — flat-имя ПРИНАДЛЕЖИТ базовому стабу Q1831 +
+трио B398; префикс rss_provider_* СВОБОДЕН — сверено с реестром).
+Register: wirings/mod.rs (mod + ре-экспорт 7 имён между routing/
+search) + equivalence/mod.rs (use-имена между routing/search + 7
+dispatch-арм после live_folder_normalize, перед zen_kbs). Инциденты:
+(1) misread литерала реплики — time-range settings l10n_id:
+truncated-чтение rss_provider.rs :264 показало "zen-live-folder-time-
+range", а фактический литерал порта "zen-live-folder-rss-option-time-
+range" (сверено: ПОРТ + бин O5 + JS :178 — тройное согласие);
+реплика была неверна — 7 options-ячеек diverged на первом харнес-прогоне;
+починено реплика + пин o-5, трейсы перегенерированы, харнес 2/2
+(урок: литералы реплик сверяются ПОРТ+BIN+JS тройным согласием,
+truncated-чтения НЕ авторитет); (2) clippy single_match x2 (stub-
+wire match с пустой Ok-ветвью) — 194 != 192; починено структурно
+if-let (бейслайн 192 НЕ изменён, #[allow] НЕТ); (3) генератор
+прошёл с первого раза (61 пин + 42 ячейки = 103 проверки — уроки
+b175 применены: add()-сигнатура с rs_file-параметром, ASCII desc).
+Quick-гейты чисты: check 120 = baseline, clippy 192 = baseline
+(футер «192 warnings emitted» авторитетен), eq_op 2 — варнинг-
+бейслайны НЕ дрейфуют; харнес 2/2 (4260/4260) — все 42 MATCH;
+witness-бины 61/61 (7 бинов); dup — вызов ОТДЕЛЬНЫЙ, после доковых
+правок (дисциплина гейтов); полный сьёт — дельта к b175 ОЖИДАЕТСЯ
+НУЛЕВАЯ (42 новых файла суть СЦЕНАРИИ — тест-функции не прибавляются;
+пул бинов 1432 инвариантен).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -11302,6 +11409,48 @@ add()-ячеек (10 ячеек без патча + двойные запяты�
 | routing_takes_external_constant_true | routing_takes_external | hand-fixture | match |
 | routing_update_tab_close_count_state_typical | routing_update_tab_close_count_state | hand-fixture | match |
 | routing_update_tab_close_count_state_zero | routing_update_tab_close_count_state | hand-fixture | match |
+| rss_provider_build_item_limit_options_all_unchecked_none | rss_provider_build_item_limit_options | hand-fixture | match |
+| rss_provider_build_item_limit_options_args_per_entry | rss_provider_build_item_limit_options | hand-fixture | match |
+| rss_provider_build_item_limit_options_boundary_last | rss_provider_build_item_limit_options | hand-fixture | match |
+| rss_provider_build_item_limit_options_checked_ten | rss_provider_build_item_limit_options | hand-fixture | match |
+| rss_provider_build_item_limit_options_composition | rss_provider_build_item_limit_options | hand-fixture | match |
+| rss_provider_build_item_limit_options_entries_order | rss_provider_build_item_limit_options | hand-fixture | match |
+| rss_provider_build_item_limit_options_l10n_verbatim | rss_provider_build_item_limit_options | hand-fixture | match |
+| rss_provider_build_radio_option_args_none | rss_provider_build_radio_option | hand-fixture | match |
+| rss_provider_build_radio_option_checked_none_false | rss_provider_build_radio_option | hand-fixture | match |
+| rss_provider_build_radio_option_checked_true | rss_provider_build_radio_option | hand-fixture | match |
+| rss_provider_build_radio_option_checked_zero_true | rss_provider_build_radio_option | hand-fixture | match |
+| rss_provider_build_radio_option_key_verbatim | rss_provider_build_radio_option | hand-fixture | match |
+| rss_provider_build_radio_option_mismatch_false | rss_provider_build_radio_option | hand-fixture | match |
+| rss_provider_build_radio_option_record_shape | rss_provider_build_radio_option | hand-fixture | match |
+| rss_provider_build_radio_option_type_verbatim | rss_provider_build_radio_option | hand-fixture | match |
+| rss_provider_build_time_range_options_all_time_checked_zero | rss_provider_build_time_range_options | hand-fixture | match |
+| rss_provider_build_time_range_options_all_time_first | rss_provider_build_time_range_options | hand-fixture | match |
+| rss_provider_build_time_range_options_checked_per_entry | rss_provider_build_time_range_options | hand-fixture | match |
+| rss_provider_build_time_range_options_count_seven | rss_provider_build_time_range_options | hand-fixture | match |
+| rss_provider_build_time_range_options_days_branch | rss_provider_build_time_range_options | hand-fixture | match |
+| rss_provider_build_time_range_options_entries_strictly_increasing | rss_provider_build_time_range_options | hand-fixture | match |
+| rss_provider_build_time_range_options_entry_ms_values | rss_provider_build_time_range_options | hand-fixture | match |
+| rss_provider_build_time_range_options_hours_branch | rss_provider_build_time_range_options | hand-fixture | match |
+| rss_provider_build_time_range_options_separator_index_one | rss_provider_build_time_range_options | hand-fixture | match |
+| rss_provider_fetch_items_repeated_stable | rss_provider_fetch_items | hand-fixture | match |
+| rss_provider_fetch_items_single_err | rss_provider_fetch_items | hand-fixture | match |
+| rss_provider_fetch_items_sweep_no_side_effects | rss_provider_fetch_items | hand-fixture | match |
+| rss_provider_get_metadata_repeated_stable | rss_provider_get_metadata | hand-fixture | match |
+| rss_provider_get_metadata_single_err | rss_provider_get_metadata | hand-fixture | match |
+| rss_provider_get_metadata_sweep_no_side_effects | rss_provider_get_metadata | hand-fixture | match |
+| rss_provider_options_feedurl_no_options_leg | rss_provider_options | hand-fixture | match |
+| rss_provider_options_feedurl_shape | rss_provider_options | hand-fixture | match |
+| rss_provider_options_ids_verbatim | rss_provider_options | hand-fixture | match |
+| rss_provider_options_item_limit_nested | rss_provider_options | hand-fixture | match |
+| rss_provider_options_keys | rss_provider_options | hand-fixture | match |
+| rss_provider_options_three_entries | rss_provider_options | hand-fixture | match |
+| rss_provider_options_time_range_nested | rss_provider_options | hand-fixture | match |
+| rss_provider_serialize_distinct_states | rss_provider_serialize | hand-fixture | match |
+| rss_provider_serialize_identity_passthrough | rss_provider_serialize | hand-fixture | match |
+| rss_provider_serialize_untouched_roundtrip | rss_provider_serialize | hand-fixture | match |
+| rss_provider_serialize_wrapper_shape | rss_provider_serialize | hand-fixture | match |
+| rss_provider_serialize_zero_and_max | rss_provider_serialize | hand-fixture | match |
 | search_input_absent | search_input | hand-fixture | match |
 | search_input_present | search_input | hand-fixture | match |
 | sections_boosts_boost_key | boosts_boost_key | hand-fixture | match |
@@ -13675,4 +13824,4 @@ add()-ячеек (10 ячеек без патча + двойные запяты�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4218; divergence 0; unsupported 0; total 4218
+summary: match 4260; divergence 0; unsupported 0; total 4260

@@ -1,0 +1,134 @@
+{
+    "scenario": "rss_provider_options_feedurl_shape",
+    "port": "rss_provider_options",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:166-183 (Q1893 -- options). Rust port src/zen/live_folders/rss_provider.rs options (:248). Cell: rss_provider_options_feedurl_shape -- the feedURL entry: {l10nId, key} ONLY (no options leg, O2). Witness: unit_feedurl_shape.",
+    "facts": {},
+    "call": {
+        "max_items": null,
+        "time_range": null
+    },
+    "expected": {
+        "result": [
+            {
+                "l10n_id": "zen-live-folder-rss-option-feed-url",
+                "key": "feedURL",
+                "options": null
+            },
+            {
+                "l10n_id": "zen-live-folder-rss-option-item-limit",
+                "key": "maxItems",
+                "options": [
+                    {
+                        "type": "radio",
+                        "key": "maxItems",
+                        "value": 5,
+                        "l10n_id": "zen-live-folder-rss-option-item-limit-num",
+                        "l10n_args": {
+                            "limit": 5
+                        },
+                        "checked": false
+                    },
+                    {
+                        "type": "radio",
+                        "key": "maxItems",
+                        "value": 10,
+                        "l10n_id": "zen-live-folder-rss-option-item-limit-num",
+                        "l10n_args": {
+                            "limit": 10
+                        },
+                        "checked": false
+                    },
+                    {
+                        "type": "radio",
+                        "key": "maxItems",
+                        "value": 25,
+                        "l10n_id": "zen-live-folder-rss-option-item-limit-num",
+                        "l10n_args": {
+                            "limit": 25
+                        },
+                        "checked": false
+                    },
+                    {
+                        "type": "radio",
+                        "key": "maxItems",
+                        "value": 50,
+                        "l10n_id": "zen-live-folder-rss-option-item-limit-num",
+                        "l10n_args": {
+                            "limit": 50
+                        },
+                        "checked": false
+                    }
+                ]
+            },
+            {
+                "l10n_id": "zen-live-folder-rss-option-time-range",
+                "key": "timeRange",
+                "options": [
+                    {
+                        "type": "radio",
+                        "key": "timeRange",
+                        "value": 0,
+                        "l10n_id": "zen-live-folder-time-range-all-time",
+                        "l10n_args": null,
+                        "checked": false
+                    },
+                    {
+                        "type": "separator"
+                    },
+                    {
+                        "type": "radio",
+                        "key": "timeRange",
+                        "value": 3600000,
+                        "l10n_id": "zen-live-folder-time-range-hours",
+                        "l10n_args": {
+                            "hours": 1
+                        },
+                        "checked": false
+                    },
+                    {
+                        "type": "radio",
+                        "key": "timeRange",
+                        "value": 21600000,
+                        "l10n_id": "zen-live-folder-time-range-hours",
+                        "l10n_args": {
+                            "hours": 6
+                        },
+                        "checked": false
+                    },
+                    {
+                        "type": "radio",
+                        "key": "timeRange",
+                        "value": 43200000,
+                        "l10n_id": "zen-live-folder-time-range-hours",
+                        "l10n_args": {
+                            "hours": 12
+                        },
+                        "checked": false
+                    },
+                    {
+                        "type": "radio",
+                        "key": "timeRange",
+                        "value": 86400000,
+                        "l10n_id": "zen-live-folder-time-range-hours",
+                        "l10n_args": {
+                            "hours": 24
+                        },
+                        "checked": false
+                    },
+                    {
+                        "type": "radio",
+                        "key": "timeRange",
+                        "value": 259200000,
+                        "l10n_id": "zen-live-folder-time-range-days",
+                        "l10n_args": {
+                            "days": 3
+                        },
+                        "checked": false
+                    }
+                ]
+            }
+        ],
+        "legs": []
+    }
+}

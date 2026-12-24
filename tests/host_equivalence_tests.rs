@@ -1134,11 +1134,30 @@ fn recorded_traces_all_match() {
     // the emitted cells cross-check it (52 — the observables:
     // result + leg order; TOTAL 128 checks). Every scenario
     // MATCHES the pinned observable.
+    // INTEGRATION-176 slice 1: the RssLiveFolder family
+    // (live-folders/providers) x42 -- SEVEN pub ports of the
+    // family DONE-tier (fetchItems Q1885 / _buildRadioOption
+    // Q1888 / _buildItemLimitOptions Q1889 / _buildTimeRangeOptions
+    // Q1891 / options Q1893 / getMetadata Q1894 / serialize Q1898;
+    // the SEVEN NS rows stay layer 5, UNTOUCHED: map Q1886/Q1890/
+    // Q1892 -- THREE name-colliding inline arrows / filter Q1887 /
+    // promptForFeedUrl Q1895 / getMetadata Q1896 -- the instance
+    // delegate / onOptionTrigger Q1897). The ports live in
+    // rss_provider.rs + the TWO base-stub positions
+    // (live_folder.rs :31/:37 -- the canonical-name-collision rule:
+    // the queue rows Q1885/Q1894 attribute BY NAME to the stubs).
+    // Witness: the SEVEN family bins (they ARE the contract table;
+    // 61 tests -- the b355 probe family); the generator pins the
+    // replica against the bins (61 pin checks transcribed from the
+    // 61 bin tests) and the emitted cells cross-check it (42 --
+    // the observables: the result + the leg order; legs EMPTY for
+    // ALL SEVEN ports -- pure builders + stubs, no seams; TOTAL
+    // 103 checks). Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4218,
-        "the recorded slice covers four thousand two hundred eighteen scenarios"
+        4260,
+        "the recorded slice covers four thousand two hundred sixty scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1161,7 +1180,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4218; divergence 0; unsupported 0; total 4218"),
+        report.contains("summary: match 4260; divergence 0; unsupported 0; total 4260"),
         "the summary counts: {report}"
     );
     for spec in &specs {

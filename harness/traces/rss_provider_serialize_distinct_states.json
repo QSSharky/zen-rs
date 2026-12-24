@@ -1,0 +1,16 @@
+{
+    "scenario": "rss_provider_serialize_distinct_states",
+    "port": "rss_provider_serialize",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:311-315 (Q1898 -- serialize). Rust port src/zen/live_folders/rss_provider.rs serialize (:284). Cell: rss_provider_serialize_distinct_states -- a distinct state serializes to a distinct envelope (the 1-vs-2 comparison rides the pin, S3). Witness: unit_distinct_states.",
+    "facts": {},
+    "call": {
+        "state": 1
+    },
+    "expected": {
+        "result": {
+            "state": 1
+        },
+        "legs": []
+    }
+}

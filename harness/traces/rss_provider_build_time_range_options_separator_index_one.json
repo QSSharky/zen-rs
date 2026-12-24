@@ -1,0 +1,76 @@
+{
+    "scenario": "rss_provider_build_time_range_options_separator_index_one",
+    "port": "rss_provider_build_time_range_options",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:132-164 (Q1891 -- _buildTimeRangeOptions). Rust port src/zen/live_folders/rss_provider.rs build_time_range_options (:173). Cell: rss_provider_build_time_range_options_separator_index_one -- the SEPARATOR ({type: separator}) at index 1 (T3). Witness: unit_separator_index_one.",
+    "facts": {},
+    "call": {
+        "time_range": null
+    },
+    "expected": {
+        "result": [
+            {
+                "type": "radio",
+                "key": "timeRange",
+                "value": 0,
+                "l10n_id": "zen-live-folder-time-range-all-time",
+                "l10n_args": null,
+                "checked": false
+            },
+            {
+                "type": "separator"
+            },
+            {
+                "type": "radio",
+                "key": "timeRange",
+                "value": 3600000,
+                "l10n_id": "zen-live-folder-time-range-hours",
+                "l10n_args": {
+                    "hours": 1
+                },
+                "checked": false
+            },
+            {
+                "type": "radio",
+                "key": "timeRange",
+                "value": 21600000,
+                "l10n_id": "zen-live-folder-time-range-hours",
+                "l10n_args": {
+                    "hours": 6
+                },
+                "checked": false
+            },
+            {
+                "type": "radio",
+                "key": "timeRange",
+                "value": 43200000,
+                "l10n_id": "zen-live-folder-time-range-hours",
+                "l10n_args": {
+                    "hours": 12
+                },
+                "checked": false
+            },
+            {
+                "type": "radio",
+                "key": "timeRange",
+                "value": 86400000,
+                "l10n_id": "zen-live-folder-time-range-hours",
+                "l10n_args": {
+                    "hours": 24
+                },
+                "checked": false
+            },
+            {
+                "type": "radio",
+                "key": "timeRange",
+                "value": 259200000,
+                "l10n_id": "zen-live-folder-time-range-days",
+                "l10n_args": {
+                    "days": 3
+                },
+                "checked": false
+            }
+        ],
+        "legs": []
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "rss_provider_serialize_untouched_roundtrip",
+    "port": "rss_provider_serialize",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:311-315 (Q1898 -- serialize). Rust port src/zen/live_folders/rss_provider.rs serialize (:284). Cell: rss_provider_serialize_untouched_roundtrip -- the state is passed through UNTOUCHED (the identity -- the host handle is never cloned/mutated by the port, S7). Witness: behavioral_untouched.",
+    "facts": {},
+    "call": {
+        "state": 123456789
+    },
+    "expected": {
+        "result": {
+            "state": 123456789
+        },
+        "legs": []
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "rss_provider_serialize_zero_and_max",
+    "port": "rss_provider_serialize",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:311-315 (Q1898 -- serialize). Rust port src/zen/live_folders/rss_provider.rs serialize (:284). Cell: rss_provider_serialize_zero_and_max -- a zero/empty handle still wraps (the wrapper does NOT inspect the state -- no truthiness leg; the u64::MAX leg rides the pin, S6). Witness: edge_zero_handle.",
+    "facts": {},
+    "call": {
+        "state": 0
+    },
+    "expected": {
+        "result": {
+            "state": 0
+        },
+        "legs": []
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "rss_provider_serialize_identity_passthrough",
+    "port": "rss_provider_serialize",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:311-315 (Q1898 -- serialize). Rust port src/zen/live_folders/rss_provider.rs serialize (:284). Cell: rss_provider_serialize_identity_passthrough -- the identity pass-through (the SAME handle, S2). Witness: behavioral_identity_passthrough.",
+    "facts": {},
+    "call": {
+        "state": 7
+    },
+    "expected": {
+        "result": {
+            "state": 7
+        },
+        "legs": []
+    }
+}

@@ -12255,25 +12255,100 @@ emitted» авторитетен, eq_op 2 — варнинг-бейслайны 
 Слайс подведён — СЕМЬ портов в 52 ячейках; тир семьи DONE
 ЗАКРЫТ 7/7; NS-остаток семьи 6 строк — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-176: RssLiveFolder.sys.mjs
-семья (live-folders/providers) — слайс 1 — СЕМЬ pub-портов
-(fetchItems Q1885 / _buildRadioOption Q1888 /
+(батч INTEGRATION-176; семья RssLiveFolder.sys.mjs —
+RSS-сторона (live-folders/providers) — слайс 1 от 2026-12-24):
+СЕМЬ pub-портов (fetchItems Q1885 / _buildRadioOption Q1888 /
 _buildItemLimitOptions Q1889 / _buildTimeRangeOptions Q1891 /
-options Q1893 / getMetadata Q1894 / serialize Q1898; ядра —
+options Q1893 / getMetadata Q1894 / serialize Q1898; порты —
 src/zen/live_folders/rss_provider.rs :96/:134/:173/:248/:284
-(288 строк); JS RssLiveFolder.sys.mjs — 316 строк). Семья —
-14 строк очереди: 7 DONE + 7 NS (map Q1886/Q1890/Q1892 — ТРИ
-строки с коллизией имён / filter Q1887 / promptForFeedUrl
-Q1895 / getMetadata Q1896 / onOptionTrigger Q1897 — слой 5,
-не тронуты). ВНИМАНИЕ: queue-атрибуции fetchItems Q1885 /
-getMetadata Q1894 ведут на BASE-стаб порты (live_folder.rs
-:31/:37 — canonical-name-collision; provider-поведение пинят
-бины zen_live_folders_fetch_items_tests.rs /
-zen_live_folders_get_metadata_tests.rs); witness-бины семьи —
-СЕМЬ бинов делят префикс zen_live_folders_*; wire-префикс
-кандидат rss_provider_* — сверить с реестром ПЕРВЫМ шагом
-разведки: JS-строки портов, wire-имена + dispatch-ключи
-против реестра, конвенции ног, ожидание ячеек трасс).
+(288 строк) + ДВЕ BASE-STUB позиции (live_folder.rs :31/:37 —
+canonical-name collision: queue-строки Q1885/Q1894 атрибутятся BY
+NAME базовым стабам); JS — 316 строк — :29/:109/:120/:132/:166/
+:186/:311). Семья — 14 строк очереди: 7 DONE (тир ЗАКРЫТ 7/7) + 7
+NS (map Q1886/Q1890/Q1892 — ТРИ строки с коллизией имён / filter
+Q1887 / promptForFeedUrl Q1895 / getMetadata Q1896 — instance-
+делегат / onOptionTrigger Q1897 — слой 5, не тронуты).
+СЕМЕЙСТВЕННЫЙ КОНТЕКСТ: базовый класс wired в b175 (live_folder_*
+ключи); MANAGER-сторона — b163 (zen_live_folders_* ключи);
+witness-бины делят bin-префикс zen_live_folders_*.
+
+Witness-контракт — СЕМЬ семейных бинов (61 тест — probe b355):
+fetch_items 7 / get_metadata 7 / build_radio_option 10 (R1-R10) /
+build_item_limit_options 9 (L1-L9) / build_time_range_options 13
+(T1-T11 + два branch-sweep) / rss_options 8 (O1-O8) / serialize 7
+(S1-S7). Генератор: 61 пин-проверка из 61 bin-тестов + 42 emitted-
+ячейки = 103 проверки. Ноги — ПУСТЫЕ у ВСЕХ СЕМИ портов (pure-
+builders + стабы, швов нет — прецедент request_save b175).
+
+Квирки (записаны, НЕ починены): (1) CANONICAL-NAME COLLISION —
+fetchItems Q1885 / getMetadata Q1894 -> base-стабы BY NAME
+(live_folder.rs :31/:37); настоящее тело провайдера (XML-разбор /
+fetch-and-meta конвейер) — host-территория, записано НЕ
+фабрикуется; контракт стаба — unconditional Err "Unimplemented"
+(13 байт, zero-sized ошибка); (2) build_radio_option — нога
+`checked` STRICT === (Some(0)==0 true — zero-edge НЕ приводится);
+type-нога PORT-OWNED "radio"; (3) entries [5,10,25,50] PORT-OWNED +
+композиция IN-PORT (B175-аффинити); (4) HOUR_MS/DAY_MS VERBATIM;
+ALL-TIME ПЕРВАЯ (value 0, БЕЗ args); SEPARATOR на индексе 1;
+isDays-ветка; множитель `1 * HOUR_MS` no-op несётся как HOUR_MS;
+entries строго возрастают; (5) options NON-FLAT (flat-имя — базовый
+стаб Q1831 + трио B398 Q1881); feedURL НИКОГДА не несёт options-
+ногу; (6) serialize — flat-имя уникально crate-wide (Github-сестра
+Q1884 держит будущее право; B190-гард); state — OPAQUE host-хендл
+(identity pass-through); (7) static getMetadata (url, window)
+подпись — Q1894 (записано, не портировано); instance-делегат Q1896
+— NS.
+
+Wire — НОВЫЙ семейный файл wirings/rss_provider.rs (+7 wire-
+функций + 4 fact-reader хелпера (args_to_json / radio_to_json /
+option_to_json / settings_to_json); импорт
+crate::zen::live_folders::{шесть flat + carriers} + NON-FLAT
+options через модульный путь rss_provider::options; префикс
+rss_provider_* СВОБОДЕН). RESULT: {"error": message}; рекорд
+{type, key, value, l10n_id, l10n_args, checked}; массивы записей с
+separator {type: "separator"}; settings-массив (feedURL options:
+null); {"state": N}. Реестр 1157 -> 1164 named-арм (+7); run_spec
+607 -> 610 / 1514 -> 1521 (audit re-extraction); очередь md5
+072956ca -> 0dc544fa (audit-регенерация — tool-managed, x2 стабилен;
+occ 3981 -> 3992, mine 3459 -> 3470 — +11 уникальных имён: 7 wire +
+4 хелпера; дедупликации НЕТ); cp Rust 3348 -> 3359; cp 126.10% ->
+126.52% (3359/2655); трассы 4218 -> 4260 (+42); DONE 1469 / NS
+1364 — без движений; остаток 1217 — без движений.
+
+Инциденты: (1) misread литерала реплики — time-range settings
+l10n_id (truncated-чтение rss_provider.rs :264 vs фактический
+литерал порта "zen-live-folder-rss-option-time-range" — ПОРТ + бин
+O5 + JS :178 тройное согласие); 7 options-ячеек diverged на первом
+харнес-прогоне — починено реплика + пин o-5, трейсы
+перегенерированы, харнес 2/2 (урок: литералы реплик сверяются
+ПОРТ+BIN+JS тройным согласием, truncated-чтения НЕ авторитет);
+(2) clippy single_match x2 (stub-wire match с пустой Ok-ветвью) —
+194 != 192 — починено структурно if-let (бейслайн 192 НЕ изменён);
+(3) генератор чист с первого раза (103 проверки — уроки b175
+применены). Инцидентов более НЕТ: quick-гейты чисты (check 120 =
+baseline, clippy 192 = baseline — футер «192 warnings emitted»
+авторитетен, eq_op 2 — варнинг-бейслайны НЕ дрейфуют); харнес 2/2
+(4260/4260) — все 42 MATCH; witness-бины 61/61 (7 бинов); dup 0;
+deepscan CODE/трейсы чисты.
+
+Слайс подведён — СЕМЬ портов в 42 ячейках; тир семьи DONE ЗАКРЫТ
+7/7; NS-остаток семьи 7 строк — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-177: GithubLiveFolder.sys.mjs
+семья (live-folders/providers) — слайс 1 — ТРИ pub-порта (fetchItems
+Q1876 -> base-стаб live_folder.rs:31 — canonical-name collision /
+buildSearchOptions Q1880 / options Q1881 — NON-FLAT через
+модульный путь github_provider::options); ядра —
+src/zen/live_folders/github_provider.rs :65/:231 (381 строка); JS
+GithubLiveFolder.sys.mjs — 437 строк. Семья — 9 строк очереди: 3
+DONE (слайс закрывает тир 3/3) + 6 NS (map Q1877 / parsePullRequests
+Q1878 / parseIssues Q1879 / onOptionTrigger Q1882 / onActionButtonClick
+Q1883 / serialize Q1884 — слой 5, не тронуты). Witness-бины — ДВА
+(build_search_options 9 + github_options 10 тестов — префикс
+zen_live_folders_*); wire-префикс кандидат github_provider_* —
+сверить с реестром ПЕРВЫМ шагом разведки: JS-строки портов,
+wire-имена + dispatch-ключи против реестра, конвенции ног,
+ожидание ячеек трасс).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

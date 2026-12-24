@@ -1,0 +1,16 @@
+{
+    "scenario": "rss_provider_fetch_items_single_err",
+    "port": "rss_provider_fetch_items",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:29-107 (Q1885 -- fetchItems). Rust port src/zen/live_folders/live_folder.rs fetch_items (:31). Cell: rss_provider_fetch_items_single_err -- the stub position: a single call yields the Err side -- the message rides VERBATIM (13 bytes); the Ok side UNREACHABLE. Witness: unit_always_errs_with_the_verbatim_message.",
+    "facts": {},
+    "call": {
+        "invocations": 1
+    },
+    "expected": {
+        "result": {
+            "error": "Unimplemented"
+        },
+        "legs": []
+    }
+}

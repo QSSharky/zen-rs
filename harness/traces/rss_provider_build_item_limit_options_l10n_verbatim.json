@@ -1,0 +1,55 @@
+{
+    "scenario": "rss_provider_build_item_limit_options_l10n_verbatim",
+    "port": "rss_provider_build_item_limit_options",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:120-130 (Q1889 -- _buildItemLimitOptions). Rust port src/zen/live_folders/rss_provider.rs build_item_limit_options (:134). Cell: rss_provider_build_item_limit_options_l10n_verbatim -- the l10n id VERBATIM on every entry (L2). Witness: behavioral_l10n_verbatim.",
+    "facts": {},
+    "call": {
+        "max_items": null
+    },
+    "expected": {
+        "result": [
+            {
+                "type": "radio",
+                "key": "maxItems",
+                "value": 5,
+                "l10n_id": "zen-live-folder-rss-option-item-limit-num",
+                "l10n_args": {
+                    "limit": 5
+                },
+                "checked": false
+            },
+            {
+                "type": "radio",
+                "key": "maxItems",
+                "value": 10,
+                "l10n_id": "zen-live-folder-rss-option-item-limit-num",
+                "l10n_args": {
+                    "limit": 10
+                },
+                "checked": false
+            },
+            {
+                "type": "radio",
+                "key": "maxItems",
+                "value": 25,
+                "l10n_id": "zen-live-folder-rss-option-item-limit-num",
+                "l10n_args": {
+                    "limit": 25
+                },
+                "checked": false
+            },
+            {
+                "type": "radio",
+                "key": "maxItems",
+                "value": 50,
+                "l10n_id": "zen-live-folder-rss-option-item-limit-num",
+                "l10n_args": {
+                    "limit": 50
+                },
+                "checked": false
+            }
+        ],
+        "legs": []
+    }
+}

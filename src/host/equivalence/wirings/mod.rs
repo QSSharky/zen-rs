@@ -32,6 +32,7 @@ mod parent_ops;
 mod pgo_training;
 mod pinned_tab_manager;
 mod routing;
+mod rss_provider;
 mod search;
 mod selector_ops;
 mod session_manager;
@@ -357,6 +358,11 @@ pub(super) use routing::{
     wire_routing_should_defer_tab_selection, wire_routing_should_redirect_navigation,
     wire_routing_should_skip_processing, wire_routing_should_use_route_container,
     wire_routing_takes_external, wire_routing_update_tab_close_count_state,
+};
+pub(super) use rss_provider::{
+    wire_rss_provider_build_item_limit_options, wire_rss_provider_build_radio_option,
+    wire_rss_provider_build_time_range_options, wire_rss_provider_fetch_items,
+    wire_rss_provider_get_metadata, wire_rss_provider_options, wire_rss_provider_serialize,
 };
 pub(super) use search::{
     wire_search_active_when_days, wire_search_filter_groups, wire_search_filter_title_l10n_id,

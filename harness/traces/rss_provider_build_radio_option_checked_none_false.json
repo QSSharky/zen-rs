@@ -1,0 +1,29 @@
+{
+    "scenario": "rss_provider_build_radio_option_checked_none_false",
+    "port": "rss_provider_build_radio_option",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:109-118 (Q1888 -- _buildRadioOption). Rust port src/zen/live_folders/rss_provider.rs build_radio_option (:96). Cell: rss_provider_build_radio_option_checked_none_false -- checked: None === 5 -> false (the undefined leg, R4). Witness: edge_checked_none_false.",
+    "facts": {},
+    "call": {
+        "key": "k",
+        "value": 5,
+        "l10n_id": "id",
+        "l10n_args": {
+            "limit": 5
+        },
+        "state_value": null
+    },
+    "expected": {
+        "result": {
+            "type": "radio",
+            "key": "k",
+            "value": 5,
+            "l10n_id": "id",
+            "l10n_args": {
+                "limit": 5
+            },
+            "checked": false
+        },
+        "legs": []
+    }
+}

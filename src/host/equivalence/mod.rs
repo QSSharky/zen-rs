@@ -353,6 +353,9 @@ use wirings::{
     wire_routing_should_defer_tab_selection, wire_routing_should_redirect_navigation,
     wire_routing_should_skip_processing, wire_routing_should_use_route_container,
     wire_routing_takes_external, wire_routing_update_tab_close_count_state,
+    wire_rss_provider_build_item_limit_options, wire_rss_provider_build_radio_option,
+    wire_rss_provider_build_time_range_options, wire_rss_provider_fetch_items,
+    wire_rss_provider_get_metadata, wire_rss_provider_options, wire_rss_provider_serialize,
     wire_search_active_when_days, wire_search_filter_groups, wire_search_filter_title_l10n_id,
     wire_search_input, wire_search_is_filter_active, wire_search_on_filters_changed,
     wire_search_on_list_scrolled_to_end, wire_search_on_search_changed,
@@ -1574,6 +1577,13 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "live_folder_normalize_and_validate_encoding_label" => {
             wire_live_folder_normalize_and_validate_encoding_label(spec)
         }
+        "rss_provider_fetch_items" => wire_rss_provider_fetch_items(spec),
+        "rss_provider_get_metadata" => wire_rss_provider_get_metadata(spec),
+        "rss_provider_build_radio_option" => wire_rss_provider_build_radio_option(spec),
+        "rss_provider_build_item_limit_options" => wire_rss_provider_build_item_limit_options(spec),
+        "rss_provider_build_time_range_options" => wire_rss_provider_build_time_range_options(spec),
+        "rss_provider_options" => wire_rss_provider_options(spec),
+        "rss_provider_serialize" => wire_rss_provider_serialize(spec),
         "zen_kbs_normalize_modifiers" => wire_zen_kbs_normalize_modifiers(spec),
         "zen_kbs_binding_from" => wire_zen_kbs_binding_from(spec),
         "zen_kbs_binding_from_legacy" => wire_zen_kbs_binding_from_legacy(spec),

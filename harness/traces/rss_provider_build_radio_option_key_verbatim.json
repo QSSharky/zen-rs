@@ -1,0 +1,29 @@
+{
+    "scenario": "rss_provider_build_radio_option_key_verbatim",
+    "port": "rss_provider_build_radio_option",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:109-118 (Q1888 -- _buildRadioOption). Rust port src/zen/live_folders/rss_provider.rs build_radio_option (:96). Cell: rss_provider_build_radio_option_key_verbatim -- the key travels VERBATIM (R8). Witness: behavioral_key_verbatim.",
+    "facts": {},
+    "call": {
+        "key": "timeRange",
+        "value": 0,
+        "l10n_id": "id",
+        "l10n_args": {
+            "limit": 0
+        },
+        "state_value": 0
+    },
+    "expected": {
+        "result": {
+            "type": "radio",
+            "key": "timeRange",
+            "value": 0,
+            "l10n_id": "id",
+            "l10n_args": {
+                "limit": 0
+            },
+            "checked": true
+        },
+        "legs": []
+    }
+}

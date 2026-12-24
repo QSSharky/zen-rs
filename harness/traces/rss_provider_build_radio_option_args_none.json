@@ -1,0 +1,25 @@
+{
+    "scenario": "rss_provider_build_radio_option_args_none",
+    "port": "rss_provider_build_radio_option",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/RssLiveFolder.sys.mjs:109-118 (Q1888 -- _buildRadioOption). Rust port src/zen/live_folders/rss_provider.rs build_radio_option (:96). Cell: rss_provider_build_radio_option_args_none -- l10n_args NONE (the all-time entry shape): the field is absent (R7). Witness: edge_args_none.",
+    "facts": {},
+    "call": {
+        "key": "k",
+        "value": 0,
+        "l10n_id": "id",
+        "l10n_args": null,
+        "state_value": 0
+    },
+    "expected": {
+        "result": {
+            "type": "radio",
+            "key": "k",
+            "value": 0,
+            "l10n_id": "id",
+            "l10n_args": null,
+            "checked": true
+        },
+        "legs": []
+    }
+}
