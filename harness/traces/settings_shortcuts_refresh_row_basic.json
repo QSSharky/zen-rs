@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_shortcuts_refresh_row_basic",
+    "port": "settings_shortcuts_refresh_row",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:354-363 (Q2273 -- refreshShortcutRow). Rust port src/zen/settings/shortcuts_ops.rs refresh_shortcut_row (:35). Cell: settings_shortcuts_refresh_row_basic -- the two-seam chain in call-log order (get-shortcut then update-shortcut-row; the row id and the win token ride). Witness: refresh_update_with_shortcut.",
+    "facts": {},
+    "call": {
+        "window": "win1",
+        "row_id": "row-7",
+        "shortcut": "sc"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-shortcut:win1|row-7",
+            "update-shortcut-row:row-7|sc"
+        ]
+    }
+}

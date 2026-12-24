@@ -37,6 +37,7 @@ mod rss_provider;
 mod search;
 mod selector_ops;
 mod session_manager;
+mod settings_shortcuts;
 mod share_dialog;
 mod share_manager;
 mod space_creation;
@@ -404,6 +405,11 @@ pub(super) use session_manager::{
     wire_session_manager_should_restore_from_crash,
     wire_session_manager_should_restore_only_pinned, wire_session_manager_sidebar,
     wire_session_manager_sidebar_without_cloning, wire_session_manager_store_file_path,
+};
+pub(super) use settings_shortcuts::{
+    wire_settings_shortcuts_keys, wire_settings_shortcuts_open_extension,
+    wire_settings_shortcuts_refresh_row, wire_settings_shortcuts_remove,
+    wire_settings_shortcuts_reset, wire_settings_shortcuts_window,
 };
 pub(super) use share_dialog::{
     wire_share_dialog_add_event_listener, wire_share_dialog_boost_data,

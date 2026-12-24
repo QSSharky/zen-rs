@@ -1220,11 +1220,44 @@ fn recorded_traces_all_match() {
     // "parse:<raw>" / "disposition:no-base-behavior"; legs EMPTY
     // for elements_to_disable + current_profile; TOTAL 90
     // checks). Every scenario MATCHES the pinned observable.
+    // INTEGRATION-180 slice 1: the ZenSettingsShortcuts family
+    // (settings/sections) x32 -- the SIX pub ports of the family
+    // DONE-tier (shortcutsWindow Q2264 / refreshShortcutRow Q2273 /
+    // shortcutKeys Q2276 / removeShortcut Q2285 / resetShortcut
+    // Q2286 / openExtensionShortcuts Q2288; the TWENTY-SEVEN NS
+    // rows stay layer 5, UNTOUCHED: initLittleWindow Q2256 /
+    // updateLittleWindow Q2257 / initConflicts Q2258 / updateConflict
+    // Q2259 / onPaneShown Q2260 / shortcutsList Q2261 / shortcutRows
+    // Q2262 / selectedShortcutRow Q2263 / initShortcuts Q2265 /
+    // addEventListener Q2266 + Q2267 / setShortcutsMessage Q2268 /
+    // buildShortcuts Q2269 / isShortcutInView Q2270 /
+    // createShortcutRow Q2271 / updateShortcutRow Q2272 /
+    // filterShortcuts Q2274 / selectShortcut Q2275 / followPointer
+    // Q2277 / snap Q2278 / updateShortcutDetails Q2279 /
+    // startRecording Q2280 / stopRecording Q2281 / showRecordedText
+    // Q2282 / onRecordedKey Q2283 / resolveShortcutConflict Q2284 /
+    // resetAllShortcuts Q2287). The ports live in shortcuts_ops.rs
+    // (:35/:64/:87/:129/:185 -- 221 lines; B375 + B381) +
+    // settings/lib.rs (:161 -- the window-tracker getter). Witness:
+    // the THREE family bins (they ARE the contract table; 51 tests
+    // -- ops 29 + shortcut_keys 15 + window 7; the ground truth:
+    // probe b375_probe.js 23/23 (pins R1-R5 / M1-M5 / X1-X7 /
+    // O1-O5) + probe b381_probe.js 14/14 (pins P1-P14)); the
+    // generator pins the replica against the bins (51 pin checks
+    // transcribed from the bin tests) and the emitted cells
+    // cross-check it (32 -- the observables: the result + the leg
+    // chains "get-top-window" / "get-shortcut:<win>|<row>" /
+    // "update-shortcut-row:<row>|<sc|none>" / "clear-key:<id>" /
+    // "build-shortcuts" / "get-default-shortcut:<win>|<id>" /
+    // "resolve-shortcut-conflict:<id>|<sc>" / "reset-key:<id>" /
+    // "focus:<win>" / "open-addons-mgr:<win>|<literal>"; legs EMPTY
+    // for the pure splitter; TOTAL 83 checks). Every scenario
+    // MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4327,
-        "the recorded slice covers four thousand three hundred twenty-seven scenarios"
+        4359,
+        "the recorded slice covers four thousand three hundred fifty-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1247,7 +1280,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4327; divergence 0; unsupported 0; total 4327"),
+        report.contains("summary: match 4359; divergence 0; unsupported 0; total 4359"),
         "the summary counts: {report}"
     );
     for spec in &specs {

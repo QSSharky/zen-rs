@@ -1,0 +1,17 @@
+{
+    "scenario": "settings_shortcuts_reset_null_window_early_return",
+    "port": "settings_shortcuts_reset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:618-631 (Q2286 -- resetShortcut). Rust port src/zen/settings/shortcuts_ops.rs reset_shortcut (:87). Cell: settings_shortcuts_reset_null_window_early_return -- the null window EARLY-returns -- NO leg runs (the win guard precedes everything). Witness: reset_null_window_early_return.",
+    "facts": {},
+    "call": {
+        "window": null,
+        "id": "sc-1",
+        "shortcut": "def",
+        "conflict": true
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

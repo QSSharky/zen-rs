@@ -9816,6 +9816,117 @@ witness-бины 58 / 58 (5 бинов); dup-гейт — отдельным в�
 файла суть СЦЕНАРИИ — тест-функции не прибавляются; witness-
 58 тестов уже жили в существующих бинах).
 
+## Срез 153 (INTEGRATION-180): ZenSettingsShortcuts.mjs (settings/sections —
+панель шорткатов настроек) — слайс 1 — ШЕСТЬ pub-порта
+(shortcutsWindow Q2264 / refreshShortcutRow Q2273 / shortcutKeys
+Q2276 / removeShortcut Q2285 / resetShortcut Q2286 /
+openExtensionShortcuts Q2288; порты — src/zen/settings/
+shortcuts_ops.rs :35/:64/:87/:129/:185 (221 строка — B375 +
+B381) + src/zen/settings/lib.rs :161 (shortcuts_window —
+window-tracker getter; файл 202 строки); JS — 655 строк —
+:179/:354/:410/:611/:618/:648; таблица kModifierSymbols :24 —
+VERBATIM (четыре глифа U+2303 U+2325 U+21E7 U+2318 — в
+исходнике \u-эскейпы, ASCII-байты). Семья — 33 строки
+очереди: 6 DONE (слайс wired 6/6) + 27 NS (initLittleWindow
+Q2256 / updateLittleWindow Q2257 / initConflicts Q2258 /
+updateConflict Q2259 / onPaneShown Q2260 / shortcutsList
+Q2261 / shortcutRows Q2262 / selectedShortcutRow Q2263 /
+initShortcuts Q2265 / addEventListener Q2266 + Q2267 /
+setShortcutsMessage Q2268 / buildShortcuts Q2269 /
+isShortcutInView Q2270 / createShortcutRow Q2271 /
+updateShortcutRow Q2272 / filterShortcuts Q2274 /
+selectShortcut Q2275 / followPointer Q2277 / snap Q2278 /
+updateShortcutDetails Q2279 / startRecording Q2280 /
+stopRecording Q2281 / showRecordedText Q2282 / onRecordedKey
+Q2283 / resolveShortcutConflict Q2284 / resetAllShortcuts
+Q2287 — не тронуты, отдельная цель).
+
+Witness-контракт — ТРИ бина (они И ЕСТЬ контрактная таблица):
+zen_settings_shortcuts_ops 29 + zen_settings_shortcuts_
+shortcut_keys 15 + zen_settings_shortcuts_window 7 = 51
+тестов (бины делят zen_settings_shortcuts_* префикс; ground
+truth: probe b375_probe.js 23/23 — пины R1-R5 / M1-M5 / X1-X7
+/ O1-O5 + probe b381_probe.js 14/14 — пины P1-P14 +
+константа C1). Генератор: 51 пинов из bin-тестов + 32
+emitted-ячейки = 83 проверки. Конвенции ног: «get-top-window»
+— window-getter (РОВНО ОДИН шов на вызов — no-state pin);
+«get-shortcut:<win>|<row>» -> «update-shortcut-row:<row>|<sc>»
+— refresh-цепь (порядок C11; null window ПРОПУСКАЕТ обе ноги —
+R1; update fire-ится БЕЗУСЛОВНО внутри гарда даже при None-
+ответе — None едет как «none» — about.rs none-leg прецедент —
+R3 faithfulness; row_id и win токен rides byte-identical —
+R4/R5); «clear-key:<id>» -> «build-shortcuts» — remove
+(порядок statement-ов M4; await едет на шве — B366/B369
+прецедент; пустой id ПРОПУСКАЕТ обе ноги — M2);
+«get-default-shortcut:<win>|<id>» -> «resolve-shortcut-conflict:
+<id>|<sc>» -> «reset-key:<id>» -> «build-shortcuts» — reset
+(win-guard EARLY-return БЕЗ ног — X1; resolve fire-ится ТОЛЬКО
+на Some-ветке — || short-circuit X2; build БЕЗУСЛОВНО после
+win-guard, ВНЕ if — X5; полный порядок get -> resolve ->
+reset -> build — X7); «focus:<win>» -> «open-addons-mgr:<win>|
+addons://shortcuts/shortcuts» — open (focus ПЕРЕД
+openAddonsMgr — O2; литерал VERBATIM живёт В ПОРТУ — O3
+capture; ОБЕ ноги получают ОДИН И ТОТ ЖЕ win — O7); legs ПУСТЫ
+у shortcut_keys (PURE splitter — результат сам есть
+observable). RESULT: value-порты отвечают Rust-возвратом
+(window Option<String> / keys массив); VOID-порты (refresh /
+remove / reset / open — JS undefined) -> Value::Null.
+
+Особенности (записаны, НЕ починены): (1) shortcut_keys
+TRAILING-PLUS LOSS — часть ПЕРЕД хвостовым "+" ВСЕГДА
+теряется ("a+" -> ["+"], "ctrl+delete+" -> ["ctrl","+"];
+splice двухэлементного массива стартует с 0 и съедает ОБА —
+пины P5/P11/P12); (2) "+" ОДИНОЧНЫЙ берёт no-plus путь
+(длина 1 не проходит гейт) -> ["+"] (P3); (3) length-гейты:
+JS считает UTF-16 юниты, Rust — chars — ЭКВИВАЛЕНТНЫ на
+данном домене (astral-первый символ никогда не матчит BMP-
+глиф-набор — P10/P11); (4) refresh: update-шов fire-ится
+БЕЗУСЛОВНО внутри гарда даже при None (R3 — direct arg-pass
+faithfulness); (5) reset: build вне if — fire-ится в ОБЕИХ
+ветках resolve (X5); (6) K_MODIFIER_SYMBOLS — VERBATIM
+кодпоинты (U+2303 U+2325 U+21E7 U+2318 — BMP; JS UTF-16
+индексация и Rust char-индексация совпадают на этом наборе);
+(7) 27 NS-строк семьи — слой 5.
+
+Wire — НОВЫЙ семейный файл wirings/settings_shortcuts.rs
+(шесть wire-функций; doc-комментарий несёт leg-конвенции
+попорта; префикс settings_shortcuts_* СВОБОДЕН — сверено
+ДВАЖДЫ: реестр + dispatch-таблица, 0 ключей; Zen-removal
+нейминг — ZenUIComponent -> ui_component, ZenSpaceCreation ->
+space_creation). Register: wirings/mod.rs (mod + ре-экспорт
+между session_manager / share_dialog) + equivalence/mod.rs
+(use-имена между wire_set_allow_none и
+wire_share_dialog_add_event_listener + 6 dispatch-арм после
+zen_settings_trigger_build_update_without_rebuild, перед
+manager_link_click — соседство settings-домена). Метрики:
+трассы 4327 -> 4359 (+32); cp 127.04% -> 127.27% (rust
+3373 -> 3379, +6 — шесть wire-имён; пул 2655 инвариантен —
+он описывает оригинальную сторону); occ 4006 -> 4012 (+6);
+mine 3484 -> 3490 (+6); реестр 1177 -> 1183 named-арм (+6);
+run_spec строка 617 -> 620 / размер 1540 -> 1546 (audit
+re-extraction); очередь md5 1778ca4a -> 7a76851b (audit-
+регенерация — tool-managed, x2 стабилен; DONE / NS-метки не
+тронуты); счётчики DONE 1469 / NS 1364 — без движений;
+остаток 1217 — без движений.
+Происшествия: компиляция — E0382 x6 (несколько move-клоужных
+крадут ОДИН Rc<RefCell> — по клоу на клаужу: l / l2 / l3 /
+l4 — b179 l/l2/l3 прецедент); clippy — doc_lazy_continuation
+x1 (строка, НАЧИНАЮЩАЯСЯ с "+", внутри doc-списка
+парсится как вложенный list-item и её продолжение получает
+варнинг — переупаковано союзом «and», FIRST quick-прогон
+поймал 193, после фикса 192 = baseline); генератор — 83 / 83
+проверок с первого прогона (51 пинов + 32 ячейки), трейсы
+PURE ASCII (глифы \u-эскейпами, astral суррогат-парой).
+Quick-гейты чисты после фикса: check 120 = baseline, clippy
+192 = baseline (футер «192 warnings emitted»
+авторитетен), eq_op 2 — варнинг-бейслайны НЕ дрейфуют; харнес 2 / 2
+(4359 / 4359) — все 32 MATCH с первого прогона; witness-бины
+51 / 51 (3 бина); dup-гейт — отдельным вызовом ПОСЛЕ доковых
+правок (дисциплина гейтов); полный сьёт — дельта к b179
+ОЖИДАЕТСЯ НУЛЕВАЯ: 11970 / 0 @ 1432 (32 новых файла суть
+СЦЕНАРИИ — тест-функции не прибавляются; witness-51 тест уже
+жили в существующих бинах).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -12297,6 +12408,38 @@ witness-бины 58 / 58 (5 бинов); dup-гейт — отдельным в�
 | session_manager_store_file_path_typical | session_manager_store_file_path | hand-fixture | match |
 | set_allow_none_false | set_allow_none | hand-fixture | match |
 | set_allow_none_true | set_allow_none | hand-fixture | match |
+| settings_shortcuts_keys_a_plus_loss | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_astral | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_astral_plus_loss | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_double_plus | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_empty | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_modifier_peel | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_no_prefix | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_plain_plus | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_plus_alone | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_repeated_glyph | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_single_char | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_single_glyph | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_trailing_plus_loss | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_keys_triple_plus | settings_shortcuts_keys | hand-fixture | match |
+| settings_shortcuts_open_extension_basic | settings_shortcuts_open_extension | hand-fixture | match |
+| settings_shortcuts_open_extension_null_window_no_legs | settings_shortcuts_open_extension | hand-fixture | match |
+| settings_shortcuts_open_extension_special_win | settings_shortcuts_open_extension | hand-fixture | match |
+| settings_shortcuts_refresh_row_basic | settings_shortcuts_refresh_row | hand-fixture | match |
+| settings_shortcuts_refresh_row_null_result_still_updates | settings_shortcuts_refresh_row | hand-fixture | match |
+| settings_shortcuts_refresh_row_null_window | settings_shortcuts_refresh_row | hand-fixture | match |
+| settings_shortcuts_refresh_row_special_rides | settings_shortcuts_refresh_row | hand-fixture | match |
+| settings_shortcuts_remove_basic | settings_shortcuts_remove | hand-fixture | match |
+| settings_shortcuts_remove_empty_id_skips | settings_shortcuts_remove | hand-fixture | match |
+| settings_shortcuts_remove_single_char_id | settings_shortcuts_remove | hand-fixture | match |
+| settings_shortcuts_reset_conflict_false_no_reset_builds | settings_shortcuts_reset | hand-fixture | match |
+| settings_shortcuts_reset_conflict_true_resets | settings_shortcuts_reset | hand-fixture | match |
+| settings_shortcuts_reset_null_shortcut_resets_no_resolve | settings_shortcuts_reset | hand-fixture | match |
+| settings_shortcuts_reset_null_window_early_return | settings_shortcuts_reset | hand-fixture | match |
+| settings_shortcuts_reset_special_rides | settings_shortcuts_reset | hand-fixture | match |
+| settings_shortcuts_window_absent | settings_shortcuts_window | hand-fixture | match |
+| settings_shortcuts_window_basic | settings_shortcuts_window | hand-fixture | match |
+| settings_shortcuts_window_special_rides | settings_shortcuts_window | hand-fixture | match |
 | share_dialog_boost_data_empty_name | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_data_full | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_info_normal | share_dialog_on_boost_info_button_pressed | hand-fixture | match |
@@ -14146,4 +14289,4 @@ witness-бины 58 / 58 (5 бинов); dup-гейт — отдельным в�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4327; divergence 0; unsupported 0; total 4327
+summary: match 4359; divergence 0; unsupported 0; total 4359

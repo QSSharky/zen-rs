@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_shortcuts_window_basic",
+    "port": "settings_shortcuts_window",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:179-181 (Q2264 -- shortcutsWindow). Rust port src/zen/settings/lib.rs shortcuts_window (:161). Cell: settings_shortcuts_window_basic -- the top-window answer rides verbatim (the get-top-window leg fires exactly once per getter call -- the no-state pin). Witness: unit_delegates_to_injected_service_call.",
+    "facts": {},
+    "call": {
+        "get_top_window_answer": "top-window"
+    },
+    "expected": {
+        "result": "top-window",
+        "legs": [
+            "get-top-window"
+        ]
+    }
+}

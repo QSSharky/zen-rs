@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_shortcuts_keys_triple_plus",
+    "port": "settings_shortcuts_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:410-430 (Q2276 -- shortcutKeys). Rust port src/zen/settings/shortcuts_ops.rs shortcut_keys (:185). Cell: settings_shortcuts_keys_triple_plus -- three plus -- the splice drops the last two, the filter keeps the single plus. Witness: behavioral_triple_plus.",
+    "facts": {},
+    "call": {
+        "shortcut": "+++"
+    },
+    "expected": {
+        "result": [
+            "+"
+        ],
+        "legs": []
+    }
+}

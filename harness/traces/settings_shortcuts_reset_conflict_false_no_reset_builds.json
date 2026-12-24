@@ -1,0 +1,21 @@
+{
+    "scenario": "settings_shortcuts_reset_conflict_false_no_reset_builds",
+    "port": "settings_shortcuts_reset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:618-631 (Q2286 -- resetShortcut). Rust port src/zen/settings/shortcuts_ops.rs reset_shortcut (:87). Cell: settings_shortcuts_reset_conflict_false_no_reset_builds -- the resolve-false branch -- NO reset-key, but build STILL fires (the :630 await is outside the if). Witness: reset_conflict_false_no_reset_builds.",
+    "facts": {},
+    "call": {
+        "window": "win1",
+        "id": "sc-1",
+        "shortcut": "def",
+        "conflict": false
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-default-shortcut:win1|sc-1",
+            "resolve-shortcut-conflict:sc-1|def",
+            "build-shortcuts"
+        ]
+    }
+}

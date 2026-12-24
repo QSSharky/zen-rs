@@ -1,0 +1,18 @@
+{
+    "scenario": "settings_shortcuts_keys_modifier_peel",
+    "port": "settings_shortcuts_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:410-430 (Q2276 -- shortcutKeys). Rust port src/zen/settings/shortcuts_ops.rs shortcut_keys (:185). Cell: settings_shortcuts_keys_modifier_peel -- the glyph peel -- control and alt peel one char each, the remainder is the last key (the glyphs ride the trace as \\u escapes). Witness: behavioral_modifier_peel.",
+    "facts": {},
+    "call": {
+        "shortcut": "\u2303\u2325delete"
+    },
+    "expected": {
+        "result": [
+            "\u2303",
+            "\u2325",
+            "delete"
+        ],
+        "legs": []
+    }
+}

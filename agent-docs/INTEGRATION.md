@@ -12566,37 +12566,104 @@ witness-бины 58 / 58 (5 бинов); dup-гейт — отдельным в�
 Слайс подведён — восемь портов в 32 ячейках; NS-остаток
 семьи 16 строк — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-180: ZenSettingsShortcuts
-семья (settings/sections — панель шорткатов настроек) —
-слайс 1 — ШЕСТЬ pub-порта (shortcutsWindow Q2264 /
-refreshShortcutRow Q2273 / shortcutKeys Q2276 / removeShortcut
-Q2285 / resetShortcut Q2286 / openExtensionShortcuts Q2288;
-порты — src/zen/settings/shortcuts_ops.rs :35/:64/:87/:129/
-:185 (221 строка) + src/zen/settings/lib.rs :161
-(shortcuts_window — файл 202 строки); JS
-ZenSettingsShortcuts.mjs — 655 строк — :179/:354/:410/:611/
-:618/:648; таблица kModifierSymbols живёт на :24 —
-VERBATIM-кандидат). Семья — 33 строки очереди: 6 DONE (слайс
-wired 6/6) + 27 NS (initLittleWindow Q2256 / updateLittleWindow
-Q2257 / initConflicts Q2258 / updateConflict Q2259 / onPaneShown
-Q2260 / shortcutsList Q2261 / shortcutRows Q2262 /
-selectedShortcutRow Q2263 / initShortcuts Q2265 /
-addEventListener Q2266 + Q2267 / setShortcutsMessage Q2268 /
-buildShortcuts Q2269 / isShortcutInView Q2270 /
-createShortcutRow Q2271 / updateShortcutRow Q2272 /
-filterShortcuts Q2274 / selectShortcut Q2275 / followPointer
-Q2277 / snap Q2278 / updateShortcutDetails Q2279 /
-startRecording Q2280 / stopRecording Q2281 / showRecordedText
-Q2282 / onRecordedKey Q2283 / resolveShortcutConflict Q2284 /
-resetAllShortcuts Q2287 — не тронуты, отдельная цель).
-Witness-бины — ТРИ (zen_settings_shortcuts_ops 29 +
-zen_settings_shortcuts_shortcut_keys 15 +
-zen_settings_shortcuts_window 7 тестов — 51 тест). Wire-
-префикс — кандидат shortcuts_* — преверифицирован (0
-dispatch-ключей реестра); перепроверить с реестром ПЕРВЫМ
-шагом разведки: JS-строки портов, wire-имена + dispatch-
-ключи против реестра, leg-конвенции по бинам-свидетелям,
-ожидание ячеек трасс).
+(батч INTEGRATION-180 от 2026-12-24; семья ZenSettingsShortcuts.mjs —
+settings/sections (панель шорткатов настроек) — слайс 1):
+ШЕСТЬ pub-порта (shortcutsWindow Q2264 / refreshShortcutRow
+Q2273 / shortcutKeys Q2276 / removeShortcut Q2285 /
+resetShortcut Q2286 / openExtensionShortcuts Q2288; порты —
+src/zen/settings/shortcuts_ops.rs :35/:64/:87/:129/:185
+(221 строка — B375 + B381) + src/zen/settings/lib.rs :161
+(shortcuts_window); JS — 655 строк — :179/:354/:410/:611/
+:618/:648; kModifierSymbols :24 — VERBATIM U+2303 U+2325
+U+21E7 U+2318 — \u-эскейпы в исходнике). Семья — 33 строки
+очереди: 6 DONE (слайс wired 6/6) + 27 NS (initLittleWindow
+Q2256 / ... / resetAllShortcuts Q2287 — не тронуты, отдельная
+цель).
+
+Witness-контракт — ТРИ бина (контрактная таблица): ops 29 +
+shortcut_keys 15 + window 7 = 51 тестов (проба b375 23/23 —
+R/M/X/O-серии + проба b381 14/14 — P1-P14 + C1). Генератор:
+51 пинов + 32 ячейки = 83 проверки. Ноги: «get-top-window» —
+window-getter (РОВНО ОДИН на вызов); «get-shortcut:<win>|
+<row>» -> «update-shortcut-row:<row>|<sc>» — refresh-цепь
+(C11; null window пропускает обе — R1; update БЕЗУСЛОВНО
+внутри гарда, None едет как «none» — about.rs прецедент —
+R3); «clear-key:<id>» -> «build-shortcuts» — remove (M4
+порядок; пустой id пропускает обе — M2); «get-default-
+shortcut:<win>|<id>» -> «resolve-shortcut-conflict:<id>|<sc>»
+-> «reset-key:<id>» -> «build-shortcuts» — reset (win-guard
+ранний выход БЕЗ ног X1; resolve только на Some — X2
+short-circuit; build вне if — X5); «focus:<win>» ->
+«open-addons-mgr:<win>|addons://shortcuts/shortcuts» — open
+(O2 порядок; литерал VERBATIM в порту — O3); legs ПУСТЫ у
+shortcut_keys (PURE). RESULT: value-порты — Rust-возврат
+(window / keys); VOID-порты (JS undefined) -> Value::Null.
+
+Особенности (записаны, НЕ починены): (1) TRAILING-PLUS LOSS
+— часть перед хвостовым "+" теряется ВСЕГДА ("a+" -> ["+"];
+P5/P11/P12 — splice съедает ОБА элемента двухэлементного
+массива); (2) "+" одиночный — no-plus путь -> ["+"] (P3);
+(3) UTF-16 юниты vs Rust chars — эквивалентны на домене
+(astral не матчит BMP-глифы — P10/P11); (4) refresh-update
+fire-ится даже при None-ответе (R3 direct arg-pass); (5)
+reset-build вне if — обе ветки resolve (X5); (6) 27 NS-строк — слой 5.
+
+Wire — НОВЫЙ файл wirings/settings_shortcuts.rs (шесть
+wire-функций; doc несёт leg-конвенции; префикс
+settings_shortcuts_* СВОБОДЕН — реестр + dispatch, 0 ключей;
+Zen-removal — ui_component / space_creation прецедент).
+Register: wirings/mod.rs (mod + ре-экспорт между
+session_manager / share_dialog) + equivalence/mod.rs (use-
+имена между wire_set_allow_none и wire_share_dialog_
+add_event_listener + 6 dispatch-арм после zen_settings_
+trigger_build_update_without_rebuild, перед manager_link_click
+— соседство settings-домена). Реестр 1177 -> 1183 named-арм
+(+6); run_spec 617 -> 620 / 1540 -> 1546 (audit re-extraction);
+очередь md5 1778ca4a -> 7a76851b (audit-регенерация —
+tool-managed, x2 стабилен; occ 4006 -> 4012, mine 3484 ->
+3490 — +6 wire-имён; дедупликации НЕТ); cp Rust 3373 ->
+3379; cp 127.04% -> 127.27% (3379 / 2655); трассы 4327 ->
+4359 (+32); DONE 1469 / NS 1364 — без движений;
+остаток 1217 — инвариантен.
+
+Инциденты: компиляция — E0382 x6 (move-клоужные крадут один
+Rc<RefCell> — по клоу на клаужу l/l2/l3/l4 — b179 прецедент);
+clippy — doc_lazy_continuation x1 (строка с «+» в начале
+парсится как вложенный list-item — переупаковано союзом
+«and»; FIRST quick поймал 193, после фикса 192 = baseline);
+генератор — 83/83 с первого прогона, трейсы PURE ASCII
+(\u-эскейпы глифов + суррогат-пара astral); quick чист
+(check 120, clippy 192 — футер авторитетен, eq_op 2 —
+бейслайны НЕ дрейфуют); харнес 2/2 (4359/4359) — все 32
+MATCH с первого прогона; witness 51/51 (3 бина); dup —
+отдельным вызовом ПОСЛЕ доков; deepscan по коду и трейсам —
+чист.
+
+Слайс подведён — шесть портов в 32 ячейках; NS-остаток
+семьи 27 строк — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-181: settings-кластер
+примитивов (settings-домен — продолжение соседства b180) —
+слайс 1 — ДЕСЯТЬ bin-backed DONE-портов (windowURL Q2165 /
+windowType Q2166 — ZenSettings.sys.mjs :16/:20 — чистые
+константные геттеры; isToggle Q2171 — ZenSettingsWindow.mjs
+:38; commit Q2175 — ZenSettingsWindow.mjs :93 + CommittedValue;
+words Q2212 / matches Q2219 / isHiddenWithin Q2221 —
+ZenSettingsFilter.mjs :52/:154/:165; setDisabled Q2238 —
+ZenSettingsGeneral.mjs :346; onPaneShown Q2244 /
+triggerDisplay Q2246 — ZenSettingsLinks.mjs :45/:67; порты —
+src/zen/settings/lib.rs :75/:84/:91/:137/:148/:154/:185 +
+window_ops.rs commit :59 + links_ops.rs :43/:123). update
+Q2224 (ZenSettingsGeneral.mjs :71) — ОТЛОЖЕН (бина НЕТ —
+записано). Witness-бины — ДЕСЯТЬ (85 тестов: words 7 +
+matches 7 + is_hidden_within 9 + set_disabled 7 + is_toggle
+7 + window_url 7 + window_type 7 + commit 10 + on_pane_shown
+9 + trigger_display 15). Wire-префикс — кандидат settings_*
+— преверифицирован (0 точных dispatch-ключей;
+settings_shortcuts_* — отдельная строка); перепроверить с
+реестром ПЕРВЫМ шагом разведки: JS-строки портов, wire-имена
++ dispatch-ключи против реестра, leg-конвенции по бинам-
+свидетелям, ожидание ячеек трасс).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

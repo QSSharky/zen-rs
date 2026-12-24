@@ -1,0 +1,17 @@
+{
+    "scenario": "settings_shortcuts_remove_basic",
+    "port": "settings_shortcuts_remove",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:611-617 (Q2285 -- removeShortcut). Rust port src/zen/settings/shortcuts_ops.rs remove_shortcut (:64). Cell: settings_shortcuts_remove_basic -- the truthy id fires clear-key THEN build-shortcuts (the statement order; the await rides on the seam). Witness: remove_truthy_id_clears_then_builds.",
+    "facts": {},
+    "call": {
+        "id": "sc-1"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "clear-key:sc-1",
+            "build-shortcuts"
+        ]
+    }
+}

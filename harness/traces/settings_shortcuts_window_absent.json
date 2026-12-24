@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_shortcuts_window_absent",
+    "port": "settings_shortcuts_window",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:179-181 (Q2264 -- shortcutsWindow). Rust port src/zen/settings/lib.rs shortcuts_window (:161). Cell: settings_shortcuts_window_absent -- the absent top window answers null (the seam still fires -- the nullability mapping pin). Witness: contract_pinned_nullability_option_mapping.",
+    "facts": {},
+    "call": {
+        "get_top_window_answer": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-top-window"
+        ]
+    }
+}

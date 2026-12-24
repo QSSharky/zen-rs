@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_shortcuts_keys_astral_plus_loss",
+    "port": "settings_shortcuts_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:410-430 (Q2276 -- shortcutKeys). Rust port src/zen/settings/shortcuts_ops.rs shortcut_keys (:185). Cell: settings_shortcuts_keys_astral_plus_loss -- astral plus trailing -- the splice on the two-element array starts at 0 and deletes BOTH -- the astral part is lost too. Witness: behavioral_astral_plus_loss.",
+    "facts": {},
+    "call": {
+        "shortcut": "\ud83d\ude00+"
+    },
+    "expected": {
+        "result": [
+            "+"
+        ],
+        "legs": []
+    }
+}

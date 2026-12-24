@@ -1,0 +1,17 @@
+{
+    "scenario": "settings_shortcuts_keys_trailing_plus_loss",
+    "port": "settings_shortcuts_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:410-430 (Q2276 -- shortcutKeys). Rust port src/zen/settings/shortcuts_ops.rs shortcut_keys (:185). Cell: settings_shortcuts_keys_trailing_plus_loss -- the TRAILING-PLUS LOSS quirk -- the part before the trailing plus is LOST (VERBATIM mirror, NOT fixed). Witness: behavioral_trailing_plus_loss.",
+    "facts": {},
+    "call": {
+        "shortcut": "ctrl+delete+"
+    },
+    "expected": {
+        "result": [
+            "ctrl",
+            "+"
+        ],
+        "legs": []
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_shortcuts_open_extension_null_window_no_legs",
+    "port": "settings_shortcuts_open_extension",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:648-654 (Q2288 -- openExtensionShortcuts). Rust port src/zen/settings/shortcuts_ops.rs open_extension_shortcuts (:129). Cell: settings_shortcuts_open_extension_null_window_no_legs -- the null window skips BOTH legs. Witness: open_null_window_no_legs.",
+    "facts": {},
+    "call": {
+        "window": null
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

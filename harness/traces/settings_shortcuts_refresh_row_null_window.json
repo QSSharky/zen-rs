@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_shortcuts_refresh_row_null_window",
+    "port": "settings_shortcuts_refresh_row",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:354-363 (Q2273 -- refreshShortcutRow). Rust port src/zen/settings/shortcuts_ops.rs refresh_shortcut_row (:35). Cell: settings_shortcuts_refresh_row_null_window -- the null window skips BOTH legs (the win guard -- no get, no update). Witness: refresh_null_window_no_legs.",
+    "facts": {},
+    "call": {
+        "window": null,
+        "row_id": "row-1",
+        "shortcut": "sc"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

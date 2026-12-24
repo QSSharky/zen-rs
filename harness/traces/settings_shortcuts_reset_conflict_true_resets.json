@@ -1,0 +1,22 @@
+{
+    "scenario": "settings_shortcuts_reset_conflict_true_resets",
+    "port": "settings_shortcuts_reset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:618-631 (Q2286 -- resetShortcut). Rust port src/zen/settings/shortcuts_ops.rs reset_shortcut (:87). Cell: settings_shortcuts_reset_conflict_true_resets -- the resolve-true branch -- get, resolve, reset-key, build in full order. Witness: reset_full_order.",
+    "facts": {},
+    "call": {
+        "window": "win1",
+        "id": "sc-1",
+        "shortcut": "def",
+        "conflict": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-default-shortcut:win1|sc-1",
+            "resolve-shortcut-conflict:sc-1|def",
+            "reset-key:sc-1",
+            "build-shortcuts"
+        ]
+    }
+}

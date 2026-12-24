@@ -1,0 +1,17 @@
+{
+    "scenario": "settings_shortcuts_open_extension_special_win",
+    "port": "settings_shortcuts_open_extension",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:648-654 (Q2288 -- openExtensionShortcuts). Rust port src/zen/settings/shortcuts_ops.rs open_extension_shortcuts (:129). Cell: settings_shortcuts_open_extension_special_win -- BOTH legs receive the SAME win token (the identity consistency; spaces and quotes ride byte-identical). Witness: open_same_win_to_both_legs.",
+    "facts": {},
+    "call": {
+        "window": "win 9\"q\""
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "focus:win 9\"q\"",
+            "open-addons-mgr:win 9\"q\"|addons://shortcuts/shortcuts"
+        ]
+    }
+}

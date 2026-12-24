@@ -385,7 +385,10 @@ use wirings::{
     wire_session_manager_should_restore_from_crash,
     wire_session_manager_should_restore_only_pinned, wire_session_manager_sidebar,
     wire_session_manager_sidebar_without_cloning, wire_session_manager_store_file_path,
-    wire_set_allow_none, wire_share_dialog_add_event_listener, wire_share_dialog_boost_data,
+    wire_set_allow_none, wire_settings_shortcuts_keys, wire_settings_shortcuts_open_extension,
+    wire_settings_shortcuts_refresh_row, wire_settings_shortcuts_remove,
+    wire_settings_shortcuts_reset, wire_settings_shortcuts_window,
+    wire_share_dialog_add_event_listener, wire_share_dialog_boost_data,
     wire_share_dialog_build_smooth_path, wire_share_dialog_describe, wire_share_dialog_distance,
     wire_share_dialog_draw_screenshot, wire_share_dialog_draw_signature,
     wire_share_dialog_get_signature_length, wire_share_dialog_init_signature,
@@ -1638,6 +1641,12 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "zen_settings_trigger_build_update_without_rebuild" => {
             wire_zen_settings_trigger_build_update_without_rebuild(spec)
         }
+        "settings_shortcuts_keys" => wire_settings_shortcuts_keys(spec),
+        "settings_shortcuts_open_extension" => wire_settings_shortcuts_open_extension(spec),
+        "settings_shortcuts_refresh_row" => wire_settings_shortcuts_refresh_row(spec),
+        "settings_shortcuts_remove" => wire_settings_shortcuts_remove(spec),
+        "settings_shortcuts_reset" => wire_settings_shortcuts_reset(spec),
+        "settings_shortcuts_window" => wire_settings_shortcuts_window(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

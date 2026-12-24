@@ -1,0 +1,21 @@
+{
+    "scenario": "settings_shortcuts_reset_null_shortcut_resets_no_resolve",
+    "port": "settings_shortcuts_reset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:618-631 (Q2286 -- resetShortcut). Rust port src/zen/settings/shortcuts_ops.rs reset_shortcut (:87). Cell: settings_shortcuts_reset_null_shortcut_resets_no_resolve -- the null shortcut short-circuits the resolve leg -- reset-key FIRES, build fires. Witness: reset_null_shortcut_resets_no_resolve.",
+    "facts": {},
+    "call": {
+        "window": "win1",
+        "id": "sc-1",
+        "shortcut": null,
+        "conflict": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-default-shortcut:win1|sc-1",
+            "reset-key:sc-1",
+            "build-shortcuts"
+        ]
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_shortcuts_keys_astral",
+    "port": "settings_shortcuts_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:410-430 (Q2276 -- shortcutKeys). Rust port src/zen/settings/shortcuts_ops.rs shortcut_keys (:185). Cell: settings_shortcuts_keys_astral -- the astral passthrough -- one Rust char (two JS UTF-16 units) is not a glyph -- the whole string is one key (the astral char rides the trace as a surrogate pair). Witness: behavioral_astral.",
+    "facts": {},
+    "call": {
+        "shortcut": "\ud83d\ude00"
+    },
+    "expected": {
+        "result": [
+            "\ud83d\ude00"
+        ],
+        "legs": []
+    }
+}

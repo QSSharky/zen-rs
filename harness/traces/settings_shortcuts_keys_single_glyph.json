@@ -1,0 +1,17 @@
+{
+    "scenario": "settings_shortcuts_keys_single_glyph",
+    "port": "settings_shortcuts_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:410-430 (Q2276 -- shortcutKeys). Rust port src/zen/settings/shortcuts_ops.rs shortcut_keys (:185). Cell: settings_shortcuts_keys_single_glyph -- the single glyph plus the remainder. Witness: behavioral_single_glyph.",
+    "facts": {},
+    "call": {
+        "shortcut": "\u2318x"
+    },
+    "expected": {
+        "result": [
+            "\u2318",
+            "x"
+        ],
+        "legs": []
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_shortcuts_window_special_rides",
+    "port": "settings_shortcuts_window",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:179-181 (Q2264 -- shortcutsWindow). Rust port src/zen/settings/lib.rs shortcuts_window (:161). Cell: settings_shortcuts_window_special_rides -- the window token rides byte-identical (spaces and quotes inside the answer -- the total-delegation witness; the token stays ASCII for the pure-ASCII trace). Witness: adversarial_payloads_total_no_panic.",
+    "facts": {},
+    "call": {
+        "get_top_window_answer": "top window 7\"x\""
+    },
+    "expected": {
+        "result": "top window 7\"x\"",
+        "legs": [
+            "get-top-window"
+        ]
+    }
+}

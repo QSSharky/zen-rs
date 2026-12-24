@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_shortcuts_remove_empty_id_skips",
+    "port": "settings_shortcuts_remove",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:611-617 (Q2285 -- removeShortcut). Rust port src/zen/settings/shortcuts_ops.rs remove_shortcut (:64). Cell: settings_shortcuts_remove_empty_id_skips -- the empty id is falsy -- BOTH legs skip. Witness: remove_empty_id_skips.",
+    "facts": {},
+    "call": {
+        "id": ""
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

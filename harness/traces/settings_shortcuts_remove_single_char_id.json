@@ -1,0 +1,17 @@
+{
+    "scenario": "settings_shortcuts_remove_single_char_id",
+    "port": "settings_shortcuts_remove",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:611-617 (Q2285 -- removeShortcut). Rust port src/zen/settings/shortcuts_ops.rs remove_shortcut (:64). Cell: settings_shortcuts_remove_single_char_id -- the single-character id is truthy -- both legs fire. Witness: remove_single_char_id_fires.",
+    "facts": {},
+    "call": {
+        "id": "x"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "clear-key:x",
+            "build-shortcuts"
+        ]
+    }
+}

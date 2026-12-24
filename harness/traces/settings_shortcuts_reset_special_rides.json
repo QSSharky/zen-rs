@@ -1,0 +1,22 @@
+{
+    "scenario": "settings_shortcuts_reset_special_rides",
+    "port": "settings_shortcuts_reset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:618-631 (Q2286 -- resetShortcut). Rust port src/zen/settings/shortcuts_ops.rs reset_shortcut (:87). Cell: settings_shortcuts_reset_special_rides -- the win token, the id and the shortcut ride byte-identical into the three arg-carrying legs. Witness: reset_resolve_args.",
+    "facts": {},
+    "call": {
+        "window": "win 5\"y\"",
+        "id": "sc 3\"z\"",
+        "shortcut": "def 1\"w\"",
+        "conflict": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-default-shortcut:win 5\"y\"|sc 3\"z\"",
+            "resolve-shortcut-conflict:sc 3\"z\"|def 1\"w\"",
+            "reset-key:sc 3\"z\"",
+            "build-shortcuts"
+        ]
+    }
+}

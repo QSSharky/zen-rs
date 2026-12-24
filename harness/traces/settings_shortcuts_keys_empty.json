@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_shortcuts_keys_empty",
+    "port": "settings_shortcuts_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:410-430 (Q2276 -- shortcutKeys). Rust port src/zen/settings/shortcuts_ops.rs shortcut_keys (:185). Cell: settings_shortcuts_keys_empty -- the falsy guard returns the empty list. Witness: behavioral_empty.",
+    "facts": {},
+    "call": {
+        "shortcut": ""
+    },
+    "expected": {
+        "result": [],
+        "legs": []
+    }
+}

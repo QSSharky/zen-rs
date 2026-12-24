@@ -1,0 +1,17 @@
+{
+    "scenario": "settings_shortcuts_open_extension_basic",
+    "port": "settings_shortcuts_open_extension",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsShortcuts.mjs:648-654 (Q2288 -- openExtensionShortcuts). Rust port src/zen/settings/shortcuts_ops.rs open_extension_shortcuts (:129). Cell: settings_shortcuts_open_extension_basic -- focus BEFORE open-addons-mgr (the :651-652 order; the literal addons://shortcuts/shortcuts rides the port VERBATIM -- the O3 capture). Witness: open_focus_before_addons.",
+    "facts": {},
+    "call": {
+        "window": "win1"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "focus:win1",
+            "open-addons-mgr:win1|addons://shortcuts/shortcuts"
+        ]
+    }
+}
