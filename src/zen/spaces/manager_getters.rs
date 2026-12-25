@@ -34,6 +34,15 @@
 //! `#pushTabAndGlance` :3538 and `getTabsToExclude` :3427).
 //! Original: `src/zen/spaces/ZenSpaceManager.mjs`
 //! (:3427-3439, :3538-3546).
+//!
+//! B218 extended the file with the invalidation & propagation pair
+//! (the bookmark-menu invalidation and the workspace-data
+//! propagation — `_invalidateBookmarkContainers` :2828 and
+//! `#propagateWorkspaceData` :1556). Original:
+//! `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:1556-1566, :2828-2837). The canonical
+//! `invalidate_bookmark_containers` carries the precheck tokenizer's
+//! stripped leading underscore.
 
 use super::Workspace;
 
@@ -3403,4 +3412,85 @@ pub fn get_tabs_to_exclude(
                 && !is_empty_tab_leg(*tab)
         })
         .collect()
+}
+
+/// Clean-room `_invalidateBookmarkContainers()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:2828-2837` (Q2752 — B218,
+/// the invalidation & propagation pair half). The bookmark-menu
+/// invalidation: iterate the VERBATIM menu-id list (the
+/// index-based for-loop with the cached length — :2829), look up
+/// each element (:2830), and when the element AND its `_placesView`
+/// property are both truthy (:2831 — the two falsy checks skip only
+/// THAT menu, the loop CONTINUES) invalidate the container with the
+/// `_resultNode` property (:2832-2833). The JS reads `_placesView`
+/// TWICE (the guard :2831 + the assignment :2832) — the port keeps
+/// the two reads as two legs. The tail `BookmarkingUI
+/// .updateEmptyToolbarMessage()` (:2836) is UNCONDITIONAL — exactly
+/// one call even on an EMPTY menu list or all-skipped. Canonical
+/// name: `invalidate_bookmark_containers` — the precheck tokenizer
+/// strips the leading underscore. Probe b218_probe.js P1.
+pub fn invalidate_bookmark_containers(
+    bookmark_menus: &[String],
+    get_element_by_id_leg: impl Fn(&str) -> Option<u64>,
+    has_places_view_leg: impl Fn(u64) -> bool,
+    get_places_view_leg: impl Fn(u64) -> u64,
+    get_result_node_leg: impl Fn(u64) -> u64,
+    mut invalidate_container_leg: impl FnMut(u64, u64),
+    update_empty_toolbar_leg: impl FnOnce(),
+) {
+    // JS :2829 — for (let i = 0, len = this.bookmarkMenus.length;
+    //   i < len; i++) — the cached length; no in-loop mutation, so
+    //   the slice iteration is equivalent.
+    for menu in bookmark_menus {
+        // JS :2830 — const element = document.getElementById(
+        //   this.bookmarkMenus[i]);
+        if let Some(element) = get_element_by_id_leg(menu) {
+            // JS :2831 — if (element && element._placesView) { —
+            //   the _placesView read #1 (the guard)
+            if has_places_view_leg(element) {
+                // JS :2832 — const placesView = element._placesView;
+                //   — the _placesView read #2 (the assignment)
+                let places_view = get_places_view_leg(element);
+                // JS :2833 — placesView.invalidateContainer(
+                //   placesView._resultNode);
+                let result_node = get_result_node_leg(places_view);
+                invalidate_container_leg(places_view, result_node);
+            }
+        }
+    }
+    // JS :2836 — BookmarkingUI.updateEmptyToolbarMessage();
+    update_empty_toolbar_leg();
+}
+
+/// Clean-room `#propagateWorkspaceData()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:1556-1566` (Q2706 — B218,
+/// the invalidation & propagation pair half). The workspace-data
+/// propagation: the guard pair — `!hasInitialized ||
+/// privateWindowOrDisabled` → EARLY RETURN before anything
+/// (:1557-1559); then the VERBATIM event name «ZenWorkspaceDataChanged»
+/// with the VERBATIM bubbles: true (:1560-1561 — NO detail, unlike
+/// the B216 fire_space_uiupdate event); then the sync leg with the
+/// `??` fallback (:1563-1564): `aSpaceData ?? this._workspaceCache`
+/// — the fallback fires ONLY on None; `Some(empty)` passes THROUGH
+/// (the `??` is NOT `||`). The default parameter `aSpaceData = null`
+/// maps to `Option::None`. Probe b218_probe.js P2.
+pub fn propagate_workspace_data(
+    has_initialized: bool,
+    private_window_or_disabled: bool,
+    a_space_data: Option<&[Workspace]>,
+    workspace_cache: &[Workspace],
+    dispatch_event_leg: impl FnOnce(&str, bool),
+    propagate_to_windows_leg: impl FnOnce(&[Workspace]),
+) {
+    // JS :1557-1559 — if (!this.#hasInitialized ||
+    //   this.privateWindowOrDisabled) { return; }
+    if !has_initialized || private_window_or_disabled {
+        return;
+    }
+    // JS :1560-1562 — window.dispatchEvent(new CustomEvent(
+    //   "ZenWorkspaceDataChanged"), { bubbles: true });
+    dispatch_event_leg("ZenWorkspaceDataChanged", true);
+    // JS :1563-1565 — window.gZenWindowSync
+    //   .propagateWorkspacesToAllWindows(aSpaceData ?? this._workspaceCache);
+    propagate_to_windows_leg(a_space_data.unwrap_or(workspace_cache));
 }
