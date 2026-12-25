@@ -1,0 +1,19 @@
+{
+    "scenario": "window_drag_screen_point_negative_floor",
+    "port": "window_drag_screen_point",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:92-98 (Q3202 -- #screenPoint: the negative floor leg -- Math.round(-1.5) === -1 (floor(-1.5 + 0.5) === floor(-1.0) === -1); the Rust f64::round half-away-from-zero would answer -2 here -- the cell pins the JS floor leg against the Rust divergence at -1.5, the sibling -0.5 cell pins it at -0.5 (:95-96). Rust port rewritten-rust/src/zen/window_drag/actors/child.rs screen_point (:185 -- B358). Cell: window_drag_screen_point_negative_floor -- dpr 1 over (-1.5, 0): the x leg answers -1; legs EMPTY. Witness: zen_window_drag_screen_point_tests (unit_negative_floor; probe P4).",
+    "facts": {},
+    "call": {
+        "dpr": 1.0,
+        "screen_x": -1.5,
+        "screen_y": 0.0
+    },
+    "expected": {
+        "result": {
+            "screen_x": -1,
+            "screen_y": 0
+        },
+        "legs": []
+    }
+}

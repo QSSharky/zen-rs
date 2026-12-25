@@ -1,0 +1,19 @@
+{
+    "scenario": "window_drag_screen_point_fractional_dpr",
+    "port": "window_drag_screen_point",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:92-98 (Q3202 -- #screenPoint: the fractional dpr leg (HiDPI displays): dpr 1.5 over 3 = 4.5, and Math.round(4.5) === 5 -- the half-up floor leg at a fractional scale (:95-96); the y leg rides 0 * 1.5 = 0 -> 0. Rust port rewritten-rust/src/zen/window_drag/actors/child.rs screen_point (:185 -- B358). Cell: window_drag_screen_point_fractional_dpr -- dpr 1.5 over (3, 0): x 5, y 0; legs EMPTY. Witness: zen_window_drag_screen_point_tests (unit_fractional_dpr; probe P6).",
+    "facts": {},
+    "call": {
+        "dpr": 1.5,
+        "screen_x": 3.0,
+        "screen_y": 0.0
+    },
+    "expected": {
+        "result": {
+            "screen_x": 5,
+            "screen_y": 0
+        },
+        "legs": []
+    }
+}

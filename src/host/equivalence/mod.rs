@@ -562,7 +562,8 @@ use wirings::{
     wire_widget_on_download_changed, wire_widget_on_download_removed, wire_widget_opens_when_done,
     wire_widget_parse, wire_widget_preview_url, wire_widget_schedule_close,
     wire_widget_toggle_open_when_done, wire_widget_update_badge_showing, wire_widget_window,
-    wire_window_alpha, wire_window_sync_add_sync_handler, wire_window_sync_browser_windows_list,
+    wire_window_alpha, wire_window_drag_is_selectable_text, wire_window_drag_screen_point,
+    wire_window_sync_add_sync_handler, wire_window_sync_browser_windows_list,
     wire_window_sync_delegate_generic_sync_event, wire_window_sync_enqueue_swap,
     wire_window_sync_first_synced_window, wire_window_sync_get_active_tab_from_other_windows,
     wire_window_sync_get_item_from_window, wire_window_sync_get_tab_entries_from_cache,
@@ -2291,6 +2292,8 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "vertical_tabs_navigator_toolbox" => wire_vertical_tabs_navigator_toolbox(spec),
         "vertical_tabs_actual_window_buttons" => wire_vertical_tabs_actual_window_buttons(spec),
         "vertical_tabs_rebuild_urlbar_menus" => wire_vertical_tabs_rebuild_urlbar_menus(spec),
+        "window_drag_screen_point" => wire_window_drag_screen_point(spec),
+        "window_drag_is_selectable_text" => wire_window_drag_is_selectable_text(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

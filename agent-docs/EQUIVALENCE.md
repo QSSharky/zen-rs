@@ -10842,6 +10842,63 @@ dup-проверка вынесена за докум: ПЕРВЫЙ прогон
 Срез завершён: ЧЕТЫРЕ порта, ОДИННАДЦАТЬ ячеек; каталог
 остатка (12 файлов / ~23 строки) — указатель батча 192.
 
+## Срез 165 (INTEGRATION-192): ZenWindowDragChild.sys.mjs — window_drag_child (ДВА wired-порта + ТРИ scaffolding-строки — намеренный остаток)
+
+План продолжается после b191: каталог остатка — 12 файлов /
+~23 строки. Выбор семьи — window-drag child: ДВА реальных
+порта (screenPoint Q3202 :92-98 + isSelectableText Q3210
+:264-270 — child.rs :185/:211, пара актёров B358), каждый со
+своим witness-бином (по 10 тестов). Заметка скоупа (записана,
+НЕ пробел): остальные ТРИ DONE-строки семьи — handleEvent
+Q3200 / dragRegionHeight Q3201 / reset Q3206 — указывают на
+SCAFFOLDING мок-методы (child.rs :29/:39/:146), которые
+прецедент B178 держит НЕТРОНУТЫМИ; моки не верны JS
+(handle_event без isTrusted-стража :64-66; drag_region_height
+без клампа [0, 100] :88; reset без ноги gesture-listener
+:207 — владельцы Q3207/Q3208 NOT_STARTED). Прецедент b358 уже
+отклонил соседа Q3205 onMouseUp тем же образом (FINDINGS
+B358) — ТРИ строки остаются намеренным остатком батча
+(прецедент Q0828 в b186).
+
+SCREEN-POINT-ячейка: dpr (host-extracted devicePixelRatio)
+масштабирует сырые координаты события, каждая ось
+округляется семантикой JS Math.round — floor(x + 0.5); QUIRK
+записан НЕ починен: на -0.5 JS отвечает -0, i64-носитель
+прячет его в 0 (Rust half-away-from-zero расходился бы — порт
+зеркалит JS). SELECTABLE-TEXT-ячейка: JS-короткое замыкание —
+без родителя шов НЕ запускается вовсе (ноль вызовов); Some(0)
+— РЕАЛЬНЫЙ носитель (путаница с None исключена); сравнение
+user-select СТРОГОЕ против VERBATIM-строчной «none» (регистр
+чувствителен: «None» даёт true).
+
+ОДИННАДЦАТЬ трейсов hand-written (ШЕСТЬ screen-point + ПЯТЬ
+selectable-text); ноги: seam:<handle> (свидетель носителя)
+или пусто (чистый порт). Wire — НОВЫЙ файл
+wirings/window_drag_child.rs (ДВА wire-функции + ТРИ хелпера:
+f_f64 / f_opt_u64 / f_str — ВСЕ дубли домашних имён); реестр
+1266 -> 1268 named-арм.
+
+Метрики: трассы 4697 -> 4708 (+11); реестр 1266 -> 1268; cp
+130.92% -> 131.00% (3478/2655 — ДВА wire уникальны; ТРИ
+хелпера — дубли); inventory «4125 -> 4130 occurrences (3589
+unique)»; очередь регенерирована audit: md5 3d9b236d ->
+12dde86c; DONE 1469 / NS 1364 — состав тот же; остаток 1217.
+
+Инцидент ОДИН: doc_lazy_continuation RECURRENCE — ПЕРВЫЙ
+quick дал clippy-дрейф +2 (194 против 192): строка док-блока
+wire-файла начиналась с «+ » (перечислительный маркер
+markdown) — правило урока b190 («> ») РАСШИРЕНО на list-
+маркеры; переписано на «and» — clippy 192. Харнес 2/2
+(4708/4708 — все 11 новых MATCH); witness 20/20 (ДВА бина по
+десять); dup-гейт — отдельный прогон после докума; полный
+сьёт — без изменений к b191: 11970 тестов / 0 провалов на
+1432 бинах (трейсы суть данные — сценарии, НЕ функции;
+бинов не прибавилось).
+
+Семейный срез закрыт — ДВА wired-порта; scaffolding-остаток
+ТРИ строки; каталог остатка (11 файлов / ~18 строк) —
+указатель батча 193.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -14908,6 +14965,17 @@ dup-проверка вынесена за докум: ПЕРВЫЙ прогон
 | widget_schedule_close_once | widget_schedule_close | hand-fixture | match |
 | widget_on_download_batch_starting_flip | widget_on_download_batch_starting | hand-fixture | match |
 | widget_on_download_batch_starting_idempotent | widget_on_download_batch_starting | hand-fixture | match |
+| window_drag_is_selectable_text_case_sensitive | window_drag_is_selectable_text | hand-fixture | match |
+| window_drag_is_selectable_text_none_false | window_drag_is_selectable_text | hand-fixture | match |
+| window_drag_is_selectable_text_null_short_circuit | window_drag_is_selectable_text | hand-fixture | match |
+| window_drag_is_selectable_text_text_true | window_drag_is_selectable_text | hand-fixture | match |
+| window_drag_is_selectable_text_zero_handle | window_drag_is_selectable_text | hand-fixture | match |
+| window_drag_screen_point_basic_scale | window_drag_screen_point | hand-fixture | match |
+| window_drag_screen_point_dpr_zero | window_drag_screen_point | hand-fixture | match |
+| window_drag_screen_point_fractional_dpr | window_drag_screen_point | hand-fixture | match |
+| window_drag_screen_point_half_up | window_drag_screen_point | hand-fixture | match |
+| window_drag_screen_point_negative_floor | window_drag_screen_point | hand-fixture | match |
+| window_drag_screen_point_negative_half_quirk | window_drag_screen_point | hand-fixture | match |
 | window_sync_add_sync_handler_existing | window_sync_add_sync_handler | hand-fixture | match |
 | window_sync_add_sync_handler_falsy | window_sync_add_sync_handler | hand-fixture | match |
 | window_sync_add_sync_handler_new | window_sync_add_sync_handler | hand-fixture | match |
@@ -15542,4 +15610,4 @@ dup-проверка вынесена за докум: ПЕРВЫЙ прогон
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4697; divergence 0; unsupported 0; total 4697
+summary: match 4708; divergence 0; unsupported 0; total 4708

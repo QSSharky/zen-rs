@@ -1,0 +1,20 @@
+{
+    "scenario": "window_drag_is_selectable_text_case_sensitive",
+    "port": "window_drag_is_selectable_text",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:264-270 (Q3210 -- #isSelectableText: QUIRK-adjacent strictness recorded NOT fixed -- the JS !== comparison is CASE-SENSITIVE: \"None\" !== \"none\" -> the predicate answers TRUE (a case-folding rewrite would DIVERGE from the JS); the VERBATIM lowercase id rides exactly as the host spells it (:268). Rust port rewritten-rust/src/zen/window_drag/actors/child.rs is_selectable_text (:211 -- B358). Cell: window_drag_is_selectable_text_case_sensitive -- parent 7, user-select \"None\": selectable TRUE (the strict comparison), seam_calls 1, leg seam:7. Witness: zen_window_drag_is_selectable_text_tests (unit_case_sensitive; probe I5).",
+    "facts": {},
+    "call": {
+        "parent": 7,
+        "user_select": "None"
+    },
+    "expected": {
+        "result": {
+            "selectable": true,
+            "seam_calls": 1
+        },
+        "legs": [
+            "seam:7"
+        ]
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "scenario": "window_drag_screen_point_dpr_zero",
+    "port": "window_drag_screen_point",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:92-98 (Q3202 -- #screenPoint: the dpr domain is HOST state (contentWindow.devicePixelRatio); dpr 0 collapses EVERYTHING to 0 -- the multiplication leg (:95-96) kills the coordinates before the floor; no NaN appears for finite inputs at dpr 0). Rust port rewritten-rust/src/zen/window_drag/actors/child.rs screen_point (:185 -- B358). Cell: window_drag_screen_point_dpr_zero -- dpr 0 over (10, 20): both legs 0; legs EMPTY. Witness: zen_window_drag_screen_point_tests (edge_dpr_zero; probe P5).",
+    "facts": {},
+    "call": {
+        "dpr": 0.0,
+        "screen_x": 10.0,
+        "screen_y": 20.0
+    },
+    "expected": {
+        "result": {
+            "screen_x": 0,
+            "screen_y": 0
+        },
+        "legs": []
+    }
+}

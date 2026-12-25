@@ -1,0 +1,20 @@
+{
+    "scenario": "window_drag_is_selectable_text_text_true",
+    "port": "window_drag_is_selectable_text",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:264-270 (Q3210 -- #isSelectableText: the positive leg -- the user-select value \"text\" (a REAL CSS user-select value) is NOT the \"none\" id, so !== answers true and the text IS selectable (:268). Rust port rewritten-rust/src/zen/window_drag/actors/child.rs is_selectable_text (:211 -- B358). Cell: window_drag_is_selectable_text_text_true -- parent 7, user-select \"text\": selectable true, seam_calls 1, leg seam:7. Witness: zen_window_drag_is_selectable_text_tests (unit_text_true; probe I4; the empty-string edge I9 rides the same !== leg).",
+    "facts": {},
+    "call": {
+        "parent": 7,
+        "user_select": "text"
+    },
+    "expected": {
+        "result": {
+            "selectable": true,
+            "seam_calls": 1
+        },
+        "legs": [
+            "seam:7"
+        ]
+    }
+}

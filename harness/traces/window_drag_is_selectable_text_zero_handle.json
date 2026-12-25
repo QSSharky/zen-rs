@@ -1,0 +1,20 @@
+{
+    "scenario": "window_drag_is_selectable_text_zero_handle",
+    "port": "window_drag_is_selectable_text",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:264-270 (Q3210 -- #isSelectableText: the handle-zero edge -- Some(0) is a REAL handle: the JS node is always truthy (node.parentElement answers a node, never the falsy 0), and the port never confuses the handle 0 with None (the DownloadStringArgs precedent; probe I10) -- the seam RUNS with 0 and answers per the strict !== leg (:266-268). Rust port rewritten-rust/src/zen/window_drag/actors/child.rs is_selectable_text (:211 -- B358). Cell: window_drag_is_selectable_text_zero_handle -- parent 0, user-select \"auto\": selectable true, seam_calls 1, leg seam:0 (the zero handle RIDES -- the pin). Witness: zen_window_drag_is_selectable_text_tests (behavioral_zero_handle; probe I10).",
+    "facts": {},
+    "call": {
+        "parent": 0,
+        "user_select": "auto"
+    },
+    "expected": {
+        "result": {
+            "selectable": true,
+            "seam_calls": 1
+        },
+        "legs": [
+            "seam:0"
+        ]
+    }
+}

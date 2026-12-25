@@ -1,0 +1,18 @@
+{
+    "scenario": "window_drag_is_selectable_text_null_short_circuit",
+    "port": "window_drag_is_selectable_text",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:264-270 (Q3210 -- #isSelectableText: the JS short-circuit !parent || ... (:266-267) -- with NO parent the predicate answers true and the getComputedStyle seam NEVER runs (zero calls); the parent rides as an OPAQUE presence handle (Option<u64> -- the port reads no members of it; Some(0) is a REAL handle, the JS node is always truthy). Rust port rewritten-rust/src/zen/window_drag/actors/child.rs is_selectable_text (:211 -- B358). Cell: window_drag_is_selectable_text_null_short_circuit -- parent null: selectable true, the seam call-count 0 (the pin), legs EMPTY. Witness: zen_window_drag_is_selectable_text_tests (behavioral_null_short_circuit; probe I1).",
+    "facts": {},
+    "call": {
+        "parent": null,
+        "user_select": "auto"
+    },
+    "expected": {
+        "result": {
+            "selectable": true,
+            "seam_calls": 0
+        },
+        "legs": []
+    }
+}

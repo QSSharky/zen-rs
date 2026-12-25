@@ -1,0 +1,19 @@
+{
+    "scenario": "window_drag_screen_point_half_up",
+    "port": "window_drag_screen_point",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:92-98 (Q3202 -- #screenPoint: the rounding leg -- Math.round is HALF-UP on the positive side: 2.5 -> 3 (:95-96); the port mirrors JS with (x + 0.5).floor(), NOT the Rust f64::round half-away-from-zero -- the two coincide here but DIVERGE at -0.5 (the next cell pins it). Rust port rewritten-rust/src/zen/window_drag/actors/child.rs screen_point (:185 -- B358). Cell: window_drag_screen_point_half_up -- dpr 1 over (2.5, 0): the x leg floors to 3, the y leg stays 0; legs EMPTY. Witness: zen_window_drag_screen_point_tests (unit_half_up; probe P2).",
+    "facts": {},
+    "call": {
+        "dpr": 1.0,
+        "screen_x": 2.5,
+        "screen_y": 0.0
+    },
+    "expected": {
+        "result": {
+            "screen_x": 3,
+            "screen_y": 0
+        },
+        "legs": []
+    }
+}

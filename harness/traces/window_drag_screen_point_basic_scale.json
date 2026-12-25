@@ -1,0 +1,19 @@
+{
+    "scenario": "window_drag_screen_point_basic_scale",
+    "port": "window_drag_screen_point",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:92-98 (Q3202 -- #screenPoint: the dpr = this.contentWindow.devicePixelRatio read (:93 -- the HOST seam, the port never reads the window); screenX: Math.round(event.screenX * dpr) (:95); screenY: Math.round(event.screenY * dpr) (:96); the JS object { screenX, screenY } -- both integers (Math.round yields integers); the i64 carrier hides the JS signed zero (QUESTIONS.md record). Rust port rewritten-rust/src/zen/window_drag/actors/child.rs screen_point (:185 -- B358). Cell: window_drag_screen_point_basic_scale -- the basic scaling leg (the bin P1): dpr 2 over (10, 20) -> (20, 40); legs EMPTY (the port is pure). Witness: zen_window_drag_screen_point_tests (unit_basic_scale; probe b358_probe.js P1).",
+    "facts": {},
+    "call": {
+        "dpr": 2.0,
+        "screen_x": 10.0,
+        "screen_y": 20.0
+    },
+    "expected": {
+        "result": {
+            "screen_x": 20,
+            "screen_y": 40
+        },
+        "legs": []
+    }
+}

@@ -1527,11 +1527,40 @@ fn recorded_traces_all_match() {
     // contract table; the reference-model/purity/inert probes
     // stay witness-only). TOTAL 11 checks. Every scenario
     // MATCHES the pinned observable.
+    // INTEGRATION-192: the WINDOW-DRAG CHILD family -- TWO real
+    // DONE queue rows over ZenWindowDragChild.sys.mjs
+    // (screenPoint Q3202 :92-98 + isSelectableText Q3210
+    // :264-270 -- child.rs :185/:211, the B358 actor pair).
+    // SCOPE NOTE (recorded, NOT a gap): the family's other THREE
+    // DONE rows -- handleEvent Q3200 / dragRegionHeight Q3201 /
+    // reset Q3206 -- point at the SCAFFOLDING mock methods
+    // (child.rs :29/:39/:146) which the B178 precedent keeps
+    // UNTOUCHED; the mocks are NOT faithful to the JS (handle_event
+    // lacks the isTrusted guard :64-66; drag_region_height lacks
+    // the [0, 100] clamp :88; reset lacks the gesture-listener
+    // leg :207 whose owners Q3207/Q3208 are NOT_STARTED) -- the
+    // b358 precedent already excluded the sibling Q3205 onMouseUp
+    // the same way (FINDINGS B358); the three rows stay an
+    // intentional remainder. The SCREEN-POINT cell: the dpr
+    // (host-extracted devicePixelRatio) scales the raw event
+    // coordinates, each axis rounds with the JS Math.round
+    // semantics floor(x + 0.5) -- QUIRK recorded NOT fixed: at
+    // -0.5 the JS answers -0 and the i64 carrier hides it to 0
+    // (the Rust half-away-from-zero would diverge). The
+    // SELECTABLE-TEXT cell: the JS short-circuit -- with no
+    // parent the seam NEVER runs (zero calls); Some(0) is a REAL
+    // handle (never confused with None); the user-select
+    // comparison is STRICT against the VERBATIM lowercase "none"
+    // (case-sensitive). ELEVEN traces hand-written (SIX screen-
+    // point + FIVE selectable-text); witness -- the TWO family
+    // bins (20 tests -- the bins ARE the contract table; the
+    // purity/reference probes stay witness-only). TOTAL 11
+    // checks. Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4697,
-        "the recorded slice covers four thousand six hundred ninety-seven scenarios"
+        4708,
+        "the recorded slice covers four thousand seven hundred eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1554,7 +1583,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4697; divergence 0; unsupported 0; total 4697"),
+        report.contains("summary: match 4708; divergence 0; unsupported 0; total 4708"),
         "the summary counts: {report}"
     );
     for spec in &specs {

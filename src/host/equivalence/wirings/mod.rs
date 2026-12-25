@@ -62,6 +62,7 @@ mod urlbar;
 mod vertical_tabs;
 mod welcome;
 mod widget;
+mod window_drag_child;
 mod window_sync;
 mod zap_bar;
 mod zap_dissolve;
@@ -676,6 +677,9 @@ pub(super) use widget::{
     wire_widget_on_download_removed, wire_widget_opens_when_done, wire_widget_parse,
     wire_widget_preview_url, wire_widget_schedule_close, wire_widget_toggle_open_when_done,
     wire_widget_update_badge_showing, wire_widget_window,
+};
+pub(super) use window_drag_child::{
+    wire_window_drag_is_selectable_text, wire_window_drag_screen_point,
 };
 pub(super) use window_sync::{
     wire_window_sync_add_sync_handler, wire_window_sync_browser_windows_list,

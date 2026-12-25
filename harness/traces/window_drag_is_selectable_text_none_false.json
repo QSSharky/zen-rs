@@ -1,0 +1,20 @@
+{
+    "scenario": "window_drag_is_selectable_text_none_false",
+    "port": "window_drag_is_selectable_text",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:264-270 (Q3210 -- #isSelectableText: the Some path -- getComputedStyle(parent).userSelect !== \"none\" (:268): the STRICT comparison against the VERBATIM lowercase \"none\" -- the hit answers false (the text under a user-select:none parent is NOT selectable). The seam runs EXACTLY ONCE and receives the handle (the host can ask getComputedStyle for the RIGHT parent). Rust port rewritten-rust/src/zen/window_drag/actors/child.rs is_selectable_text (:211 -- B358). Cell: window_drag_is_selectable_text_none_false -- parent 7, user-select \"none\": selectable false, seam_calls 1, leg seam:7 (the handle witness). Witness: zen_window_drag_is_selectable_text_tests (unit_none_false; probe I3; the single-call pin I8).",
+    "facts": {},
+    "call": {
+        "parent": 7,
+        "user_select": "none"
+    },
+    "expected": {
+        "result": {
+            "selectable": false,
+            "seam_calls": 1
+        },
+        "legs": [
+            "seam:7"
+        ]
+    }
+}
