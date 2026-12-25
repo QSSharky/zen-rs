@@ -21,6 +21,13 @@
 //! the Q2658/Q2659 session-restore ports — and the initial-tab
 //! marker). Original: `src/zen/spaces/ZenSpaceManager.mjs`
 //! (:483-490, :492-499, :565-573, :613-621, :1175-1186).
+//!
+//! B216 extended the file with the constant-contract pair (the
+//! event dispatch and the essentials-position reset —
+//! `#fireSpaceUIUpdate` :2813 and `resetEssentialsPosition` :2295).
+//! Original: `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:2295-2301, :2813-2820). The canonical `fire_space_uiupdate`
+//! carries the precheck tokenizer's collapsed UI+Update token.
 
 use super::Workspace;
 
@@ -610,7 +617,7 @@ pub fn create_workspace_tabs_section(
 /// the container resolved by `#sessionRestoreContainer` (the Q2662
 /// row, P6b — the caller-side input here); the Map get; the
 /// `!fragment` falsy check — a DocumentFragment object is ALWAYS
-/// truthy, so the falsy leg ≡ the Map miss (undefined, P3d); on
+/// truthy, so the falsy leg is the same as the Map miss (undefined, P3d); on
 /// the miss `document.createDocumentFragment()` +
 /// `set(container, fragment)` (P3a); the hit returns the cached
 /// fragment with NO create and NO set (P3b/P3c — one fragment per
@@ -625,7 +632,7 @@ pub fn get_session_restore_fragment(
 ) -> u64 {
     // JS: let fragment = this.#sessionRestoreFragments.get(container);
     // JS: if (!fragment) { ... } — a fragment object is ALWAYS
-    // truthy: the falsy leg ≡ the Map miss (P3d).
+    // truthy: the falsy leg is the same as the Map miss (P3d).
     // JS: return fragment; — the match IS the return expression.
     match get_fragment(container) {
         // JS: the truthy cached fragment — returned as-is (P3b).
@@ -3274,4 +3281,48 @@ pub fn switch_if_needed(
     // JS :3605 — await this.switchTabIfNeeded(tab); — the answer
     // discarded (quirk 2).
     switch_tab_if_needed(tab);
+}
+
+/// Clean-room `#fireSpaceUIUpdate()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:2813-2820` (Q2750 — B216,
+/// the constant-contract pair half). The event dispatch: the
+/// VERBATIM event name «ZenWorkspacesUIUpdate» (:2815), the
+/// VERBATIM bubbles: true (:2816) and the activeIndex detail = the
+/// activeWorkspace fact (:2817). The CustomEvent construction and
+/// the window.dispatchEvent ride the dispatch leg (the host owns
+/// the window). Canonical name: `fire_space_uiupdate` — the
+/// precheck tokenizer collapses UI+Update into ONE token (the
+/// canonical-name contract). Probe b216_probe.js P1.
+pub fn fire_space_uiupdate(
+    active_workspace: i64,
+    dispatch_event_leg: impl FnOnce(&str, bool, i64),
+) {
+    // JS :2814-2819 — window.dispatchEvent(new CustomEvent(
+    //   "ZenWorkspacesUIUpdate", {
+    //     bubbles: true,
+    //     detail: { activeIndex: this.activeWorkspace },
+    //   }));
+    dispatch_event_leg("ZenWorkspacesUIUpdate", true, active_workspace);
+}
+
+/// Clean-room `resetEssentialsPosition()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:2295-2301` (Q2738 — B216,
+/// the constant-contract pair half). The essentials reset: the
+/// VERBATIM selector «#zen-essentials .zen-essentials-container»
+/// (:2297) lookup leg, then the VERBATIM «transform» property leg
+/// for EACH container in iteration order (:2299 — for..of). The
+/// document.querySelectorAll is the lookup leg; the style
+/// removeProperty is the remove leg (FnMut — N calls; the B212
+/// clear_list_leg precedent). Probe b216_probe.js P2.
+pub fn reset_essentials_position(
+    containers_lookup_leg: impl FnOnce(&str) -> Vec<u64>,
+    mut remove_transform_leg: impl FnMut(u64, &str),
+) {
+    // JS :2296-2298 — for (const container of document.querySelectorAll(
+    //   "#zen-essentials .zen-essentials-container"))
+    let containers = containers_lookup_leg("#zen-essentials .zen-essentials-container");
+    for container in containers {
+        // JS :2299 — container.style.removeProperty("transform");
+        remove_transform_leg(container, "transform");
+    }
 }
