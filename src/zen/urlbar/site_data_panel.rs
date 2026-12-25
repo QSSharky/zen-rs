@@ -19,6 +19,13 @@
 //! NOT flat re-exported (the mod.rs NOTE); the other two names are new
 //! and flat. The `#getCurrentDomain` helper is SHARED in the original
 //! (:242/:727/:831 — the NS legs reuse the port).
+//!
+//! B211 adds the panel-init pair (same module — the constructor
+//! halves `#initUnifiedPanel` :226 and `#initExtensionsPanel` :214,
+//! queue Q3055/Q3054; stored into `this.unifiedPanel`/`this.extensionsPanel`
+//! at :29/:41): the leg-totalety unified half and the crash-blocked
+//! reachability chain of the extensions half (the optional chaining
+//! defers the setAttribute crash — recorded, not fixed).
 
 /// Clean-room port: the copy-URL eligibility predicate
 /// (`#canCopyUrl(uri)`, `src/zen/urlbar/ZenSiteDataPanel.sys.mjs:430-436`,
@@ -194,5 +201,84 @@ pub fn check_if_tab_is_boosted(
         set_boosting,
         remove_boosting,
         reflow_forced,
+    }
+}
+
+/// Clean-room `#initUnifiedPanel()` — original
+/// `ZenSiteDataPanel.sys.mjs:226-230` (Q3055 — B211). The panel-init
+/// pair half: the host looks up the element
+/// (getElementById «zen-unified-site-data-panel» VERBATIM :227) and
+/// rides the handle as u64; the port calls the initializePanel leg
+/// and RETURNS the same handle (:229 — the constructor stores it
+/// into `this.unifiedPanel` at :29). QUIRK: NO null guard — the
+/// original calls `initializePanel(panel)` even when the lookup
+/// missed (the crash is deferred host-side); the port carries the
+/// TOTALETY — the leg fires for ANY handle, 0 included (probe U3).
+/// The glance/manager_lifecycle leg precedent (FnOnce seam). Probe
+/// b211_probe.js P1.
+pub fn init_unified_panel(panel_handle: u64, initialize_panel: impl FnOnce(u64)) -> u64 {
+    // JS :227 — const panel = this.document.getElementById(
+    //     "zen-unified-site-data-panel"); — the host-side lookup.
+    // JS :228 — this.window.gUnifiedExtensions.initializePanel(panel);
+    // (the NO-null-guard call — the leg fires unconditionally).
+    initialize_panel(panel_handle);
+    // JS :229 — return panel;
+    panel_handle
+}
+
+/// Requested effects + reachability from original
+/// `#initExtensionsPanel`; no DOM is fabricated (the B367
+/// `CopyUrlButtonEffects` precedent). The attribute pair rides the
+/// REACHABILITY chain (the optional chaining does NOT protect — it
+/// defers the crash to setAttribute; a throw blocks the later steps
+/// and the return): `id_set` needs panel+view; `main_view_id_set`
+/// needs panel+view+multiview; `panel_returned` needs BOTH
+/// setAttribute calls to have succeeded. The view VALUE
+/// («original-unified-extensions-view» :31 — the constructor field,
+/// VERBATIM) rides host-side — the effects do NOT depend on it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ExtensionsPanelInitUpdate {
+    /// JS :218 — extensionsView.setAttribute("id", view) — fires
+    /// only when the panel AND the view exist.
+    pub id_set: bool,
+    /// JS :221 — panelMultiView.setAttribute("mainViewId", view) —
+    /// fires only when the first call did NOT throw.
+    pub main_view_id_set: bool,
+    /// JS :223 — return panel — reached only when BOTH setAttribute
+    /// calls succeeded (the constructor stores it at :41).
+    pub panel_returned: bool,
+}
+
+/// Clean-room `#initExtensionsPanel()` — original
+/// `ZenSiteDataPanel.sys.mjs:214-224` (Q3054 — B211). The
+/// panel-init pair half: the optional chaining
+/// `panel?.querySelector(...)` (:217/:220) short-circuits to
+/// undefined when the panel is absent — and the setAttribute calls
+/// (:218/:221) CRASH on undefined/null: the chaining defers the
+/// crash, it does not prevent it (QUIRK recorded, not fixed). The
+/// port models the crash-blocked reachability as the outcome chain
+/// (the throw domain itself is host-side — the lib never panics);
+/// the full 8-combination truth table is probe E7. Probe
+/// b211_probe.js P2.
+#[must_use]
+pub fn init_extensions_panel(
+    panel_exists: bool,
+    extensions_view_exists: bool,
+    panel_multiview_exists: bool,
+) -> ExtensionsPanelInitUpdate {
+    // JS :217 — const extensionsView = panel?.querySelector(
+    //     "#unified-extensions-view"); — the chaining defers the
+    // crash to :218; the effect fires only when both exist.
+    let id_set = panel_exists && extensions_view_exists;
+    // JS :220-221 — the second setAttribute runs only when the
+    // first did NOT throw (the reachability chain).
+    let main_view_id_set = id_set && panel_multiview_exists;
+    // JS :223 — return panel; — reached only when BOTH calls
+    // succeeded (the :218/:221 throws block it).
+    let panel_returned = main_view_id_set;
+    ExtensionsPanelInitUpdate {
+        id_set,
+        main_view_id_set,
+        panel_returned,
     }
 }

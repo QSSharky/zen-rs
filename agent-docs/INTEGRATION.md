@@ -13564,6 +13564,26 @@ F5' — off-by-one исправлен («1758 -> 77» -> «1757 -> 76» — сч
 
 Итог батча: в семье ZenSiteDataPanel.sys.mjs остаток 31 NS-строка; ближайшие кандидаты — initUnifiedPanel/initExtensionsPanel (панель-init пара) или currentPageIsBookmarked/checkEmptyTab/setAddonsOverflow (мелкие утилиты); крупнейшая NS-семья — ZenSpaceManager.mjs x71. Детали — FINDINGS «B210».)
 
+(батч INTEGRATION-211 от 2026-12-26; ПОРТ-батч слоя 5 — ZenSiteDataPanel.sys.mjs «panel-init пара» семья): ДЕСЯТЫЙ порт-батч слоя 5 (цель v3, 2026-12-26). Форма = B242/B202/B203/B204/B205/B206/B207/B208/B209/B210 (порт-батч: FINDINGS + GOAL-дельта + INTEGRATION-запись; швы rebuild_mods_stylesheet и rebuild/init НЕ тронуты — wiring к портам = отдельная фаза B242; пин 4744 трейсов не двигается).
+
+Слайс — «panel-init пара» (ГОМОГЕННАЯ, конструкторские половины): Q3055 initUnifiedPanel (:226, s5) + Q3054 initExtensionsPanel (:214, s11). Обе #private, обе возвращают panel (конструктор сохраняет в this.unifiedPanel/this.extensionsPanel на :29/:41). Домейн — site_data_panel.rs (семейный дом B210/B367). Обе ≤ 20 — пол-7 наборы; COMPLEX-ФУНКЦИЙ В БАТЧЕ НОЛЬ (сессийный счётчик остаётся 3).
+
+Порты: 2 free-fn в site_data_panel.rs (APPEND). init_unified_panel: panel_handle u64 + initialize_panel leg (FnOnce(u64)) -> u64 (passthrough-возврат) — leg-тотальность (NO null guard — нога срабатывает для ЛЮБОГО хендла, включая 0; glance leg-прецедент). init_extensions_panel: 3 fact-входа существования (panel/view/multiview) -> ExtensionsPanelInitUpdate {id_set, main_view_id_set, panel_returned} — REACHABILITY-цепь модель (краш блокирует последующие шаги и возврат — optional chaining НЕ защищает, а ОТДЛЯГИВАЕТ краш до setAttribute). Оба имени НОВЫЕ, flat (canonical_precheck x2 OK).
+
+Квирки (записаны НЕ починены): (1) initUnifiedPanel — NO null guard: initializePanel вызывается даже когда элемент НЕ найден (краш откладывается host-side); порт-тотальность. (2) initExtensionsPanel — optional chaining panel?.querySelector НЕ защищает: undefined/null течёт до setAttribute (:218/:221) — краш ОТДЛЯГИВАЕТСЯ, не предотвращается; порт моделирует crash-blocked reachability (throw-домен host-side — lib НЕ паникует). (3) ОДНО значение extensionsPanelView («original-unified-extensions-view» :31 VERBATIM — поле конструктора) идёт в РАЗНЫЕ атрибуты («id» :218 / «mainViewId» :221). (4) getElementById «zen-unified-site-data-panel» :227 VERBATIM. (5) Эффекты НЕ зависят от значения view — значение host-side. (6) Возврат (:223/:229) достигается только когда оба setAttribute прошли.
+
+Тесты: 14 в 2 НОВЫХ бинах (init_unified_panel 7 — U1-U7: leg-тотальность/passthrough/независимость; init_extensions_panel 7 — E1-E7: 4 комбинации существования + reachability-инвариант + полная таблица истинности 8 комбинаций). Проба b211_probe.js (Node): 14 checks (P1 x7 + P2 x7); PROBE_OK после 1 фикса бага пробы (фейк-элемент без setAttribute-метода — баг пробы, НЕ семантики; join-дисциплина применена с начала). Цитации R4: оба имени УНИКАЛЬНЫ — name-match.
+
+Метрики батча: DONE 1500->1502 / NS 1333->1331; очередь audit: md5 6a6dbc0c->dabed50f (флипов РОВНО 2 — Q3054/Q3055 -> DONE; down 0, ложный DONE=0); cp 2655/3517 (132.47%), остаток 1201->1199 (Rust +2 УНИКАЛЬНЫХ имён — оба класса НОВЫЕ; norm 1442->1444 +2; direct 119 стабилен); полный сьёт SUITE_NUMS; бейслайны ТОЧНО: check 120 / clippy 192 (футер авторитетен) / eq_op 2.
+
+Гейт-проверки quick/audit/net/originals/deps/progress — ноль отказов; originals контроль чист двусторонне (ноль трекнутых, ноль расхождений); дедуп — отдельный запуск после докума; посимвольный контроль — ноль новых знаков (deepscan --files 4 кодовых — новых 0).
+
+Инциденты: (1) проба — 1 фикс бага пробы (фейк-элемент без setAttribute-метода; НЕ семантика); (2) lib — 1 итерация EXIT 0; (3) тесты — 1 итерация (14/14 с первого прогона); (4) quick — бейслайны точно с первого прогона (cargo fmt до гейта); (5) опечатка шапки теста /// -> // (дала бы +1 unused doc comment — поймано ДО quick); (6) R1 соблюдён: бэкап pre_B211_20261226_0327 (site_data_panel.rs + mod.rs + git_status + HEAD 76d1d54) создан ДО правок; canonical_precheck x2 OK ДО порта; копия очереди b211_queue_old.md (6a6dbc0c) сохранена.
+
+Открытые QUESTIONS: 0 новых (счётчик 4 — B202/B203). Все дизайны с прецедентами: B367 effects-struct, glance leg-шов, B210 семейный дом.
+
+Итог батча: в семье ZenSiteDataPanel.sys.mjs остаток 29 NS-строк; ближайшие кандидаты — currentPageIsBookmarked (s5 getter — optional chaining undefined-домен) / setAddonsOverflow (s8 — порог 420 VERBATIM) / updateSiteBoost (s6); крупнейшая NS-семья — ZenSpaceManager.mjs x71. Детали — FINDINGS «B211».)
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -15,8 +15,9 @@ pub use results_learner::{
     database, get_deprioritize_index, should_prioritize, sort_commands_by_priority,
 };
 pub use site_data_panel::{
-    can_copy_url, check_if_tab_is_boosted, get_current_domain, update_copy_url_button,
-    BoostStateUpdate, CopyUrlButtonEffects,
+    can_copy_url, check_if_tab_is_boosted, get_current_domain, init_extensions_panel,
+    init_unified_panel, update_copy_url_button, BoostStateUpdate, CopyUrlButtonEffects,
+    ExtensionsPanelInitUpdate,
 };
 // NOTE — B210: site_data_panel::observe (Q3047) is NOT flat re-exported:
 // the canonical name `observe` is ALREADY carried by NINE zen ports
