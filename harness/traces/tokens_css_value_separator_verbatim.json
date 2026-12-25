@@ -1,0 +1,17 @@
+{
+    "scenario": "tokens_css_value_separator_verbatim",
+    "port": "tokens_css_value",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tokens/tokens.mjs:85-90 (Q3042 -- cssValue: the SEPARATOR pin -- the template's comma-SPACE (\":87 -- the two characters ride EXACTLY: a bare comma and a double-space form are BOTH absent from the output). Rust port rewritten-rust/src/zen/tokens/css_ops.rs css_value (:51 -- B362 -- the format! macro pins the separator VERBATIM). Cell: tokens_css_value_separator_verbatim -- light \"a\", dark \"b\": NO seam legs (the PURE port); result {\"value\": \"light-dark(a, b)\"}. Witness: zen_tokens_css_value_tests (behavioral_separator_verbatim; probe V3).",
+    "facts": {},
+    "call": {
+        "light": "a",
+        "dark": "b"
+    },
+    "expected": {
+        "result": {
+            "value": "light-dark(a, b)"
+        },
+        "legs": []
+    }
+}

@@ -1628,11 +1628,36 @@ fn recorded_traces_all_match() {
     // tests -- the bin IS the contract table; the
     // purity/behavioral probes stay witness-only). TOTAL
     // 2 checks. Every scenario MATCHES the pinned observable.
+    // INTEGRATION-196: the TOKENS family -- ONE wired queue
+    // row over tokens.mjs (cssValue Q3042 :85-90 --
+    // css_ops.rs :51, the B362 port; the dedicated witness
+    // bin zen_tokens_css_value_tests, nine tests). The scope
+    // note: the pointer-196 leader ZenTabRenamer Q3037 halt
+    // turned out to be a SCAFFOLDING stub (the println!
+    // placeholder of tab_renamer.rs -- no seam surface, no
+    // dedicated bin; the B178 / b358 precedent keeps it
+    // UNTOUCHED as the intentional remainder). The cell is
+    // the PURE port shape: the typeof check (:86) rides the
+    // HOST seam as the tagged carrier (light + dark present
+    // -> the object leg; otherwise the as-is leg), so the
+    // wire has NO legs -- the result carries the CSS string
+    // (the object leg formats the VERBATIM light-dark()
+    // template with the comma-SPACE separator; NO escaping --
+    // the raw characters interpolate; the empty legs ride
+    // raw; the plain leg returns the value AS-IS). QUIRKS
+    // recorded NOT fixed (port docs): the JS null value would
+    // take the object leg into a TypeError (the port domain
+    // excludes null); NUMBER values stringify on the host
+    // seam. SIX traces hand-written (TWO plain-side + FOUR
+    // theme-side; witness -- the dedicated bin (9 tests -- the
+    // bin IS the contract table; the purity/independence
+    // probes stay witness-only). TOTAL 6 checks. Every
+    // scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4729,
-        "the recorded slice covers four thousand seven hundred twenty-nine scenarios"
+        4735,
+        "the recorded slice covers four thousand seven hundred thirty-five scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1655,7 +1680,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4729; divergence 0; unsupported 0; total 4729"),
+        report.contains("summary: match 4735; divergence 0; unsupported 0; total 4735"),
         "the summary counts: {report}"
     );
     for spec in &specs {

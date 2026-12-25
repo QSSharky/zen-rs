@@ -1,0 +1,16 @@
+{
+    "scenario": "tokens_css_value_plain_empty",
+    "port": "tokens_css_value",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tokens/tokens.mjs:85-90 (Q3042 -- cssValue: the plain EMPTY string rides as-is (:89 -- \"\" is a valid token value; the as-is leg performs no emptiness check). Rust port rewritten-rust/src/zen/tokens/css_ops.rs css_value (:51 -- B362). Cell: tokens_css_value_plain_empty -- value \"\": NO seam legs (the PURE port); result {\"value\": \"\"}. Witness: zen_tokens_css_value_tests (edge_plain_empty; probe V5).",
+    "facts": {},
+    "call": {
+        "value": ""
+    },
+    "expected": {
+        "result": {
+            "value": ""
+        },
+        "legs": []
+    }
+}

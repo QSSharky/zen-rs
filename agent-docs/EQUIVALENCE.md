@@ -11055,6 +11055,59 @@ dup обязан быть последней доковой проверкой �
 Слайс завершён: spaces swipe — ОДНА ячейка; остаток — ВОСЕМЬ
 файлов / ~11 строк (указатель батча 196).
 
+## Срез 169 (INTEGRATION-196): tokens.mjs — tokens (ОДНА wired-строка / dedicate-бин)
+
+План продолжается после b195. Уточнение лидера (итог разведки):
+указатель-196 вёл на ZenTabRenamer Q3037 halt — разведка
+выявила SCAFFOLDING-заглушку (tab_renamer.rs суть ранний
+скелет: println!-плейсхолдеры, шов-поверхности нет, dedicate-
+бина нет; прецеденты B178 / b358 держат строку НЕИКОСНУТЕННОЙ
+как намеренный остаток). Батч закрывает следующую очередь-
+строку — Q3042 cssValue (:85-90, размер 6): порт css_ops.rs
+:51 (B362); dedicate-бин zen_tokens_css_value_tests (9
+тестов, пробы V1-V9).
+
+Ячейка — ЧИСТЫЙ ПОРТ: typeof-проверка (:86) едет через HOST-
+шов как тег-носитель (light + dark присутствуют — объектная
+нога; иначе нога как-есть), wire ног не имеет — результат
+несёт CSS-строку. Объектная нога (:86-87) форматирует
+VERBATIM-шаблон light-dark(): разделитель comma-SPACE точный
+(голая запятая и двойной пробел отсутствуют — V3), ЭКСПОНИРОВАНИЯ
+НЕТ — сырые символы интерполируются (V6: «a)b» / «c(d»),
+пустые ноги едут сырыми («light-dark(, )» — V4, стражей нет),
+роли light/dark сохраняют порядок (light ПЕРВЫЙ, dark ВТОРОЙ —
+V9). Нога как-есть (:89) возвращает значение КАК ЕСТЬ (V1/V5:
+включая пустую строку). Квирки записаны НЕ починены (порт-
+доки): «typeof null === "object"» — JS-значение null повело
+бы объектную ногу в TypeError (домен порта null исключает);
+NUMBER-значения — шов строкифицирует на host-стороне.
+
+ШЕСТЬ трейсов hand-written (ДВЕ plain-стороны + ЧЕТЫРЕ
+theme-стороны; V1-V6 пины; V7/V8 purity/independence остаются
+witness-only). Wire — НОВЫЙ файл wirings/tokens.rs (ОДНА
+wire-функция + ДВА хелпера: f_str — заимствующий ридер (carrier
+держит заём до вызова порта) и f_opt_str — ВСЕ дубли домашних
+имён); реестр 1275 -> 1276 named-арм.
+
+Показатели: трассы 4729 -> 4735 (+6); реестр 1276; харнес 2/2
+(4735/4735 — все ШЕСТЬ новых MATCH); witness 9/9; cp 131.26% ->
+131.30% (3486/2655 — ОДНА wire уникальна; хелперы — дубли);
+inventory «4142 -> 4145 occurrences (3597 unique)»; очередь
+регенерирована audit: md5 68539de6 -> 91e4d73a; DONE 1469 и
+NS 1364 прежнего состава; остаток 1217.
+
+Кодовых правок батч не потребовал (ДВЕ итерации компиляции
+E0308/E0597 на wire-файле — рабочая разведка до гейтов, не
+инцидент); гейты 6/6 сразу (check 120 / clippy 192 (футер
+авторитетен) / eq_op 2). dup — ПОСЛЕДНЯЯ доковая проверка
+(урок b195): standalone-строки сверены до dup-прогона,
+инцидентов ноль. Сьёт-прогон б196 повторил планку b195 —
+11970 тестов, ноль провалов, 1432 бина; трейсы суть данные,
+а не функции, число бинов прежнее.
+
+Слайс завершён: tokens css value — ОДНА ячейка; остаток — СЕМЬ
+файлов / ~10 строк (указатель батча 197).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -14819,6 +14872,12 @@ dup обязан быть последней доковой проверкой �
 | toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_show | toggle_tab_hidden | hand-fixture | match |
+| tokens_css_value_empty_legs | tokens_css_value | hand-fixture | match |
+| tokens_css_value_no_escaping | tokens_css_value | hand-fixture | match |
+| tokens_css_value_plain_empty | tokens_css_value | hand-fixture | match |
+| tokens_css_value_plain_leg | tokens_css_value | hand-fixture | match |
+| tokens_css_value_separator_verbatim | tokens_css_value | hand-fixture | match |
+| tokens_css_value_theme_format | tokens_css_value | hand-fixture | match |
 | ui_component_listen_browser_progress_basic | ui_component_listen_browser_progress | hand-fixture | match |
 | ui_component_listen_browser_progress_component_forwarded | ui_component_listen_browser_progress | hand-fixture | match |
 | ui_component_listen_browser_progress_empty_strings | ui_component_listen_browser_progress | hand-fixture | match |
@@ -15787,4 +15846,4 @@ dup обязан быть последней доковой проверкой �
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4729; divergence 0; unsupported 0; total 4729
+summary: match 4735; divergence 0; unsupported 0; total 4735

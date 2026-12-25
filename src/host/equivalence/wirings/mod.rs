@@ -58,6 +58,7 @@ mod sync;
 mod sync_applier;
 mod sync_ops;
 mod toasts;
+mod tokens;
 mod ui_component;
 mod ui_manager;
 mod ui_migration;
@@ -636,6 +637,7 @@ pub(super) use toasts::{
     wire_toasts_clear_timer, wire_toasts_hide, wire_toasts_schedule_hide,
     wire_toasts_toast_container,
 };
+pub(super) use tokens::wire_tokens_css_value;
 pub(super) use ui_component::{
     wire_ui_component_listen_browser_progress, wire_ui_component_listen_browser_tabs_progress,
 };

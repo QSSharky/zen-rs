@@ -1,0 +1,16 @@
+{
+    "scenario": "tokens_css_value_plain_leg",
+    "port": "tokens_css_value",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tokens/tokens.mjs:85-90 (Q3042 -- cssValue: the NON-OBJECT leg (:89 -- the typeof check fails) returns token.value AS-IS -- no formatting, no conversion; the port domain carries the string side (NUMBER values: the host seam stringifies -- QUESTIONS.md record in the port docs). Rust port rewritten-rust/src/zen/tokens/css_ops.rs css_value (:51 -- B362). Cell: tokens_css_value_plain_leg -- value \"16px\": NO seam legs (the PURE port -- the typeof check rides the carrier tag); result {\"value\": \"16px\"}. Witness: zen_tokens_css_value_tests (unit_plain_as_is; probe b362_probe.js V1).",
+    "facts": {},
+    "call": {
+        "value": "16px"
+    },
+    "expected": {
+        "result": {
+            "value": "16px"
+        },
+        "legs": []
+    }
+}

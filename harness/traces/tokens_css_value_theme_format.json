@@ -1,0 +1,17 @@
+{
+    "scenario": "tokens_css_value_theme_format",
+    "port": "tokens_css_value",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tokens/tokens.mjs:85-90 (Q3042 -- cssValue: the OBJECT leg (:86-87 -- typeof token.value === \"object\") formats the VERBATIM light-dark() template: \"light-dark(\" + light + \", \" + dark + \")\". The light/dark ROLES ride in order -- light FIRST, dark SECOND (no sorting, no normalization: the swapped inputs answer the swapped template). Rust port rewritten-rust/src/zen/tokens/css_ops.rs css_value (:51 -- B362). Cell: tokens_css_value_theme_format -- light \"#fff\", dark \"#000\": NO seam legs (the PURE port); result {\"value\": \"light-dark(#fff, #000)\"}. Witness: zen_tokens_css_value_tests (unit_theme_format; probe V2 + behavioral_light_dark_roles V9 contract-derived).",
+    "facts": {},
+    "call": {
+        "light": "#fff",
+        "dark": "#000"
+    },
+    "expected": {
+        "result": {
+            "value": "light-dark(#fff, #000)"
+        },
+        "legs": []
+    }
+}

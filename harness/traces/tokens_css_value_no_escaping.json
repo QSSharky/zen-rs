@@ -1,0 +1,17 @@
+{
+    "scenario": "tokens_css_value_no_escaping",
+    "port": "tokens_css_value",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tokens/tokens.mjs:85-90 (Q3042 -- cssValue: NO escaping -- the template NEVER escapes (:87): the raw characters interpolate verbatim (parens inside the legs stay raw; the separator pin survives the raw characters). QUIRK recorded NOT fixed (port docs): \"typeof null === \\\"object\\\"\" -- the JS null value would take the object leg into a TypeError; the port domain EXCLUDES null (the carrier has no null variant). Rust port rewritten-rust/src/zen/tokens/css_ops.rs css_value (:51 -- B362). Cell: tokens_css_value_no_escaping -- light \"a)b\", dark \"c(d\": NO seam legs (the PURE port); result {\"value\": \"light-dark(a)b, c(d)\"}. Witness: zen_tokens_css_value_tests (behavioral_no_escaping; probe V6).",
+    "facts": {},
+    "call": {
+        "light": "a)b",
+        "dark": "c(d"
+    },
+    "expected": {
+        "result": {
+            "value": "light-dark(a)b, c(d)"
+        },
+        "legs": []
+    }
+}

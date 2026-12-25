@@ -1,0 +1,17 @@
+{
+    "scenario": "tokens_css_value_empty_legs",
+    "port": "tokens_css_value",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tokens/tokens.mjs:85-90 (Q3042 -- cssValue: the EMPTY legs ride RAW -- the interpolation has NO guards (:87): both empty strings produce \"light-dark(, )\" (the comma-SPACE between the empty legs stays). Rust port rewritten-rust/src/zen/tokens/css_ops.rs css_value (:51 -- B362). Cell: tokens_css_value_empty_legs -- light \"\", dark \"\": NO seam legs (the PURE port); result {\"value\": \"light-dark(, )\"}. Witness: zen_tokens_css_value_tests (behavioral_empty_legs; probe V4).",
+    "facts": {},
+    "call": {
+        "light": "",
+        "dark": ""
+    },
+    "expected": {
+        "result": {
+            "value": "light-dark(, )"
+        },
+        "legs": []
+    }
+}
