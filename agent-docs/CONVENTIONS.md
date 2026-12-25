@@ -159,6 +159,11 @@
 | Q0634 | loadTexture | dissolve (Q0639) | zap_dissolve.rs | порт Q0634 |
 | Q2949 | invalidate (шов «invalidate: impl FnOnce()») | observe | tracker_ops.rs | порт invalidate — строка canonical-name-collision (B060-страж; голова Q2497 DONE) |
 | Q2037 | installMod (шов «install_mod: impl FnMut(u64)» — NEVER-THROWS квирк: полный внутренний try/catch :636-657 владеет ВСЕМИ сбоями; единственный источник броска в try check_for_mod_changes — нога exists) | check_for_mod_changes | lifecycle.rs | порт Q2037 (s=24 medium — кандидат следующего батча; B242 DEFERRED-список) |
+| Q2009 | getEnabledMods (шов «get_enabled_mods: impl FnOnce() -> Vec<StylesheetModInput>» — reject host-side: getMods-нога без порта catch) | rebuild_mods_stylesheet | stylesheet.rs | порт Q2009 (s=23 — кандидат ops-семьи; pref-нога + warn-шаблон VERBATIM) |
+| Q2010 | setDefaults (шов «set_defaults: impl FnOnce(&[ModPrefsEntry])») | rebuild_mods_stylesheet | stylesheet.rs | порт Q2010 (s=48 — итератор preferences {type, property, defaultValue}) |
+| Q2011 | writeToDom (шов «write_to_dom: impl FnOnce(&[ModPrefsEntry])») | rebuild_mods_stylesheet | stylesheet.rs | порт Q2011 (s=78 — DOM-тяжёлый; Q2012 map :185 внутри) |
+| Q2008 | map (шов «map_one» инкапсулирует тело лямбды :87-96 + вызов getModPreferences) | rebuild_mods_stylesheet | stylesheet.rs | ops-модуль (QUESTIONS B203 — литеральное имя map занято в lifecycle.rs) |
+| Q2025 | getModPreferences (map_one-шов инкапсулирует вызов :88; exists-нога без try — reject host-side) | rebuild_mods_stylesheet | stylesheet.rs | порт Q2025 (s=27 — filter-лямбда Q2026 внутри; ops-модуль) |
 
 Закрытые (хроника):
 

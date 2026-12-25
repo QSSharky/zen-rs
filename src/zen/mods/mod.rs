@@ -8,6 +8,7 @@ pub mod lifecycle;
 pub mod marketplace;
 pub mod marketplace_child;
 pub mod marketplace_parent;
+pub mod stylesheet;
 pub mod tests;
 
 pub use lib::{
@@ -56,3 +57,19 @@ pub use marketplace_child::{
     ACTION_BUTTON_ID, ACTION_BUTTON_UNINSTALL_ID,
 };
 pub use marketplace_parent::{mods_manager, update_child_processes, ModChangedPayload};
+// NOTE — B204: the «Stylesheet service» family (Q2001 modsBackend /
+// Q2005 readStylesheet / Q2006 insertStylesheet / Q2007
+// rebuildModsStylesheet / Q2013 writeStylesheet) lives in the NEW
+// stylesheet.rs family module (the marketplace-split precedent —
+// the B242 lifecycle note). The names carry NO twin anywhere in
+// the repo (the mods_backend / read_stylesheet / insert_stylesheet
+// / rebuild_mods_stylesheet / write_stylesheet scan came back
+// clean — the lib.rs handle_disable_mods SEAM PARAMETER of the
+// same name is not an export) — FLAT-exported (the B202
+// precedent). The kZen constants stay PRIVATE (stylesheet.rs);
+// the StylesheetModInput / ModPrefsEntry carriers ride the
+// family.
+pub use stylesheet::{
+    insert_stylesheet, mods_backend, read_stylesheet, rebuild_mods_stylesheet, write_stylesheet,
+    ModPrefsEntry, StylesheetModInput,
+};
