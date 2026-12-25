@@ -405,7 +405,6 @@ svg { max-width:100%; height:auto; }
 <tr><td>compare-progress</td><td>50.55%</td></tr>
 </table>
 <h2>History (recent)</h2><table><thead><tr><th>date</th><th>batch</th><th>progress</th><th>done</th><th>total</th></tr></thead><tbody>
-<tr><td>13.12.2026</td><td>B077</td><td>12.2%</td><td>391</td><td>3213</td></tr>
 <tr><td>14.12.2026</td><td>B078</td><td>12.3%</td><td>395</td><td>3213</td></tr>
 <tr><td>15.12.2026</td><td>B078</td><td>12.3%</td><td>395</td><td>3213</td></tr>
 <tr><td>16.12.2026</td><td>B081</td><td>16.6%</td><td>534</td><td>3213</td></tr>
@@ -417,6 +416,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>22.12.2026</td><td>B414</td><td>51.9%</td><td>1469</td><td>2833</td></tr>
 <tr><td>23.12.2026</td><td>B414</td><td>51.9%</td><td>1469</td><td>2833</td></tr>
 <tr><td>24.12.2026</td><td>B414</td><td>51.9%</td><td>1469</td><td>2833</td></tr>
+<tr><td>25.12.2026</td><td>B414</td><td>51.9%</td><td>1469</td><td>2833</td></tr>
 </tbody></table>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
