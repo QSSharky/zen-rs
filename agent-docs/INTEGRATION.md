@@ -13245,6 +13245,65 @@ child.rs), vertical tabs (ZenVerticalTabsManager.mjs — ЧЕТЫРЕ
 ЧЕТЫРЕ строки); Q0828 ZenUpdates.mjs — намеренный остаток b186
 (тело DOM НЕ портировано).
 
+(батч INTEGRATION-189 от 2026-12-25; ZenToasts.mjs — toasts):
+ЧЕТЫРЕ queue-строки над ОДНИМ порт-файлом — toastContainer
+Q0776 (:15-20) + hide Q0779 (:72-80) + clearTimer Q0781
+(:101-107) + scheduleHide Q0782 (:109-112) — toast_manager.rs
+:114/:177/:143/:78 (таймер-юниты nsZenToastManager, B034/B368).
+Выбор семьи — план продолжается после b188 (остаток 15 файлов /
+~34 строк): лучшее покрытие бинами среди оставшихся кандидатов
+(ТРИ строки из ЧЕТЫРЁХ; строка без бина минимальна —
+scheduleHide, размер 4 — seam-цепь, прецедент b153). Ячейки:
+getter — caller-owned кэш (#container — null === None, B089;
+falsy-проверка — VERBATIM getElementById("zen-toast-container")
+— write-back — возврат; QUIRK записан: null-fetch держит кэш
+falsy, СЛЕДУЮЩИЙ вызов повторяет шов — G3/G4); clear — map get —
+гард — clearTimeout-шов (VERBATIM) — per-key delete (QUIRK
+записан: JS truthy-гейт против опэкного TimerHandle, id >= 1 —
+presence === truthy — T4); hide — ВНУТРЕННЯЯ делегация на
+clear_timer-порт (B367 — ORDER-пин: clear ПРЕДУПРЕЖДАЕТ find-
+гард и hide-ногу) + host-side DOM-поиск (toast_found — B365) +
+hideToast-шов Q0780 NOT_STARTED (анимационная нога —
+closure-injection); schedule — clearTimer-шов БЕЗУСЛОВНО —
+set_timeout(hide, timeout) — map insert (hide-замыкание
+host-state — НЕ моделируется; DEFAULT-фикс VERBATIM
+DEFAULT_TOAST_TIMEOUT_MS = 2000 — :5). ОДИННАДЦАТЬ трейсов
+hand-written (ДВА clear + ЧЕТЫРЕ hide + ДВА schedule + ТРИ
+getter; ноги — clear-timeout / hide-toast / clear-timer:<id> /
+set-timeout:<мс> / get-element-by-id:zen-toast-container);
+wire — НОВЫЙ файл wirings/toasts.rs (ЧЕТЫРЕ wire + ПЯТЬ
+хелперов: render_store — НОВОЕ уникальное; f_str / f_bool /
+f_f64 / f_opt_u64 — дубли домашних имён) + реестр (mod/use/
+dispatch/ре-экспорт; named-арм 1255 -> 1259). Инцидентов НЕТ —
+ПЕРВЫЙ quick чист (check 120,
+clippy 192 — футер авторитетен, eq_op 2 — бейслайны инвариантны); харнес 2/2 (4671/4671 — все
+11 новых MATCH); witness 24/24 (ТРИ бина); очередь регенерирована
+audit (md5 0421d5b1 -> 67e71c3e: inventory «4100 -> 4109
+occurrences (3578 unique)» — tool-managed; Q-строки не тронуты
+— прецеденты b184-b188); cp 130.40% -> 130.58% (3467/2655);
+DONE 1469 / NS 1364 — без движений; остаток 1217 инвариантен;
+dup — отдельным вызовом ПОСЛЕ доков: ЧЕТЫРЕ строки поймано
+(копии прежних батч-формулировок — правило варьирования урока
+b188 применено с опозданием), копии переписаны, повтор 0;
+полный сьёт — нулевая дельта к b188: 11970 тестов / 0 провалов
+при 1432 бинах
+(ОДИННАДЦАТЬ новых файлов трейсов суть данные — сценарии, НЕ
+функции — пул бинов не движется).
+
+Слайс подведён — ЧЕТЫРЕ порта в ОДИННАДЦАТИ ячейках.
+
+СЛЕДУЮЩИМ батчем идёт INTEGRATION-190: продолжение плана по
+точному скану (остаток после b189 — 14 файлов / ~30 строк):
+кандидаты — window-drag child (ZenWindowDragChild.sys.mjs —
+ПЯТЬ строк Q3200/Q3201/Q3202/Q3206/Q3210, ДВА бина: screen_point
+/ is_selectable_text; handleEvent размер 23 БЕЗ бина — рискованно;
+порт window_drag/actors/child.rs), vertical tabs
+(ZenVerticalTabsManager.mjs — ЧЕТЫРЕ строки, ОДИН бин),
+essentials promo (ZenEssentialsPromo.mjs — ЧЕТЫРЕ строки),
+share client (ZenShareClient.sys.mjs — ТРИ строки, ДВА бина),
+progress bar (ДВЕ строки); Q0828 ZenUpdates.mjs — намеренный
+остаток b186 (DOM-тело не портировано).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

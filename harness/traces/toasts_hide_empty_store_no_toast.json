@@ -1,0 +1,18 @@
+{
+    "scenario": "toasts_hide_empty_store_no_toast",
+    "port": "toasts_hide",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:72-80 (Q0779 -- hide: the clearTimer delegation (:73 -- the port mirrors the chain by delegating INTERNALLY to the clear_timer port, the B367 precedent) -> the DOM find over #toastContainer.children (:74-76 -- host-side, the toast_found fact is the extract, the B365 DOM-legs-to-flags pattern) -> the if (toast) guard (:77) -> the hideToast seam (:78 -- Q0780 stays NOT_STARTED, the animation leg; the closure-injection precedent). Rust port rewritten-rust/src/zen/common/toast_manager.rs hide (:177). Cell: toasts_hide_empty_store_no_toast -- BOTH facts false: the internal clear guard skips (no timer) AND the find guard skips (no toast): legs EMPTY; the store stays empty (probe H3/H4). Witness: zen_toasts_hide_tests (H3).",
+    "facts": {},
+    "call": {
+        "message_id": "zen-toast-alpha",
+        "has_timer": false,
+        "toast_found": false
+    },
+    "expected": {
+        "result": {
+            "timeouts": []
+        },
+        "legs": []
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "scenario": "toasts_clear_timer_present_message",
+    "port": "toasts_clear_timer",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:101-107 (Q0781 -- #clearTimer: the guard PASSES (the entry present): the clearTimeout seam fires (:104) and the map delete lands (:105). Rust port rewritten-rust/src/zen/common/toast_manager.rs clear_timer (:143). Cell: toasts_clear_timer_present_message -- leg clear-timeout ONCE (the TimerHandle is an opaque unit marker -- the forward is witnessed by the CALL, the indistinguishability limitation recorded in the port doc); the entry deletes; the store ends empty (probe T2/T5). Witness: zen_toasts_clear_timer_tests (T2/T5).",
+    "facts": {},
+    "call": {
+        "message_id": "zen-toast-alpha",
+        "has_timer": true
+    },
+    "expected": {
+        "result": {
+            "timeouts": []
+        },
+        "legs": ["clear-timeout"]
+    }
+}

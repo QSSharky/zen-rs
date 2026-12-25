@@ -514,9 +514,10 @@ use wirings::{
     wire_sync_ops_on_records_written, wire_sync_ops_reconcile, wire_sync_ops_record_obj,
     wire_sync_ops_set_ignore_all, wire_sync_ops_store_obj, wire_sync_ops_sync_priority,
     wire_sync_ops_track_remaining_changes, wire_sync_ops_tracker_obj, wire_sync_ops_version,
-    wire_themed_colors, wire_title_colors, wire_to_gamma, wire_to_linear, wire_toggle_tab_hidden,
-    wire_toolbar_background_element, wire_toolbar_modified_base, wire_toolbar_modified_base_raw,
-    wire_toolbar_text_styles, wire_translucent_layer_alpha,
+    wire_themed_colors, wire_title_colors, wire_to_gamma, wire_to_linear, wire_toasts_clear_timer,
+    wire_toasts_hide, wire_toasts_schedule_hide, wire_toasts_toast_container,
+    wire_toggle_tab_hidden, wire_toolbar_background_element, wire_toolbar_modified_base,
+    wire_toolbar_modified_base_raw, wire_toolbar_text_styles, wire_translucent_layer_alpha,
     wire_ui_component_listen_browser_progress, wire_ui_component_listen_browser_tabs_progress,
     wire_ui_manager_add_popup_tracking_attribute, wire_ui_manager_animate_spring,
     wire_ui_manager_create_valid_xultext, wire_ui_manager_enable_commands_mode,
@@ -2275,6 +2276,10 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "download_animation_create_arc_animation_sequence" => {
             wire_download_animation_create_arc_animation_sequence(spec)
         }
+        "toasts_toast_container" => wire_toasts_toast_container(spec),
+        "toasts_clear_timer" => wire_toasts_clear_timer(spec),
+        "toasts_hide" => wire_toasts_hide(spec),
+        "toasts_schedule_hide" => wire_toasts_schedule_hide(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

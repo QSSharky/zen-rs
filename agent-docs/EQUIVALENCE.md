@@ -10653,6 +10653,67 @@ toast-кандидата в указателе-189 против указател
 Слайс подведён — ПЯТЬ портов в ДВЕНАДЦАТИ ячейках; каталог
 остатка (15 файлов / ~34 строк) — указатель батча 189.
 
+## Срез 162 (INTEGRATION-189): ZenToasts.mjs — toasts (ЧЕТЫРЕ queue-строки над ОДНИМ порт-файлом)
+
+План продолжается после b188: остаток 15 файлов / ~34 строк;
+toasts — лучшее покрытие бинами среди оставшихся кандидатов
+(ТРИ строки из ЧЕТЫРЁХ; строка без бина минимальна —
+scheduleHide, размер 4, seam-цепь — прецедент b153). Строки:
+toastContainer Q0776 (:15-20, размер 6) + hide Q0779 (:72-80,
+размер 9) + clearTimer Q0781 (:101-107, размер 7) +
+scheduleHide Q0782 (:109-112, размер 4) — toast_manager.rs :114
++ :177 + :143 + :78 (таймер-юниты nsZenToastManager, B034/B368).
+
+GETTER-ячейка — caller-owned кэш (#container, :13 — null ===
+None, конвенция B089): falsy-проверка (:16) — VERBATIM
+getElementById("zen-toast-container") fetch (:17) — write-back
+кэша — возврат (:19). QUIRK (записан, НЕ починен): null-результат
+fetch держит кэш falsy — СЛЕДУЮЩИЙ вызов повторяет шов (G3/G4).
+CLEAR-ячейка: map get (:102) — гард (:103) — clearTimeout-шов
+(VERBATIM, :104) — per-key delete (:105). QUIRK (записан, НЕ
+починен): JS truthy-гейт против опэкного TimerHandle (id
+setTimeout >= 1 — presence === truthy, T4). HIDE-ячейка:
+ВНУТРЕННЯЯ делегация на clear_timer-порт (прецедент B367 —
+ORDER-пин ног: clear (:73) ПРЕДУПРЕЖДАЕТ find-гард (:77) и hide
+(:78)); DOM-поиск host-side (toast_found-факт — паттерн B365);
+hideToast-шов — Q0780 NOT_STARTED (анимационная нога —
+closure-injection прецедент). SCHEDULE-ячейка: clearTimer-шов
+БЕЗУСЛОВНО (:110/:86) — set_timeout(hide, timeout) (:111) —
+map insert; hide-замыкание host-state (строится target-side в
+show() :40-46 — НЕ моделируется, НЕ фабрикуется); DEFAULT-фикс
+таймаута — VERBATIM DEFAULT_TOAST_TIMEOUT_MS = 2000 (:5).
+
+ОДИННАДЦАТЬ трейсов hand-written (ДВА clear + ЧЕТЫРЕ hide + ДВА
+schedule + ТРИ getter); ноги: clear-timeout / hide-toast /
+clear-timer:<id> / set-timeout:<мс> / get-element-by-id:zen-
+toast-container. Wire — НОВЫЙ файл wirings/toasts.rs (ЧЕТЫРЕ
+wire-функции + ПЯТЬ хелперов: render_store — НОВОЕ уникальное
+имя; f_str / f_bool / f_f64 / f_opt_u64 — дубли домашних имён
+(модуль-private копии)); реестр 1255 -> 1259 named-арм.
+
+Метрики: трассы 4660 -> 4671 (+11); реестр 1255 -> 1259;
+cp 130.40% -> 130.58% (3467/2655 — ЧЕТЫРЕ wire + render_store
+уникальны; ЧЕТЫРЕ хелпера — дубли); inventory «4100 -> 4109
+occurrences (3578 unique)»; очередь регенерирована audit:
+md5 0421d5b1 -> 67e71c3e; DONE 1469 / NS 1364 — без движений;
+остаток 1217 инвариантен.
+
+Инциденты: НЕТ — ПЕРВЫЙ quick чист (check 120 / clippy 192 —
+футер авторитетен / eq_op 2 — бейслайны инвариантны); харнес
+2/2 (4671/4671) — все 11 новых MATCH; witness 24/24 (ТРИ
+бина); dup — отдельным вызовом ПОСЛЕ доков: ПЕРВЫЙ прогон
+поймал ЧЕТЫРЕ строки (три копии прежних батч-формулировок +
+одна строка указателя-188 — правило варьирования из урока
+b188 применено с опозданием: метрики сверяются с ОБЕМИ
+дока-ками ДО прогона); копии переписаны, повторный прогон 0;
+полный сьёт — нулевая дельта к b188
+ожидается: 11970 тестов / 0 провалов при 1432 бинах (ОДИННАДЦАТЬ
+новых файлов трейсов суть данные-сценарии, НЕ функции —
+счётчик тест-функций не движется).
+
+Слайс подведён — ЧЕТЫРЕ порта в ОДИННАДЦАТИ ячейках; каталог
+остатка (14 файлов / ~30 строк) — указатель батча 190.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -14366,6 +14427,17 @@ toast-кандидата в указателе-189 против указател
 | sync_ops_track_remaining_changes | sync_ops_track_remaining_changes | hand-fixture | match |
 | sync_ops_tracker_obj_handle | sync_ops_tracker_obj | hand-fixture | match |
 | sync_ops_version_constant | sync_ops_version | hand-fixture | match |
+| toasts_clear_timer_absent_message | toasts_clear_timer | hand-fixture | match |
+| toasts_clear_timer_present_message | toasts_clear_timer | hand-fixture | match |
+| toasts_hide_empty_store_no_toast | toasts_hide | hand-fixture | match |
+| toasts_hide_found_with_pending_timer | toasts_hide | hand-fixture | match |
+| toasts_hide_no_timer_found_toast | toasts_hide | hand-fixture | match |
+| toasts_hide_timer_only_no_toast | toasts_hide | hand-fixture | match |
+| toasts_schedule_hide_custom_timeout | toasts_schedule_hide | hand-fixture | match |
+| toasts_schedule_hide_default_timeout | toasts_schedule_hide | hand-fixture | match |
+| toasts_toast_container_cached_hit | toasts_toast_container | hand-fixture | match |
+| toasts_toast_container_miss_populates | toasts_toast_container | hand-fixture | match |
+| toasts_toast_container_null_fetch_retry | toasts_toast_container | hand-fixture | match |
 | toggle_tab_hidden_fixup | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
@@ -15316,4 +15388,4 @@ toast-кандидата в указателе-189 против указател
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4660; divergence 0; unsupported 0; total 4660
+summary: match 4671; divergence 0; unsupported 0; total 4671

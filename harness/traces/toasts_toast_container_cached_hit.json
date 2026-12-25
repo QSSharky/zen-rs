@@ -1,0 +1,15 @@
+{
+    "scenario": "toasts_toast_container_cached_hit",
+    "port": "toasts_toast_container",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:15-20 (Q0776 -- get #toastContainer: the falsy check (:16) -- a CACHED container SKIPS the whole fetch leg; the cache value returns (:19). The cache is caller-owned host state (#container field, :13 -- null === None; the B089 convention). Rust port rewritten-rust/src/zen/common/toast_manager.rs toast_container (:114). Cell: toasts_toast_container_cached_hit -- container 42 cached: the getElementById seam NEVER fires (the trace carries the adversarial fetch answer 99 -- it must NOT surface); legs EMPTY; result 42 (probe G2). Witness: zen_toasts_toast_container_tests (G2).",
+    "facts": {},
+    "call": {
+        "container": 42,
+        "fetch_result": 99
+    },
+    "expected": {
+        "result": 42,
+        "legs": []
+    }
+}

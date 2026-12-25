@@ -1,0 +1,15 @@
+{
+    "scenario": "toasts_toast_container_null_fetch_retry",
+    "port": "toasts_toast_container",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:15-20 (Q0776 -- get #toastContainer: the NULL fetch result keeps the cache falsy -- the NEXT call retries the seam (the JS falsy semantics, probe G3/G4: a null element is NOT cached as a hit). QUIRK (recorded NOT fixed): the falsy semantics -- a zero-valued element id would be falsy JS-side but is Some-side here (the host id space). Rust port rewritten-rust/src/zen/common/toast_manager.rs toast_container (:114). Cell: toasts_toast_container_null_fetch_retry -- the fetch answers null: leg get-element-by-id:zen-toast-container fires ONCE; result null (the cache stays None -- the retry domain). Witness: zen_toasts_toast_container_tests (G3/G4).",
+    "facts": {},
+    "call": {
+        "container": null,
+        "fetch_result": null
+    },
+    "expected": {
+        "result": null,
+        "legs": ["get-element-by-id:zen-toast-container"]
+    }
+}

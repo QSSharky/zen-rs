@@ -1,0 +1,18 @@
+{
+    "scenario": "toasts_hide_found_with_pending_timer",
+    "port": "toasts_hide",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:72-80 (Q0779 -- hide: the FULL chain -- the clearTimer delegation (:73) fires the clear seam and deletes the entry, the toast IS found (:74-76 host-side extract), the guard passes (:77) and the hideToast seam fires (:78). The leg ORDER is the pin: the clear leg (:73) runs BEFORE the find guard (:77) and the hide leg (:78). Rust port rewritten-rust/src/zen/common/toast_manager.rs hide (:177). Cell: toasts_hide_found_with_pending_timer -- legs clear-timeout THEN hide-toast (probe H1/H5); the store ends empty (the per-id delete lands). Witness: zen_toasts_hide_tests (H1/H5).",
+    "facts": {},
+    "call": {
+        "message_id": "zen-toast-alpha",
+        "has_timer": true,
+        "toast_found": true
+    },
+    "expected": {
+        "result": {
+            "timeouts": []
+        },
+        "legs": ["clear-timeout", "hide-toast"]
+    }
+}

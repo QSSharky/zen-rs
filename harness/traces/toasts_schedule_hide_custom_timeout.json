@@ -1,0 +1,17 @@
+{
+    "scenario": "toasts_schedule_hide_custom_timeout",
+    "port": "toasts_schedule_hide",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:109-112 (Q0782 -- #scheduleHide: the clearTimer seam (:110 -- the closure-injection precedent, UNCONDITIONAL per the port shape :86) -> set_timeout(hide, timeout) (:111 -- the host timer FFI rides the seam; the hide closure is host state -- built target-side in show() :40-46, NOT modeled, NOT fabricated) -> the map insert (:111). The custom timeout rides the options.timeout call-site path (:39). Rust port rewritten-rust/src/zen/common/toast_manager.rs schedule_hide (:78). Cell: toasts_schedule_hide_custom_timeout -- legs clear-timer:<id> THEN set-timeout:3500; the store gains the message-id key (the handle is an opaque marker -- the KEY is the observable). Witness: NO bin -- the size-4 seam chain (the b153 precedent); the wire mirrors the three-statement body VERBATIM.",
+    "facts": {},
+    "call": {
+        "message_id": "zen-toast-beta",
+        "timeout_ms": 3500.0
+    },
+    "expected": {
+        "result": {
+            "timeouts": ["zen-toast-beta"]
+        },
+        "legs": ["clear-timer:zen-toast-beta", "set-timeout:3500"]
+    }
+}

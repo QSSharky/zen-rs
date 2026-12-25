@@ -53,6 +53,7 @@ mod startup_delegates;
 mod sync;
 mod sync_applier;
 mod sync_ops;
+mod toasts;
 mod ui_component;
 mod ui_manager;
 mod ui_migration;
@@ -613,6 +614,10 @@ pub(super) use sync_ops::{
     wire_sync_ops_on_records_written, wire_sync_ops_reconcile, wire_sync_ops_record_obj,
     wire_sync_ops_set_ignore_all, wire_sync_ops_store_obj, wire_sync_ops_sync_priority,
     wire_sync_ops_track_remaining_changes, wire_sync_ops_tracker_obj, wire_sync_ops_version,
+};
+pub(super) use toasts::{
+    wire_toasts_clear_timer, wire_toasts_hide, wire_toasts_schedule_hide,
+    wire_toasts_toast_container,
 };
 pub(super) use ui_component::{
     wire_ui_component_listen_browser_progress, wire_ui_component_listen_browser_tabs_progress,

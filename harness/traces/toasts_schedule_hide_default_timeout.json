@@ -1,0 +1,17 @@
+{
+    "scenario": "toasts_schedule_hide_default_timeout",
+    "port": "toasts_schedule_hide",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:109-112 (Q0782 -- #scheduleHide: the clearTimer seam (:110, UNCONDITIONAL) -> set_timeout(hide, timeout) (:111) -> the map insert (:111). The timeout fixture rides the VERBATIM DEFAULT_TOAST_TIMEOUT_MS = 2000 (:5 -- the const rides the call-site fallback :39 options.timeout || DEFAULT_TOAST_TIMEOUT_MS). Rust port rewritten-rust/src/zen/common/toast_manager.rs schedule_hide (:78). Cell: toasts_schedule_hide_default_timeout -- legs clear-timer:<id> THEN set-timeout:2000; the store gains the message-id key. Witness: NO bin -- the size-4 seam chain (the b153 precedent).",
+    "facts": {},
+    "call": {
+        "message_id": "zen-toast-alpha",
+        "timeout_ms": 2000.0
+    },
+    "expected": {
+        "result": {
+            "timeouts": ["zen-toast-alpha"]
+        },
+        "legs": ["clear-timer:zen-toast-alpha", "set-timeout:2000"]
+    }
+}

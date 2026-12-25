@@ -1,0 +1,17 @@
+{
+    "scenario": "toasts_clear_timer_absent_message",
+    "port": "toasts_clear_timer",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:101-107 (Q0781 -- #clearTimer: the map get (:102) -> the if (timer) guard (:103) -> the clearTimeout seam (:104 VERBATIM, the host timer FFI) -> the map delete (:105). The store is the caller-owned ToastTimeoutStore (the schedule_hide precedent -- same module, same Map<string, number> map, :11-12). Rust port rewritten-rust/src/zen/common/toast_manager.rs clear_timer (:143). Cell: toasts_clear_timer_absent_message -- the guard SKIPS (no entry for the id): NO seam call, NO delete (probe T1/T7); legs EMPTY; the store stays empty. QUIRK (recorded NOT fixed): if (timer) is a JS truthy check -- TimerHandle is an opaque marker (no falsy value); the JS setTimeout ids are >= 1, so presence === truthy (probe T4 idempotence). Witness: zen_toasts_clear_timer_tests (T1/T7).",
+    "facts": {},
+    "call": {
+        "message_id": "zen-toast-missing",
+        "has_timer": false
+    },
+    "expected": {
+        "result": {
+            "timeouts": []
+        },
+        "legs": []
+    }
+}

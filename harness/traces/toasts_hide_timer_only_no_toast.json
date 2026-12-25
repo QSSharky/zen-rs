@@ -1,0 +1,18 @@
+{
+    "scenario": "toasts_hide_timer_only_no_toast",
+    "port": "toasts_hide",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:72-80 (Q0779 -- hide: the timer PRESENT (the clear seam fires, the entry deletes) while the toast is NOT found -- the hideToast seam NEVER fires (:77-78 guard skip, probe H2). Rust port rewritten-rust/src/zen/common/toast_manager.rs hide (:177). Cell: toasts_hide_timer_only_no_toast -- legs clear-timeout ONLY; the store ends empty. Witness: zen_toasts_hide_tests (H2).",
+    "facts": {},
+    "call": {
+        "message_id": "zen-toast-alpha",
+        "has_timer": true,
+        "toast_found": false
+    },
+    "expected": {
+        "result": {
+            "timeouts": []
+        },
+        "legs": ["clear-timeout"]
+    }
+}

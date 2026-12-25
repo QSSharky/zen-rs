@@ -1,0 +1,18 @@
+{
+    "scenario": "toasts_hide_no_timer_found_toast",
+    "port": "toasts_hide",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:72-80 (Q0779 -- hide: the timer ABSENT -- the internal clearTimer guard skips (:103 via the :73 delegation, NO seam, NO delete) while the toast IS found -- the hide leg fires independently (:77-78); the two legs are INDEPENDENT (probe H4). Rust port rewritten-rust/src/zen/common/toast_manager.rs hide (:177). Cell: toasts_hide_no_timer_found_toast -- legs hide-toast ONLY; the store stays empty. Witness: zen_toasts_hide_tests (H4).",
+    "facts": {},
+    "call": {
+        "message_id": "zen-toast-alpha",
+        "has_timer": false,
+        "toast_found": true
+    },
+    "expected": {
+        "result": {
+            "timeouts": []
+        },
+        "legs": ["hide-toast"]
+    }
+}

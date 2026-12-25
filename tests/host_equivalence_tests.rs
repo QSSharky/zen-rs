@@ -1451,11 +1451,42 @@ fn recorded_traces_all_match() {
     // (34 tests -- the bins ARE the contract table; the NaN/Inf/
     // zero-domain/stateless probes stay witness-only). TOTAL 12
     // checks. Every scenario MATCHES the pinned observable.
+    // INTEGRATION-189: the TOASTS family -- FOUR queue rows over
+    // the ONE port file (ZenToasts.mjs toastContainer Q0776
+    // :15-20 + hide Q0779 :72-80 + clearTimer Q0781 :101-107 +
+    // scheduleHide Q0782 :109-112 -- toast_manager.rs :114 +
+    // :177 + :143 + :78; the nsZenToastManager timer units,
+    // B034/B368). The timer map is the manager host state (the
+    // Map<string, number> JSDoc) injected as the ToastTimeoutStore
+    // carrier -- NEVER fabricated; the timer ids and the hide
+    // closure are opaque markers. The getter cell mirrors the
+    // caller-owned cache (#container -- null === None): the falsy
+    // check -- the VERBATIM getElementById("zen-toast-container")
+    // fetch -- the cache write-back -- the return; QUIRK recorded
+    // NOT fixed: the null fetch keeps the cache falsy -- the NEXT
+    // call retries (G3/G4). The clear cell: the map get -- the
+    // guard -- the clearTimeout seam (VERBATIM) -- the per-key
+    // delete; QUIRK recorded: the JS truthy gate vs the opaque
+    // TimerHandle (the ids are >= 1 -- presence === truthy). The
+    // hide cell delegates INTERNALLY to the clear_timer port (the
+    // B367 precedent -- the leg ORDER pin: the clear PRECEDES the
+    // hide); the DOM find is host-side (the toast_found fact --
+    // B365) and the hideToast seam stays Q0780 NOT_STARTED (the
+    // animation leg). The schedule cell: the clearTimer seam
+    // UNCONDITIONAL -- set_timeout(hide, timeout) -- the map
+    // insert; the DEFAULT timeout fixture rides the VERBATIM
+    // DEFAULT_TOAST_TIMEOUT_MS = 2000. ELEVEN traces hand-written
+    // (TWO clear + FOUR hide + TWO schedule + THREE getter);
+    // witness -- the THREE family bins (24 tests -- the bins ARE
+    // the contract table; the purity/idempotence/other-keys probes
+    // stay witness-only; schedule_hide has NO bin -- the size-4
+    // seam chain, the b153 precedent). TOTAL 11 checks. Every
+    // scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4660,
-        "the recorded slice covers four thousand six hundred sixty scenarios"
+        4671,
+        "the recorded slice covers four thousand six hundred seventy-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1478,7 +1509,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4660; divergence 0; unsupported 0; total 4660"),
+        report.contains("summary: match 4671; divergence 0; unsupported 0; total 4671"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,15 @@
+{
+    "scenario": "toasts_toast_container_miss_populates",
+    "port": "toasts_toast_container",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenToasts.mjs:15-20 (Q0776 -- get #toastContainer: the falsy check PASSES (the cache is null): the getElementById fetch fires with the VERBATIM id \"zen-toast-container\" (:17) -> the caller-owned cache write-back (:17, the B089 convention) -> the return (:19). Rust port rewritten-rust/src/zen/common/toast_manager.rs toast_container (:114). Cell: toasts_toast_container_miss_populates -- leg get-element-by-id:zen-toast-container ONCE (the VERBATIM id -- probe G7); the fetch answer 42 lands in the cache and rides back (probe G1/G5); result 42. Witness: zen_toasts_toast_container_tests (G1/G5/G7).",
+    "facts": {},
+    "call": {
+        "container": null,
+        "fetch_result": 42
+    },
+    "expected": {
+        "result": 42,
+        "legs": ["get-element-by-id:zen-toast-container"]
+    }
+}
