@@ -50,6 +50,13 @@
 //! `#initializeWorkspaceTabContextMenus` :3348). Original:
 //! `src/zen/spaces/ZenSpaceManager.mjs`
 //! (:629-642, :3348-3362).
+//!
+//! B220 extended the file with the tab-ops pair (the guarded
+//! unpinned-tab deletion and the context-menu container-tab
+//! mutation — `#deleteAllUnpinnedTabsInWorkspace` :1750 and
+//! `contextChangeContainerTab` :3253). Original:
+//! `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:1750-1763, :3253-3265).
 
 use super::Workspace;
 
@@ -3565,3 +3572,103 @@ const COMMANDS_TO_DISABLE: [&str; 3] = [
     "cmd_zenOpenWorkspaceCreation",
     "zen-context-menu-new-folder-toolbar",
 ];
+
+/// Clean-room `#deleteAllUnpinnedTabsInWorkspace(tabs)` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:1750-1763` (Q2713 — B220,
+/// the tab-ops pair half). The guard-first deletion: (1) the warn
+/// guard (:1751-1756 — `gBrowser.warnAboutClosingTabs(tabs.length,
+/// window.Tabbrowser.closingTabsEnum.OTHER)`; the seam receives the
+/// COUNT — the enum literal `OTHER` is ambient host-side, the
+/// Q2714 P1b host-wiring precedent); (2) guard-fail EARLY return
+/// false (:1757 — the remove NEVER runs, short-circuit witness);
+/// (3) `gBrowser.removeTabs` EXACTLY ONCE, UNCONDITIONAL (:1759-
+/// 1761 — even for an EMPTY list, the Q2714 P9 precedent); the
+/// options literal `{ closeWindowWithLastTab: false }` is host-side
+/// (the seam receives the slice only); (4) return true (:1762).
+/// QUIRKS (recorded, NOT fixed): the guard is the ONLY exit path —
+/// no other conditions; the return domain is exactly {false, true}
+/// (probe b220_probe.js P1 — D1-D7).
+#[must_use]
+pub fn delete_all_unpinned_tabs_in_workspace(
+    tabs: &[u64],
+    warn_about_closing_tabs: impl FnOnce(usize) -> bool,
+    remove_tabs: impl FnOnce(&[u64]),
+) -> bool {
+    // JS :1751-1756 — if (!gBrowser.warnAboutClosingTabs(
+    //   tabs.length, window.Tabbrowser.closingTabsEnum.OTHER)) {
+    if !warn_about_closing_tabs(tabs.len()) {
+        // JS :1757 — return false;
+        return false;
+    }
+    // JS :1759-1761 — gBrowser.removeTabs(tabs,
+    //   { closeWindowWithLastTab: false }); — the options literal
+    //   is host-side (the seam receives the slice — the Q2714 P1b
+    //   precedent); UNCONDITIONAL (P4b/D4b).
+    remove_tabs(tabs);
+    // JS :1762 — return true;
+    true
+}
+
+/// Clean-room `contextChangeContainerTab(event)` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:3253-3265` (Q2766 — B220,
+/// the tab-ops pair half). The context-menu container-tab mutation:
+/// (1) the private-field flag `_organizingWorkspaceStrip` is set
+/// FIRST, UNCONDITIONALLY (:3254 — the space_element.rs set_watched
+/// private-write leg precedent); (2) the workspace lookup by STRICT
+/// `uuid ===` equality (:3256-3259 — the
+/// `#contextMenuData?.workspaceId || this.activeWorkspace`
+/// resolution is a `||` falsy collapse, host-side per the Q2715
+/// precedent — the resolved id rides in); (3)
+/// `parseInt(event.target.getAttribute("data-usercontextid"))`
+/// (:3260-3262 — the attribute name VERBATIM; the parse seam
+/// receives the raw Option — None = NaN/absent, the
+/// gradient_generator parse-float seam precedent — and RUNS BEFORE
+/// the throw leg, the JS line order); (4) on a FOUND workspace the
+/// containerTabId assignment (:3263 — the `+ 0` is a numeric no-op,
+/// RECORDED; the JS number domain — NaN/negative — is wider than
+/// the usize field, so the assignment rides on the seam receiving
+/// the parsed value) and `saveWorkspace(workspace)` (:3264 — the
+/// ONE-argument call; the insert ids default null). NOT-found leg:
+/// the JS throws a TypeError on the :3263 property write — the
+/// port is TOTAL (no assign/save; the handle_tab_before_remove /
+/// session_restore_container precedent); the attribute read STILL
+/// happens (the parseInt line precedes the throw — probe C4).
+/// QUIRKS (recorded, NOT fixed): the flag is set even when the
+/// workspace is not found (probe C2); the parse seam receives null
+/// as-is (probe C6); the async marker has NO await in the body —
+/// fully synchronous, host-side concern. Probe b220_probe.js P2
+/// (C1-C9).
+pub fn context_change_container_tab(
+    workspace_id: &str,
+    workspaces: &mut [Workspace],
+    get_attribute: impl Fn(&str) -> Option<String>,
+    parse_int: impl Fn(Option<&str>) -> Option<i64>,
+    set_organizing_strip: impl FnOnce(),
+    assign_container_tab_id: impl Fn(&mut Workspace, Option<i64>),
+    save_workspace_leg: impl FnOnce(&Workspace),
+) {
+    // JS :3254 — this._organizingWorkspaceStrip = true; — FIRST,
+    // unconditional (the private-field write leg; probe C1/C2).
+    set_organizing_strip();
+    // JS :3256-3259 — workspaces.find(w => w.uuid === (resolved id));
+    // the `===` is STRICT; the `||` collapse is host-side (probe C3).
+    let found = workspaces
+        .iter()
+        .position(|workspace| workspace.uuid == workspace_id);
+    // JS :3260-3262 — parseInt(event.target.getAttribute(...)) —
+    // RUNS BEFORE the throw leg (the JS line order — probe C4);
+    // the attribute name is VERBATIM (probe C5).
+    let user_context_id = parse_int(get_attribute("data-usercontextid").as_deref());
+    if let Some(index) = found {
+        // JS :3263 — workspace.containerTabId = userContextId + 0;
+        // (+0 numeric no-op RECORDED; the wider number domain rides
+        // on the seam — probe C7).
+        assign_container_tab_id(&mut workspaces[index], user_context_id);
+        // JS :3264 — this.saveWorkspace(workspace); — the ONE-
+        // argument call (probe C3b).
+        save_workspace_leg(&workspaces[index]);
+    }
+    // JS: workspace undefined -> TypeError on :3263 — the port is
+    // TOTAL (no panic; the documented divergence — the assign/save
+    // legs NEVER run, probe C4b/C4c).
+}
