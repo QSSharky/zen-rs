@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room Rust rewrite; no original code copied.
+pub mod dom;
 pub mod lib;
 pub mod lifecycle;
 pub mod marketplace;
@@ -115,3 +116,16 @@ pub use stylesheet::{
 // set_defaults: &[ModPrefsEntry]) adapt host-side in the future
 // integration phase (B242 form) — the rebuild_mods_stylesheet
 // wiring is NOT touched by this port batch.
+// NOTE — B208: the «DOM writer» family (Q2011 writeToDom :177 /
+// Q2012 map :185 — the ZenMods.mjs rebuild+init terminal step)
+// rides the NEW dom.rs family module. The §9 seam designed handle
+// carriers (ModPrefsEntry/ModsMapOutput) but BOTH lack the per-pref
+// property/type the :185 lambda destructures — the port owns the
+// DATA carriers DomModInput/DomPrefInput instead; the host wiring
+// (B242 form) resolves the handles into them. The literal name
+// `map` is the THIRD NON-FLAT instance (lifecycle::map B203 /
+// ops::map B205 / dom::map B208 — the B203 literal-name policy
+// rejects prefixed twins; the three ports cover DIFFERENT original
+// units). Both names NON-FLAT: full paths zen::mods::dom::
+// write_to_dom / ::map. The rebuild/init wiring is NOT touched by
+// this port batch.
