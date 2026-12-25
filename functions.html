@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1469</span> <span class="badge pending">NOT_STARTED 1364</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1473</span> <span class="badge pending">NOT_STARTED 1360</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1687,7 +1687,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2021</td><td>modsRootPath</td><td><span class="badge done">DONE</span></td><td>zen/mods:416</td><td>416</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2022</td><td>modsDataFile</td><td><span class="badge done">DONE</span></td><td>zen/mods:420</td><td>420</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2023</td><td>getModFolder</td><td><span class="badge done">DONE</span></td><td>zen/mods:424</td><td>424</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2024</td><td>getMods</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:428</td><td>428</td><td>complex</td><td>-</td></tr>
+<tr><td>Q2024</td><td>getMods</td><td><span class="badge done">DONE</span></td><td>zen/mods:428</td><td>428</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2025</td><td>getModPreferences</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:457</td><td>457</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2026</td><td>filter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:471</td><td>471</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2027</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:485</td><td>485</td><td>complex</td><td>-</td></tr>
@@ -1695,13 +1695,13 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2029</td><td>checkForModsUpdates</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:533</td><td>533</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2030</td><td>map</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:537</td><td>537</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2031</td><td>filter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:575</td><td>575</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2032</td><td>removeMod</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:580</td><td>580</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2032</td><td>removeMod</td><td><span class="badge done">DONE</span></td><td>zen/mods:580</td><td>580</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2033</td><td>enableMod</td><td><span class="badge done">DONE</span></td><td>zen/mods:598</td><td>598</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2034</td><td>disableMod</td><td><span class="badge done">DONE</span></td><td>zen/mods:609</td><td>609</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2035</td><td>updateMods</td><td><span class="badge done">DONE</span></td><td>zen/mods:620</td><td>620</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2036</td><td>triggerModsUpdate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:629</td><td>629</td><td>complex</td><td>-</td></tr>
+<tr><td>Q2036</td><td>triggerModsUpdate</td><td><span class="badge done">DONE</span></td><td>zen/mods:629</td><td>629</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2037</td><td>installMod</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:636</td><td>636</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2038</td><td>checkForModChanges</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:661</td><td>661</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2038</td><td>checkForModChanges</td><td><span class="badge done">DONE</span></td><td>zen/mods:661</td><td>661</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2039</td><td>requestMod</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods:681</td><td>681</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2040</td><td>isModInstalled</td><td><span class="badge done">DONE</span></td><td>zen/mods:708</td><td>708</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2041</td><td>handleEvent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/mods/actors:10</td><td>10</td><td>medium</td><td>-</td></tr>
