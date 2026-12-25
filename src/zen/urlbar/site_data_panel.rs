@@ -33,6 +33,14 @@
 //! boost list is cleared TWICE in the preparePanel flow (:233/:234 —
 //! recorded, not fixed). The delegate leg of `#updateSiteBoost`
 //! rides to `#setSiteBoost` (Q3057 — NS, the leg-seam precedent).
+//!
+//! B213 adds the dispatch pair (same module — `#getPermissionStateLabelId`
+//! :621 and `handleEvent` :895, queue Q3071/Q3078): the permission
+//! label switch (the shared BLOCK/AUTOPLAY_BLOCKED_ALL branch) and the
+//! event dispatcher (NO default arm — the B210 observe precedent).
+//! `handle_event` is the NEXT carrier of the colliding canonical name —
+//! NOT flat re-exported (the mod.rs NOTE; the B148 folders precedent);
+//! `get_permission_state_label_id` is new and flat.
 
 /// Clean-room port: the copy-URL eligibility predicate
 /// (`#canCopyUrl(uri)`, `src/zen/urlbar/ZenSiteDataPanel.sys.mjs:430-436`,
@@ -334,4 +342,78 @@ pub fn reset_site_options_list(
     // JS :444 — boostList.innerHTML = ""; — the SECOND clear (the
     // :443-444 order).
     clear_list_leg(boost_list_handle);
+}
+
+/// Clean-room `#getPermissionStateLabelId(permission)` — original
+/// `ZenSiteDataPanel.sys.mjs:621-639` (Q3071 — B213). The permission
+/// label dispatcher: the host destructures SitePermissions (:622 —
+/// host-side constants; the port receives them as PARAMETERS) and
+/// switches on permission.state. QUIRK: the BLOCK (:630) and
+/// AUTOPLAY_BLOCKED_ALL (:631) cases SHARE ONE branch (fall-through —
+/// two constants, one body); the id === «site-protection» sub-branch
+/// (:626/:632) VERBATIM; default returns null (:637-638 — the port:
+/// None). The :624 comment («There should only be these types being
+/// displayed in the panel») recorded. Strict === comparisons.
+/// Probe b213_probe.js P1.
+pub fn get_permission_state_label_id(
+    permission_state: i64,
+    permission_id: &str,
+    allow_state: i64,
+    block_state: i64,
+    autoplay_blocked_all_state: i64,
+) -> Option<&'static str> {
+    // JS :623 — switch (permission.state)
+    if permission_state == allow_state {
+        // case SitePermissions.ALLOW (:625)
+        if permission_id == "site-protection" {
+            // :626-627 — the site-protection sub-branch
+            return Some("zen-site-data-protections-enabled");
+        }
+        return Some("zen-site-data-setting-allow"); // :628
+    }
+    // case BLOCK (:630) + case AUTOPLAY_BLOCKED_ALL (:631) — the
+    // SHARED branch (the fall-through of the two cases).
+    if permission_state == block_state || permission_state == autoplay_blocked_all_state {
+        if permission_id == "site-protection" {
+            // :632-633 — the site-protection sub-branch (shared)
+            return Some("zen-site-data-protections-disabled");
+        }
+        return Some("zen-site-data-setting-block"); // :634
+    }
+    None // :637-638 — default -> null
+}
+
+/// Clean-room `handleEvent(event)` — original
+/// `ZenSiteDataPanel.sys.mjs:895-908` (Q3078 — B213). The event
+/// dispatcher (the EventListener-interface method — the getter ->
+/// free fn B171 convention): the switch on event.type with the
+/// VERBATIM cases «click» (:898) / «command» (:901) / «popupshowing»
+/// (:904); each case delegates through a leg seam — #onClickEvent
+/// (Q3077 NS s39), #onCommandEvent (Q3074 NS s60), #preparePanel
+/// (Q3056 NS s8). The legs take NO argument (the original passes the
+/// opaque event object — the host binds it via closure capture; no
+/// argument is fabricated). QUIRK: NO default arm — an unknown event
+/// type: silent fall-through (the B210 observe precedent).
+/// `handle_event` is the NEXT carrier of the colliding canonical
+/// name — NOT flat re-exported (the mod.rs NOTE; the B148 folders
+/// precedent); the canonical path is
+/// zen::urlbar::site_data_panel::handle_event. Probe b213_probe.js P2.
+pub fn handle_event(
+    event_type: &str,
+    click_leg: impl FnOnce(),
+    command_leg: impl FnOnce(),
+    popup_showing_leg: impl FnOnce(),
+) {
+    // JS :896-897 — const type = event.type; switch (type)
+    if event_type == "click" {
+        // JS :899 — this.#onClickEvent(event); :900 — break;
+        click_leg();
+    } else if event_type == "command" {
+        // JS :902 — this.#onCommandEvent(event); :903 — break;
+        command_leg();
+    } else if event_type == "popupshowing" {
+        // JS :905 — this.#preparePanel(); :906 — break;
+        popup_showing_leg();
+    }
+    // NO default arm — an unknown type: silent fall-through (no-op).
 }
