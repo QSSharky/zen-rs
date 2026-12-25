@@ -33,6 +33,13 @@
 //! `js_slice_utf16_prefix` models that; the float-to-usize cast
 //! saturates exactly like the JS slice clamp (NaN → 0, negative → 0,
 //! Infinity → the whole string).
+//!
+//! B209 adds the space-change refresh pair (same drag-image domain):
+//! `#onSpaceChanged` (Q1043, `:744-752`) and `#_refreshDragImage`
+//! (Q1045, `:789-798`) — the platform-guarded refresh legs. The Q1086
+//! timer precedent carries over: effects recorded as outcomes,
+//! scheduling host-side; the deferred fire-time guard rides the input
+//! (the :792 comment — the drag may have ended over the two frames).
 
 /// One clone entry of the `#dragImageClones` seam (Q1083 NOT_STARTED).
 #[derive(Clone, Debug, PartialEq)]
@@ -242,4 +249,81 @@ pub fn make_drag_image_non_essential(input: &MakeDragImageInput) -> MakeDragImag
         drag_image_updated: true,
         original_args_len: input.original_drag_image_args_len,
     }
+}
+
+/// Modeled input of one `#_refreshDragImage(dt)` inner-frame fire
+/// (Q1045 — B209).
+#[derive(Clone, Debug, PartialEq)]
+pub struct RefreshDragImageInput {
+    /// `this.originalDragImageArgs.length` — read at the INNER frame
+    /// fire (DEFERRED: the :792 comment — «The drag may have ended
+    /// over the two frames, clearing the image»; the host supplies the
+    /// fire-time value. Q1086 precedent: the timer effect is RECORDED,
+    /// the scheduling is host-side).
+    pub original_drag_image_args_len_at_fire: usize,
+}
+
+/// Modeled outcome of one `#_refreshDragImage(dt)` inner-frame fire
+/// (Q1045 — B209).
+#[derive(Clone, Debug, PartialEq)]
+pub struct RefreshDragImageUpdate {
+    /// the inner guard passed: `dt.updateDragImage(...args)` ran
+    pub drag_image_updated: bool,
+    /// the spread argument count passthrough (0 when the guard
+    /// failed — the Q1086 `original_args_len` precedent)
+    pub original_args_len: usize,
+}
+
+/// Clean-room `#_refreshDragImage(dt)` — original
+/// `ZenDragAndDrop.js:789-798` (Q1045 — B209). The double
+/// `requestAnimationFrame` schedules the inner callback; the HOST
+/// fires it after two frames (the Q1086 50 ms timer precedent — the
+/// effect is recorded as an outcome, the scheduling is host-side).
+/// The inner guard re-reads `this.originalDragImageArgs.length` at
+/// FIRE time (the :792 deferred read — the drag may have ended over
+/// the two frames, clearing the image); the port models the guarded
+/// effect: a positive fire-time length means
+/// `dt.updateDragImage(...args)` ran with the spread args.
+#[must_use]
+pub fn refresh_drag_image(input: &RefreshDragImageInput) -> RefreshDragImageUpdate {
+    // JS: if (this.originalDragImageArgs.length) {
+    //       dt.updateDragImage(...this.originalDragImageArgs);
+    //     }
+    let updated = input.original_drag_image_args_len_at_fire > 0;
+    RefreshDragImageUpdate {
+        drag_image_updated: updated,
+        original_args_len: if updated {
+            input.original_drag_image_args_len_at_fire
+        } else {
+            0
+        },
+    }
+}
+
+/// Clean-room `#onSpaceChanged(spaceChanged, dt)` — original
+/// `ZenDragAndDrop.js:744-752` (Q1043 — B209). The platform guard
+/// (`AppConstants.platform !== "macosx"` — the STRICT compare; the kbs
+/// precedent probe P-T2: "macosx " with a trailing space reads
+/// NON-mac) returns early; on macOS both legs run IN ORDER:
+/// `_recolorDragImage(spaceChanged)` (Q1044 NOT_STARTED — the leg
+/// rides the seam, the host wires it) and `_refreshDragImage(dt)`
+/// (Q1045 — the SAME-batch port; the leg stays a seam because the
+/// refresh input is the FIRE-time length — deferred, :792 — the port
+/// cannot build it at call time). The handles ride as u64 (the
+/// `is_essentials_promo` u64-handle precedent).
+pub fn on_space_changed(
+    space_changed: u64,
+    dt: u64,
+    platform: &str,
+    recolor_leg: impl FnOnce(u64),
+    refresh_leg: impl FnOnce(u64),
+) {
+    // JS: if (AppConstants.platform !== "macosx") { return; }
+    if platform != "macosx" {
+        return;
+    }
+    // JS: this._recolorDragImage(spaceChanged); (:750)
+    recolor_leg(space_changed);
+    // JS: this._refreshDragImage(dt); (:751)
+    refresh_leg(dt);
 }

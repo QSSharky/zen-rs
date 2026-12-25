@@ -9,8 +9,9 @@ pub mod tests;
 pub mod zen_drag_and_drop;
 
 pub use drag_image::{
-    make_drag_image_non_essential, DragCloneInput, DragCloneUpdate, MakeDragImageInput,
-    MakeDragImageUpdate,
+    make_drag_image_non_essential, on_space_changed, refresh_drag_image, DragCloneInput,
+    DragCloneUpdate, MakeDragImageInput, MakeDragImageUpdate, RefreshDragImageInput,
+    RefreshDragImageUpdate,
 };
 pub use lib::ZenDragAndDrop;
 pub use zen_drag_and_drop::{
