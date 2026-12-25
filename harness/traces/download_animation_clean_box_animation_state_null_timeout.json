@@ -1,0 +1,20 @@
+{
+    "scenario": "download_animation_clean_box_animation_state_null_timeout",
+    "port": "download_animation_clean_box_animation_state",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/downloads/ZenDownloadAnimation.mjs:506-513 (Q1019 -- the truthy gate :508: the nullish timeout id SKIPS the clear leg (0 calls); the element leg :507 and the flag leg :512 are UNCONDITIONAL (the element clears INDEPENDENT of the gate). Rust port rewritten-rust/src/zen/downloads/download_animation.rs clean_box_animation_state (:121). Cell: download_animation_clean_box_animation_state_null_timeout -- legs EMPTY; post-state fully cleared. Witness: zen_downloads_clean_box_animation_state_tests (S2/S8). QUIRK S5 (recorded NOT fixed): the JS truthy gate would SKIP the id 0 (falsy) while the Rust Option gate FIRES on Some(0) -- host-contract-only divergence (the absent handle maps to None; a 0-id is pathological).",
+    "facts": {},
+    "call": {
+        "has_element": true,
+        "timeout_id": null,
+        "is_running": true
+    },
+    "expected": {
+        "result": {
+            "element": false,
+            "timeout_id": null,
+            "is_running": false
+        },
+        "legs": []
+    }
+}

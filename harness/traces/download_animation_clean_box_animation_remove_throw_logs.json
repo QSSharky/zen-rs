@@ -1,0 +1,26 @@
+{
+    "scenario": "download_animation_clean_box_animation_remove_throw_logs",
+    "port": "download_animation_clean_box_animation",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/downloads/ZenDownloadAnimation.mjs:515-527 (Q1020 -- the remove() THROWS: the catch leg :519-524 console.error with the message template VERBATIM and the ${error} interpolation AT the port (the tracker_ops O10 precedent: the caught value rides String -- the host stringifies the thrown value); the log leg PRECEDES the :526 sibling call (the C7 order pin; the carrier timeout is nullish so the sibling clear stays SILENT). QUIRK C10 (recorded NOT fixed): the JS console.error carries TWO args (message, error) -- the Rust log seam carries the constructed message ONLY, the second arg (redundant with the interpolation) rides host-side (the B333 rest-args precedent). Rust port rewritten-rust/src/zen/downloads/download_animation.rs clean_box_animation (:159). Cell: download_animation_clean_box_animation_remove_throw_logs -- legs is-connected + remove + console-error:<message>; post-state fully cleared. Witness: zen_downloads_clean_box_animation_tests (C3/C7/C10).",
+    "facts": {},
+    "call": {
+        "has_element": true,
+        "timeout_id": null,
+        "is_running": true,
+        "is_connected": true,
+        "remove_error": "boom"
+    },
+    "expected": {
+        "result": {
+            "element": false,
+            "timeout_id": null,
+            "is_running": false
+        },
+        "legs": [
+            "is-connected",
+            "remove",
+            "console-error:[nsZenDownloadAnimationElement] Error removing box animation element: boom"
+        ]
+    }
+}

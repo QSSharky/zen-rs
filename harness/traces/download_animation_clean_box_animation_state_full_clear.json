@@ -1,0 +1,20 @@
+{
+    "scenario": "download_animation_clean_box_animation_state_full_clear",
+    "port": "download_animation_clean_box_animation_state",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/downloads/ZenDownloadAnimation.mjs:506-513 (Q1019 -- the state reset: :507 this.#boxAnimationElement = null UNCONDITIONAL, THEN the truthy gate :508-511 (the timeout id 42 rides: clearTimeout + null), THEN :512 this.#isBoxAnimationRunning = false -- the ORDER is the pin. Rust port rewritten-rust/src/zen/downloads/download_animation.rs clean_box_animation_state (:121); the clearTimeout DOM-timer FFI rides the FnOnce seam; the state is caller-owned (the written-state convention). Cell: download_animation_clean_box_animation_state_full_clear -- leg clear-timeout:42 with the EXACT id (S7 identity); post-state fully cleared. Witness: zen_downloads_clean_box_animation_state_tests (S1/S7).",
+    "facts": {},
+    "call": {
+        "has_element": true,
+        "timeout_id": 42,
+        "is_running": true
+    },
+    "expected": {
+        "result": {
+            "element": false,
+            "timeout_id": null,
+            "is_running": false
+        },
+        "legs": ["clear-timeout:42"]
+    }
+}

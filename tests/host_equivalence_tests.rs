@@ -1421,11 +1421,41 @@ fn recorded_traces_all_match() {
     // the empty-list / exact-case / empty-modId / adversarial-id
     // probes stay witness-only). TOTAL 9 checks. Every scenario
     // MATCHES the pinned observable.
+    // INTEGRATION-188: the DOWNLOAD-ANIMATION family -- FIVE queue
+    // rows over the ONE port file (ZenDownloadAnimation.mjs
+    // createArcAnimationSequence Q1013 :280-349 + easeInOutQuad
+    // Q1014 :292-294 + cleanArcAnimation Q1015 :356-358 +
+    // cleanBoxAnimationState Q1019 :506-513 + cleanBoxAnimation
+    // Q1020 :515-527 -- download_animation.rs :241 + :30 + :51 +
+    // :121 + :159). The easing cell is pure arithmetic (the ternary
+    // branches AGREE at 0.5 -- continuous; the JSON number shape
+    // carries FINITE witnesses only). The ARC chain: the 61-entry
+    // INCLUSIVE keyframe walk (VERBATIM consts ARC_STEPS 60 /
+    // SCALE_END 0.45) -- the trace pins the length + the witness
+    // rows (the f64 float dust rides them RECORDED NOT fixed; the
+    // DOWN domain carries the libm atan2 last-ulp divergence --
+    // the RUST value pins per the house convention).
+    // clean_arc_animation -- the pure seam delegation (the WHOLE
+    // body element.remove(); NO witness bin -- the b153 precedent).
+    // The box pair: the state reset is the ORDER pin (element null
+    // UNCONDITIONAL -- the gated timeout clear -- the flag false;
+    // QUIRK S5 recorded: the JS truthy gate skips the id 0 while
+    // the Rust Option gate fires on Some(0) -- host-contract-only);
+    // clean_box_animation -- the && short-circuit (the nullish
+    // element skips the is-connected read TOO), the try/catch with
+    // the VERBATIM console.error template interpolated AT the port
+    // (QUIRK C10 recorded: the second console arg rides host-side),
+    // the UNCONDITIONAL sibling :526 wired to the REAL
+    // clean_box_animation_state port (the I1 integration pin).
+    // TWELVE traces hand-written; witness -- the FOUR family bins
+    // (34 tests -- the bins ARE the contract table; the NaN/Inf/
+    // zero-domain/stateless probes stay witness-only). TOTAL 12
+    // checks. Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4648,
-        "the recorded slice covers four thousand six hundred forty-eight scenarios"
+        4660,
+        "the recorded slice covers four thousand six hundred sixty scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1448,7 +1478,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4648; divergence 0; unsupported 0; total 4648"),
+        report.contains("summary: match 4660; divergence 0; unsupported 0; total 4660"),
         "the summary counts: {report}"
     );
     for spec in &specs {

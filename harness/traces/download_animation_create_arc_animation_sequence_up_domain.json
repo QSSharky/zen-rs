@@ -1,0 +1,34 @@
+{
+    "scenario": "download_animation_create_arc_animation_sequence_up_domain",
+    "port": "download_animation_create_arc_animation_sequence",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/downloads/ZenDownloadAnimation.mjs:280-349 (Q1013 -- the steps+1 = 61-entry INCLUSIVE keyframe walk (:297): the piecewise opacity legs (:303-312), the piecewise scale legs (:316-320), the arc-offset y leg (:324-326, arcDirection +1 for shouldArcDownward true) and the rotation lerp chain (:329-344, the 0.01 lerp toward atan2 degrees); the inner easeInOutQuad (:292-294) is the ALREADY-PORTED canon -- DIRECT-CALL (the multi-call house precedent); the steps/SCALE_END constants ride VERBATIM (:12 ARC_STEPS 60 / :15 SCALE_END 0.45). Rust port rewritten-rust/src/zen/downloads/download_animation.rs create_arc_animation_sequence (:241). Cell: download_animation_create_arc_animation_sequence_up_domain -- the UP domain (fixture 100/-50/30/true): length 61 + the probe-table witness rows (the opacity strict-< boundaries 17/18, the >1 pre-fade quirk row 58 = 1.011111111111111, the 0.1666666666666674 fade row 59, the 2.220446049250313e-16 float-dust final row 60 -- RECORDED NOT fixed; the transform rows 0/30/60). Witness: zen_downloads_arc_animation_sequence_tests (P1-P15).",
+    "facts": {},
+    "call": {
+        "distance_x": 100.0,
+        "distance_y": -50.0,
+        "arc_height": 30.0,
+        "should_arc_downward": true,
+        "opacity_rows": [0, 17, 18, 58, 59, 60],
+        "transform_rows": [0, 30, 60]
+    },
+    "expected": {
+        "result": {
+            "length": 61,
+            "opacity_rows": {
+                "0": 0.3,
+                "17": 0.8666666666666667,
+                "18": 0.9,
+                "58": 1.011111111111111,
+                "59": 0.1666666666666674,
+                "60": 2.220446049250313e-16
+            },
+            "transform_rows": {
+                "0": "translate(calc(0px - 50%), calc(0px - 50%)) rotate(0deg) scale(0.5)",
+                "30": "translate(calc(50px - 50%), calc(5px - 50%)) rotate(-22.27226965502222deg) scale(1.8)",
+                "60": "translate(calc(100px - 50%), calc(-50px - 50%)) rotate(4.328280309359131deg) scale(0.44999999999999996)"
+            }
+        },
+        "legs": []
+    }
+}

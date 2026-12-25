@@ -13177,6 +13177,74 @@ toast_container; schedule_hide БЕЗ бина; порт
 common/toast_manager.rs); Q0828 ZenUpdates.mjs — намеренный
 остаток b186 (тело DOM НЕ портировано).
 
+(батч INTEGRATION-188 от 2026-12-25; ZenDownloadAnimation.mjs —
+download_animation): ПЯТЬ queue-строк над ОДНИМ порт-файлом —
+createArcAnimationSequence Q1013 (:280-349) + easeInOutQuad
+Q1014 (:292-294) + cleanArcAnimation Q1015 (:356-358) +
+cleanBoxAnimationState Q1019 (:506-513) + cleanBoxAnimation
+Q1020 (:515-527) — download_animation.rs :241/:30/:51/:121/:159.
+Выбор семьи — план продолжается после b187 (остаток 16 файлов /
+~39 строк): крупнейший кластер по числу строк, покрытие бинами
+ЧЕТЫРЕ из ПЯТИ (ease 6 + state 9 + clean_box 11 + arc 8 = 34
+тестов). Ячейки: easing — чистая арифметика (ternary-ветки
+СОВПАДАЮТ при 0.5 — непрерывность; range guard ОТСУТСТВУЕТ —
+модель тотальна на f64; NaN/Inf witness-only — JSON-форма числа
+их нести не может); arc-цепь — 61-записной INCLUSIVE обход
+(константы VERBATIM: ARC_STEPS 60 / SCALE_END 0.45; float-пыль
+записана, НЕ починена; DOWN-домен — RECORDED libm atan2
+last-ulp дивергенция, трейс пинит RUST-значение);
+clean_arc_animation — чистая seam-делегация (бина НЕТ —
+прецедент b153; опэкный керриер — НЕ DOM); BOX-пара —
+caller-owned керриер (класс-приватный трипл #boxAnimationElement
+/ #boxAnimationTimeoutId / #isBoxAnimationRunning — leading-#
+DROPPED, B171; сброс состояния — ORDER-пин; QUIRK S5 — JS
+truthy-гейт пропускает id 0, Rust Option-гейт стреляет на
+Some(0) — записано, НЕ починено, только host-контракт);
+clean_box_animation — && short-circuit (нуль керриер пропускает
+ТАЖЕ is-connected чтение), VERBATIM console.error-шаблон с
+интерполяцией НА порту (QUIRK C10 — второй console-аргумент
+host-side, записано, НЕ починено), безусловный сосед :526
+заведён на РЕАЛЬНЫЙ clean_box_animation_state-порт (I1 pin —
+log-нога ПРЕДУПРЕЖДАЕТ соседа, C7). ДВЕНАДЦАТЬ трейсов
+hand-written (ТРИ easing + ОДНА делегация + ДВА state + ЧЕТЫРЕ
+box + ДВЕ arc-цепи); wire — НОВЫЙ файл
+wirings/download_animation.rs (ПЯТЬ wire + ШЕСТЬ хелперов:
+f_rows + render_state — НОВЫЕ уникальные имена; f_f64 / f_bool
+/ f_opt_str / f_opt_u64 — дубли домашних имён) + реестр
+(mod/use/dispatch/ре-экспорт; named-арм 1250 -> 1255).
+Инцидент: E0599 при ПЕРВОЙ сборке — Value::from_f64 не
+существует (конструктор — Number::from_f64); заменено в ДВУХ
+местах на Number::from_f64(...).map(Value::Number); после
+правки — всё чисто с ПЕРВОГО прогона (check 120, clippy 192
+(футер авторитетен), eq_op 2 — бейслайны НЕ дрейфуют); харнес
+2/2 (4660/4660 — все 12 новых MATCH); witness 34/34 (ЧЕТЫРЕ
+бина); очередь регенерирована audit (md5 39c1b951 -> 0421d5b1:
+inventory «4089 -> 4100 occurrences (3573 unique)» — tool-
+managed; Q-строки не тронуты — прецеденты b184/b185/b186/b187);
+cp 130.13% -> 130.40% (3462/2655); DONE 1469 / NS 1364 — без
+движений; остаток 1217 инвариантен; dup — отдельным вызовом
+ПОСЛЕ доков: ДВЕ байт-совпавшие строки (clippy-бейслайн +
+toast-кандидат — интра-батчевый dup, урок b186) переписаны,
+повторный прогон 0; полный сьёт — нулевая дельта к b187: 11970
+тестов / 0 провалов при 1432 бинах (ДВЕНАДЦАТЬ новых файлов
+трейсов суть данные — сценарии, НЕ функции; пул бинов
+инвариантен).
+
+Слайс подведён — ПЯТЬ портов в ДВЕНАДЦАТИ ячейках.
+
+СЛЕДУЮЩИМ батчем идёт INTEGRATION-189: продолжение плана по
+точному скану (остаток после b188 — 15 файлов / ~34 строк):
+кандидаты — toasts (ZenToasts.mjs — ЧЕТЫРЕ строки
+Q0776/Q0779/Q0781/Q0782, ТРИ бина: hide / clear_timer /
+toast_container — schedule_hide БЕЗ бина; порт
+common/toast_manager.rs), window-drag child (ZenWindowDragChild.
+sys.mjs — ПЯТЬ строк Q3200/Q3201/Q3202/Q3206/Q3210, ДВА бина:
+screen_point / is_selectable_text; порт window_drag/actors/
+child.rs), vertical tabs (ZenVerticalTabsManager.mjs — ЧЕТЫРЕ
+строки, ОДИН бин), essentials promo (ZenEssentialsPromo.mjs —
+ЧЕТЫРЕ строки); Q0828 ZenUpdates.mjs — намеренный остаток b186
+(тело DOM НЕ портировано).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

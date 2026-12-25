@@ -1,0 +1,12 @@
+{
+    "scenario": "download_animation_clean_arc_animation_remove_forwards",
+    "port": "download_animation_clean_arc_animation",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/downloads/ZenDownloadAnimation.mjs:356-358 (Q1015 -- the WHOLE body is element.remove(); the ArcAnimationElement carrier is an opaque type marker (the DOM shape is NOT observed at the port position and is NOT fabricated -- the PopupElement B009 same-file precedent); the remove DOM effect rides the FnOnce seam. Rust port rewritten-rust/src/zen/downloads/download_animation.rs clean_arc_animation (:51). Cell: download_animation_clean_arc_animation_remove_forwards -- the remove seam fires EXACTLY ONCE; NO return (null). Witness: NO bin -- the pure seam delegation shape (the b153 precedent); the wire mirrors the one-line body VERBATIM.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": ["remove"]
+    }
+}

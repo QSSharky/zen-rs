@@ -1,0 +1,22 @@
+{
+    "scenario": "download_animation_clean_box_animation_not_connected",
+    "port": "download_animation_clean_box_animation",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/downloads/ZenDownloadAnimation.mjs:515-527 (Q1020 -- the :516 isConnected leg FALSE skips the INNER legs only (remove x0, log x0 -- the && short-circuit inside the guard body); the :526 sibling STILL fires (the unconditional leg; the carrier timeout is nullish so no clear leg rides it). Rust port rewritten-rust/src/zen/downloads/download_animation.rs clean_box_animation (:159). Cell: download_animation_clean_box_animation_not_connected -- legs is-connected ONLY; post-state fully cleared. Witness: zen_downloads_clean_box_animation_tests (C2).",
+    "facts": {},
+    "call": {
+        "has_element": true,
+        "timeout_id": null,
+        "is_running": true,
+        "is_connected": false,
+        "remove_error": null
+    },
+    "expected": {
+        "result": {
+            "element": false,
+            "timeout_id": null,
+            "is_running": false
+        },
+        "legs": ["is-connected"]
+    }
+}

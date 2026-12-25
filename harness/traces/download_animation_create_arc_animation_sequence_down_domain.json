@@ -1,0 +1,26 @@
+{
+    "scenario": "download_animation_create_arc_animation_sequence_down_domain",
+    "port": "download_animation_create_arc_animation_sequence",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/downloads/ZenDownloadAnimation.mjs:280-349 (Q1013 -- the DOWN domain mirror (shouldArcDownward false -- arcDirection -1): the y leg flips (:324-326, the mid row 30: -25 - 30 = -55 vs the up-domain -25 + 30 = +5) and the rotation lerp chain accordingly (:329-344). HOST-LANGUAGE DIVERGENCE (RECORDED NOT fixed): the Rust libm atan2 differs from JS Math.atan2 by the last ulp inside the 60-step lerp chain -- row 60: Rust -5.451294156132764 vs the probe witness -5.451294156132767 (the up-domain rows match bit-exact); the trace pins the RUST value per the house convention (host divergences recorded, NOT fixed; tests pin RUST values). Rust port rewritten-rust/src/zen/downloads/download_animation.rs create_arc_animation_sequence (:241). Cell: download_animation_create_arc_animation_sequence_down_domain -- length 61 + the transform witness rows 30/60 (the opacity legs are progress-only -- domain-invariant, the rows stay unpinned here). Witness: zen_downloads_arc_animation_sequence_tests (P6/P10).",
+    "facts": {},
+    "call": {
+        "distance_x": 100.0,
+        "distance_y": -50.0,
+        "arc_height": 30.0,
+        "should_arc_downward": false,
+        "opacity_rows": [],
+        "transform_rows": [30, 60]
+    },
+    "expected": {
+        "result": {
+            "length": 61,
+            "opacity_rows": {},
+            "transform_rows": {
+                "30": "translate(calc(50px - 50%), calc(-55px - 50%)) rotate(21.85809404117012deg) scale(1.8)",
+                "60": "translate(calc(100px - 50%), calc(-50px - 50%)) rotate(-5.451294156132764deg) scale(0.44999999999999996)"
+            }
+        },
+        "legs": []
+    }
+}

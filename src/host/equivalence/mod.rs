@@ -178,23 +178,27 @@ use wirings::{
     wire_content_handler_child_get_target, wire_content_handler_child_modifiers_match,
     wire_content_handler_child_on_keydown, wire_content_handler_child_on_mousedown,
     wire_content_handler_child_send_click_data, wire_contrast_ratio, wire_cycle_texture,
-    wire_depth, wire_downloads_active_types, wire_downloads_cancel_download,
-    wire_downloads_compute_visible, wire_downloads_copy_file, wire_downloads_delete_download_file,
-    wire_downloads_disconnected_callback, wire_downloads_do_action, wire_downloads_file,
-    wire_downloads_file_name, wire_downloads_file_type, wire_downloads_filter_title_l10n_id,
-    wire_downloads_has_file, wire_downloads_hide_download, wire_downloads_icon_url,
-    wire_downloads_is_action_enabled, wire_downloads_is_action_shown, wire_downloads_is_missing,
-    wire_downloads_is_pending, wire_downloads_join_status, wire_downloads_matches_query,
-    wire_downloads_on_download_added, wire_downloads_on_download_batch_ended,
-    wire_downloads_on_download_batch_starting, wire_downloads_on_download_changed,
-    wire_downloads_on_download_removed, wire_downloads_on_filters_changed,
-    wire_downloads_on_list_scrolled_to_end, wire_downloads_on_search_changed,
-    wire_downloads_on_shown, wire_downloads_open_download, wire_downloads_opens_when_done,
-    wire_downloads_render_cancel_button, wire_downloads_render_progress_ring,
-    wire_downloads_render_show_button, wire_downloads_render_subtitle,
-    wire_downloads_schedule_update, wire_downloads_search_placeholder_l10n_id,
-    wire_downloads_show_in_folder, wire_downloads_tab_menu, wire_downloads_toggle_open_when_done,
-    wire_downloads_updated, wire_downloads_when_cutoff, wire_drag_and_drop_landing_supported,
+    wire_depth, wire_download_animation_clean_arc_animation,
+    wire_download_animation_clean_box_animation, wire_download_animation_clean_box_animation_state,
+    wire_download_animation_create_arc_animation_sequence,
+    wire_download_animation_ease_in_out_quad, wire_downloads_active_types,
+    wire_downloads_cancel_download, wire_downloads_compute_visible, wire_downloads_copy_file,
+    wire_downloads_delete_download_file, wire_downloads_disconnected_callback,
+    wire_downloads_do_action, wire_downloads_file, wire_downloads_file_name,
+    wire_downloads_file_type, wire_downloads_filter_title_l10n_id, wire_downloads_has_file,
+    wire_downloads_hide_download, wire_downloads_icon_url, wire_downloads_is_action_enabled,
+    wire_downloads_is_action_shown, wire_downloads_is_missing, wire_downloads_is_pending,
+    wire_downloads_join_status, wire_downloads_matches_query, wire_downloads_on_download_added,
+    wire_downloads_on_download_batch_ended, wire_downloads_on_download_batch_starting,
+    wire_downloads_on_download_changed, wire_downloads_on_download_removed,
+    wire_downloads_on_filters_changed, wire_downloads_on_list_scrolled_to_end,
+    wire_downloads_on_search_changed, wire_downloads_on_shown, wire_downloads_open_download,
+    wire_downloads_opens_when_done, wire_downloads_render_cancel_button,
+    wire_downloads_render_progress_ring, wire_downloads_render_show_button,
+    wire_downloads_render_subtitle, wire_downloads_schedule_update,
+    wire_downloads_search_placeholder_l10n_id, wire_downloads_show_in_folder,
+    wire_downloads_tab_menu, wire_downloads_toggle_open_when_done, wire_downloads_updated,
+    wire_downloads_when_cutoff, wire_drag_and_drop_landing_supported,
     wire_drag_and_drop_target_for_drop, wire_editing_workspace_id, wire_emoji_list, wire_fix_theme,
     wire_format_time, wire_get_accent_color_for_ui, wire_get_angle_from_position,
     wire_get_browser_bg, wire_get_color_from_position, wire_get_color_harmony_type,
@@ -2257,6 +2261,19 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "marketplace_parent_mods_manager" => wire_marketplace_parent_mods_manager(spec),
         "marketplace_parent_update_child_processes" => {
             wire_marketplace_parent_update_child_processes(spec)
+        }
+        "download_animation_ease_in_out_quad" => wire_download_animation_ease_in_out_quad(spec),
+        "download_animation_clean_arc_animation" => {
+            wire_download_animation_clean_arc_animation(spec)
+        }
+        "download_animation_clean_box_animation_state" => {
+            wire_download_animation_clean_box_animation_state(spec)
+        }
+        "download_animation_clean_box_animation" => {
+            wire_download_animation_clean_box_animation(spec)
+        }
+        "download_animation_create_arc_animation_sequence" => {
+            wire_download_animation_create_arc_animation_sequence(spec)
         }
         other => Verdict::Unsupported {
             port: other.to_string(),

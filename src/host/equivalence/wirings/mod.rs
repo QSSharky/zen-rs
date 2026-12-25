@@ -19,6 +19,7 @@ mod child_ops;
 mod common_utils;
 mod compact_mode;
 mod content_handler_child;
+mod download_animation;
 mod emoji_ops;
 mod folders;
 mod github_provider;
@@ -173,6 +174,12 @@ pub(super) use content_handler_child::{
     wire_content_handler_child_action_for_event, wire_content_handler_child_get_target,
     wire_content_handler_child_modifiers_match, wire_content_handler_child_on_keydown,
     wire_content_handler_child_on_mousedown, wire_content_handler_child_send_click_data,
+};
+pub(super) use download_animation::{
+    wire_download_animation_clean_arc_animation, wire_download_animation_clean_box_animation,
+    wire_download_animation_clean_box_animation_state,
+    wire_download_animation_create_arc_animation_sequence,
+    wire_download_animation_ease_in_out_quad,
 };
 pub(super) use emoji_ops::{
     wire_clear_emojis, wire_emoji_list, wire_get_svgurl, wire_search_input, wire_select_emoji,

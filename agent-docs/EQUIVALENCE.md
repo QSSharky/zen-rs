@@ -10578,6 +10578,81 @@ witness 36/36 (ПЯТЬ бинов); dup — отдельным вызовом �
 Слайс подведён — ПЯТЬ портов в ДЕВЕЯТИ ячейках; каталог
 остатка (16 файлов / ~39 строк) — указатель батча 188.
 
+## Срез 161 (INTEGRATION-188): ZenDownloadAnimation.mjs — download_animation (family из ПЯТИ queue-строк над ОДНИМ порт-файлом)
+
+План продолжается после b187: остаток 16 файлов / ~39 строк;
+семья DOWNLOAD-ANIMATION — крупнейший кластер по числу строк
+(ПЯТЬ), покрытие бинами ЧЕТЫРЕ из ПЯТИ — второй результат
+после MODS-кластера. Строки: createArcAnimationSequence Q1013
+(:280-349, размер 70) + easeInOutQuad Q1014 (:292-294, размер 3)
++ cleanArcAnimation Q1015 (:356-358, размер 3) +
+cleanBoxAnimationState Q1019 (:506-513, размер 8) +
+cleanBoxAnimation Q1020 (:515-527, размер 13) —
+download_animation.rs :241 + :30 + :51 + :121 + :159.
+
+EASING-ячейка — чистая арифметика: форма ternary-веток (первая
+2 * t * t, вторая -1 + (4 - 2 * t) * t); ветки СОВПАДАЮТ при 0.5
+— непрерывность (наблюдение); in-file-функция ничего не
+захватывает — модель свободной функции; range guard ОТСУТСТВУЕТ
+— модель тотальна на f64 (NaN берёт вторую ветку — witness-only:
+JSON-форма числа NaN/Inf нести не может). ARC-цепь —
+61-записной INCLUSIVE обход (константы VERBATIM: ARC_STEPS 60 /
+SCALE_END 0.45); трейс пинит длину и witness-строки (границы
+strict-< opacity, квирк >1 pre-fade, float-пыль в хвосте —
+записаны, НЕ починены); DOWN-домен несёт RECORDED libm atan2
+last-ulp дивергенцию (Rust -5.451294156132764 против probe-
+свидетеля -5.451294156132767 — трейс пинит RUST-значение).
+clean_arc_animation — чистая seam-делегация (всё тело —
+element.remove(); witness-бина НЕТ — прецедент b153; опэкный
+керриер — НЕ DOM). BOX-пара — caller-owned керриер
+BoxAnimationState (класс-приватный трипл #boxAnimationElement/:77
++ #boxAnimationTimeoutId/:78 + #isBoxAnimationRunning/:79 —
+leading-# конвенция DROPPED, B171); сброс состояния — ORDER-пин
+(element — безусловно null — gated timeout clear — флаг false);
+QUIRK S5 (записан, НЕ починен): JS truthy-гейт пропускает id 0
+(falsy), Rust Option-гейт стреляет на Some(0) — только
+host-контракт; clean_box_animation — && short-circuit (нуль
+керриер пропускает ТАЖЕ is-connected чтение), try/catch с
+VERBATIM-шаблоном и интерполяцией НА порту (QUIRK C10 записан,
+НЕ починен: второй console-аргумент едет host-side),
+безусловный сосед :526 заведён на РЕАЛЬНЫЙ
+clean_box_animation_state-порт (I1 integration pin — log-нога
+ПРЕДУПРЕЖДАЕТ соседа, C7).
+
+ДВЕНАДЦАТЬ трейсов hand-written (ТРИ easing +
+ОДНА делегация + ДВА state + ЧЕТЫРЕ box + ДВЕ arc-цепи); ноги:
+clear-timeout:<id> / is-connected / remove / console-error:<сообщение>;
+остальные legs ПУСТЫ. Wire — НОВЫЙ файл
+wirings/download_animation.rs (ПЯТЬ wire-функций + ШЕСТЬ
+хелперов: f_rows + render_state — НОВЫЕ уникальные имена;
+f_f64 + f_bool + f_opt_str + f_opt_u64 — дубли домашних имён
+(модуль-private копии)); реестр 1250 -> 1255 named-арм.
+
+Метрики: трассы 4648 -> 4660 (+12); реестр 1250 -> 1255;
+cp 130.13% -> 130.40% (3462/2655 — ПЯТЬ wire + f_rows +
+render_state уникальны; ЧЕТЫРЕ хелпера — дубли); inventory
+«4089 -> 4100 occurrences (3573 unique)»; очередь регенерирована
+audit: md5 39c1b951 -> 0421d5b1; DONE 1469 / NS 1364 — без
+движений; остаток 1217 инвариантен.
+
+Инциденты: E0599 при ПЕРВОЙ сборке — Value::from_f64 не
+существует (конструктор — Number::from_f64); заменено в ДВУХ
+местах на Number::from_f64(...).map(Value::Number).expect(...);
+после правки — всё чисто с ПЕРВОГО прогона (check 120 /
+clippy 192 (футер АВТОРИТЕТЕН) / eq_op 2 — бейслайны не
+дрейфуют); харнес 2/2 (4660/4660) — все 12 новых MATCH;
+witness 34/34 (ЧЕТЫРЕ бина); dup — отдельным вызовом ПОСЛЕ
+доков: ПЕРВЫЙ прогон поймал ДВА интра-батчевых дубля (строка
+clippy-бейслайна в Срез-161 против прежних докав; строка
+toast-кандидата в указателе-189 против указателя-188) — обе
+копии переписаны, повторный прогон 0; полный сьёт — нулевая
+дельта к b187 ожидается: 11970 тестов / 0 провалов при 1432
+бинах (ДВЕНАДЦАТЬ новых файлов трейсов суть данные-сценарии, НЕ
+функции; счётчик тест-функций инвариантен).
+
+Слайс подведён — ПЯТЬ портов в ДВЕНАДЦАТИ ячейках; каталог
+остатка (15 файлов / ~34 строк) — указатель батча 189.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -11322,6 +11397,18 @@ witness 36/36 (ПЯТЬ бинов); dup — отдельным вызовом �
 | content_handler_child_send_click_data_target_area_larger_wins | content_handler_child_send_click_data | hand-fixture | match |
 | content_handler_child_send_click_data_zoom_scales_all_fields | content_handler_child_send_click_data | hand-fixture | match |
 | content_handler_child_send_click_data_zoom_zero_yields_zeros | content_handler_child_send_click_data | hand-fixture | match |
+| download_animation_clean_arc_animation_remove_forwards | download_animation_clean_arc_animation | hand-fixture | match |
+| download_animation_clean_box_animation_connected_ok | download_animation_clean_box_animation | hand-fixture | match |
+| download_animation_clean_box_animation_not_connected | download_animation_clean_box_animation | hand-fixture | match |
+| download_animation_clean_box_animation_nullish_element_short_circuit | download_animation_clean_box_animation | hand-fixture | match |
+| download_animation_clean_box_animation_remove_throw_logs | download_animation_clean_box_animation | hand-fixture | match |
+| download_animation_clean_box_animation_state_full_clear | download_animation_clean_box_animation_state | hand-fixture | match |
+| download_animation_clean_box_animation_state_null_timeout | download_animation_clean_box_animation_state | hand-fixture | match |
+| download_animation_create_arc_animation_sequence_down_domain | download_animation_create_arc_animation_sequence | hand-fixture | match |
+| download_animation_create_arc_animation_sequence_up_domain | download_animation_create_arc_animation_sequence | hand-fixture | match |
+| download_animation_ease_in_out_quad_boundary_half | download_animation_ease_in_out_quad | hand-fixture | match |
+| download_animation_ease_in_out_quad_first_half | download_animation_ease_in_out_quad | hand-fixture | match |
+| download_animation_ease_in_out_quad_second_half | download_animation_ease_in_out_quad | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_reduce_motion | drag_and_drop_landing_supported | hand-fixture | match |
@@ -15229,4 +15316,4 @@ witness 36/36 (ПЯТЬ бинов); dup — отдельным вызовом �
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4648; divergence 0; unsupported 0; total 4648
+summary: match 4660; divergence 0; unsupported 0; total 4660

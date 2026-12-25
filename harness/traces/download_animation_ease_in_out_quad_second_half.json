@@ -1,0 +1,14 @@
+{
+    "scenario": "download_animation_ease_in_out_quad_second_half",
+    "port": "download_animation_ease_in_out_quad",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/downloads/ZenDownloadAnimation.mjs:292-294 (Q1014 -- the WHOLE body: t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; the in-file function captures NOTHING (t is its own parameter) -- modeled as a free function; NO range guard in the original, none added). Rust port rewritten-rust/src/zen/downloads/download_animation.rs ease_in_out_quad (:30). Cell: download_animation_ease_in_out_quad_second_half -- t 0.75 rides the SECOND branch -1 + (4 - 2 * t) * t = 0.875. Witness: zen_downloads_ease_in_out_quad_tests (unit_quadratic_first_half_and_product_second_half).",
+    "facts": {},
+    "call": {
+        "t": 0.75
+    },
+    "expected": {
+        "result": 0.875,
+        "legs": []
+    }
+}
