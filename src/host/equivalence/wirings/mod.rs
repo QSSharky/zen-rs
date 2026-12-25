@@ -59,6 +59,7 @@ mod ui_component;
 mod ui_manager;
 mod ui_migration;
 mod urlbar;
+mod vertical_tabs;
 mod welcome;
 mod widget;
 mod window_sync;
@@ -650,6 +651,10 @@ pub(super) use urlbar::{
     wire_urlbar_label_for, wire_urlbar_name, wire_urlbar_register_zen_urlbar_providers,
     wire_urlbar_should_prioritize, wire_urlbar_sort_commands_by_priority,
     wire_urlbar_update_copy_url_button,
+};
+pub(super) use vertical_tabs::{
+    wire_vertical_tabs_actual_window_buttons, wire_vertical_tabs_navigator_toolbox,
+    wire_vertical_tabs_rebuild_urlbar_menus, wire_vertical_tabs_toggle_expand,
 };
 pub(super) use welcome::{
     wire_welcome_back, wire_welcome_back_button, wire_welcome_buttons_container,

@@ -1,0 +1,19 @@
+{
+    "scenario": "vertical_tabs_actual_window_buttons_titlebar_selected",
+    "port": "vertical_tabs_actual_window_buttons",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:226-235 (Q0841 -- get actualWindowButtons: the cache is NULL -- the isWindowsStyledButtons-false side takes the VERBATIM \".titlebar-buttonbox-container\" query (:230; the host-side answer rides the trace fixture); the DOM-legs-to-flags convention keeps the selection as the observable. Rust port rewritten-rust/src/zen/common/actual_window_buttons.rs actual_window_buttons (:32 -- the else branch :43-44). Cell: vertical_tabs_actual_window_buttons_titlebar_selected -- the titlebar answer surfaces; legs EMPTY. Witness: zen_vertical_tabs_manager_actual_window_buttons_tests (unit_selects_titlebar_or_nav_bar).",
+    "facts": {},
+    "call": {
+        "cached": null,
+        "is_windows_styled": false,
+        "titlebar": "titlebar",
+        "navbar": "nav"
+    },
+    "expected": {
+        "result": {
+            "id": "titlebar"
+        },
+        "legs": []
+    }
+}

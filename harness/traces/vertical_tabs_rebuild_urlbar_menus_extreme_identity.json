@@ -1,0 +1,18 @@
+{
+    "scenario": "vertical_tabs_rebuild_urlbar_menus_extreme_identity",
+    "port": "vertical_tabs_rebuild_urlbar_menus",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:668-670 (Q0850 -- rebuildURLBarMenus: the carrier is a model-level u64 tag -- extremes pass through untouched, the unit performs NO arithmetic on it (the bin edge_extreme_identity_tags); the carrier is Copy and survives the call. Rust port rewritten-rust/src/zen/common/vertical_tabs_manager.rs rebuild_urlbar_menus (:65). Cell: vertical_tabs_rebuild_urlbar_menus_extreme_identity -- the u64::MAX tag rides through; leg update-placeholder:<identity>; result {\"fired\": 1}. Witness: zen_common_rebuild_urlbar_menus_tests (edge_extreme_identity_tags / purity_repeated_calls_are_stable).",
+    "facts": {},
+    "call": {
+        "identity": 18446744073709551615
+    },
+    "expected": {
+        "result": {
+            "fired": 1
+        },
+        "legs": [
+            "update-placeholder:18446744073709551615"
+        ]
+    }
+}

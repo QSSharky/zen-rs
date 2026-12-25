@@ -1,0 +1,19 @@
+{
+    "scenario": "vertical_tabs_toggle_expand_collapses_sidebar",
+    "port": "vertical_tabs_toggle_expand",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:45-49 (Q0830 -- toggleExpand: the getBoolPref(\"zen.view.sidebar-expanded\") read (:46) -> the inversion -> the setBoolPref of the flipped value onto the SAME key (:47) -> the setBoolPref of the STRICT literal false onto \"zen.view.use-single-toolbar\" (:48). The pref keys ride VERBATIM; the getter seam fires EXACTLY ONCE per toggle (the bin edge_bool_domain_with_single_read). Rust port rewritten-rust/src/zen/common/vertical_tabs_manager.rs toggle_expand (:44). Cell: vertical_tabs_toggle_expand_collapses_sidebar -- the read side true: the writes flip to false then the strict false; legs set-pref:<key>:<value> IN ORDER; result {\"reads\": 1}. Witness: zen_common_toggle_expand_tests (unit_flips_read_value_and_writes_both_keys / key_order_and_literal_pins).",
+    "facts": {},
+    "call": {
+        "old_expanded": true
+    },
+    "expected": {
+        "result": {
+            "reads": 1
+        },
+        "legs": [
+            "set-pref:zen.view.sidebar-expanded:false",
+            "set-pref:zen.view.use-single-toolbar:false"
+        ]
+    }
+}

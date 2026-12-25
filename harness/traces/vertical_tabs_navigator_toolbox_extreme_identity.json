@@ -1,0 +1,16 @@
+{
+    "scenario": "vertical_tabs_navigator_toolbox_extreme_identity",
+    "port": "vertical_tabs_navigator_toolbox",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:51-53 (Q0831 -- get navigatorToolbox: the global's value domain is host state -- the forward holds for EVERY identity tag, including the extremes (u64::MAX -- the bin edge_extreme_identity_tags); no arithmetic on the tag. Rust port rewritten-rust/src/zen/common/vertical_tabs_manager.rs navigator_toolbox (:38). Cell: vertical_tabs_navigator_toolbox_extreme_identity -- the extreme tag rides through unchanged; legs EMPTY. Witness: zen_common_navigator_toolbox_tests (edge_extreme_identity_tags / purity_repeated_calls_are_stable).",
+    "facts": {},
+    "call": {
+        "identity": 18446744073709551615
+    },
+    "expected": {
+        "result": {
+            "identity": 18446744073709551615
+        },
+        "legs": []
+    }
+}

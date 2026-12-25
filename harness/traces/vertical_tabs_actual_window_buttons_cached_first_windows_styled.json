@@ -1,0 +1,19 @@
+{
+    "scenario": "vertical_tabs_actual_window_buttons_cached_first_windows_styled",
+    "port": "vertical_tabs_actual_window_buttons",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:226-235 (Q0841 -- get actualWindowButtons: the cache-first pin holds REGARDLESS of the isWindowsStyledButtons flag (the bin unit_cached_returned_first asserts BOTH sides -- the cache check :228 precedes the ternary :229-231). Rust port rewritten-rust/src/zen/common/actual_window_buttons.rs actual_window_buttons (:32). Cell: vertical_tabs_actual_window_buttons_cached_first_windows_styled -- the windows-true side: the cache still wins; legs EMPTY. Witness: zen_vertical_tabs_manager_actual_window_buttons_tests (unit_cached_returned_first).",
+    "facts": {},
+    "call": {
+        "cached": "cached",
+        "is_windows_styled": true,
+        "titlebar": "titlebar",
+        "navbar": "nav"
+    },
+    "expected": {
+        "result": {
+            "id": "cached"
+        },
+        "legs": []
+    }
+}

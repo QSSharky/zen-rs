@@ -1502,11 +1502,36 @@ fn recorded_traces_all_match() {
     // contract table; the purity probes stay witness-only).
     // TOTAL 15 checks. Every scenario MATCHES the pinned
     // observable.
+    // INTEGRATION-191: the VERTICAL-TABS family -- FOUR queue
+    // rows over ZenVerticalTabsManager.mjs (toggleExpand Q0830
+    // :45-49 + navigatorToolbox Q0831 :51-53 + actualWindowButtons
+    // Q0841 :226-235 + rebuildURLBarMenus Q0850 :668-670 --
+    // vertical_tabs_manager.rs :44/:38/:65 + actual_window_buttons.rs
+    // :32; B005-B027 archive family). The toggle cell: the
+    // getBoolPref read fires EXACTLY ONCE -- the flip rides
+    // "zen.view.sidebar-expanded", the STRICT literal false rides
+    // "zen.view.use-single-toolbar" (BOTH keys VERBATIM). The
+    // navigator cell: the IDENTITY forwarder of the bare chrome
+    // global gNavToolbox (host-injected tag -- no substitution,
+    // no arithmetic). The buttons cell: the cache-first check --
+    // the isWindowsStyledButtons ternary over the TWO VERBATIM
+    // selectors (the DOM queries host-side -- both answers ride
+    // as pre-injected fixtures); QUIRK recorded NOT fixed: the
+    // TODO comment on the titlebar line (:230) -- observation
+    // only. The rebuild cell: the single delegation
+    // gURLBar.updatePlaceholder() (the method name host-side at
+    // the seam boundary; the receiver + call-count ride the
+    // legs/result). ELEVEN traces hand-written (TWO toggle +
+    // TWO navigator + FIVE buttons + TWO rebuild); witness --
+    // the FOUR family bins (24 tests -- the bins ARE the
+    // contract table; the reference-model/purity/inert probes
+    // stay witness-only). TOTAL 11 checks. Every scenario
+    // MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4686,
-        "the recorded slice covers four thousand six hundred eighty-six scenarios"
+        4697,
+        "the recorded slice covers four thousand six hundred ninety-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1529,7 +1554,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4686; divergence 0; unsupported 0; total 4686"),
+        report.contains("summary: match 4697; divergence 0; unsupported 0; total 4697"),
         "the summary counts: {report}"
     );
     for spec in &specs {

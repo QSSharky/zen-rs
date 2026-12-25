@@ -1,0 +1,19 @@
+{
+    "scenario": "vertical_tabs_actual_window_buttons_navbar_selected",
+    "port": "vertical_tabs_actual_window_buttons",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:226-235 (Q0841 -- get actualWindowButtons: the cache is NULL and isWindowsStyledButtons is TRUE -- the VERBATIM \"#nav-bar .titlebar-buttonbox-container\" query (:231) answers; the multiple-buttonbox-container comment (:227 -- the titlebar reason) is host-side DOM lore, recorded as observation. Rust port rewritten-rust/src/zen/common/actual_window_buttons.rs actual_window_buttons (:32 -- the if branch :41-42). Cell: vertical_tabs_actual_window_buttons_navbar_selected -- the nav-bar answer surfaces; legs EMPTY. Witness: zen_vertical_tabs_manager_actual_window_buttons_tests (unit_selects_titlebar_or_nav_bar).",
+    "facts": {},
+    "call": {
+        "cached": null,
+        "is_windows_styled": true,
+        "titlebar": "titlebar",
+        "navbar": "nav"
+    },
+    "expected": {
+        "result": {
+            "id": "nav"
+        },
+        "legs": []
+    }
+}

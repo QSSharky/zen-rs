@@ -1,0 +1,19 @@
+{
+    "scenario": "vertical_tabs_actual_window_buttons_no_query_match",
+    "port": "vertical_tabs_actual_window_buttons",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:226-235 (Q0841 -- get actualWindowButtons: the SELECTED query finds nothing -- the answer is null (querySelector miss; the bin edge_none_when_query_no_match pins the miss domain on BOTH sides). Rust port rewritten-rust/src/zen/common/actual_window_buttons.rs actual_window_buttons (:32 -- the Option pass-through :38-45). Cell: vertical_tabs_actual_window_buttons_no_query_match -- the windows-false side with the titlebar answer null: result id null (the nav-bar answer is adversarial -- it must NOT surface); legs EMPTY. Witness: zen_vertical_tabs_manager_actual_window_buttons_tests (edge_none_when_query_no_match).",
+    "facts": {},
+    "call": {
+        "cached": null,
+        "is_windows_styled": false,
+        "titlebar": null,
+        "navbar": "nav"
+    },
+    "expected": {
+        "result": {
+            "id": null
+        },
+        "legs": []
+    }
+}

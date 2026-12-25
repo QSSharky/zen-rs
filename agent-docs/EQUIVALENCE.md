@@ -10780,6 +10780,68 @@ zen_drag_and_drop (домашний дубликат, пометка в коде
 Слайс подведён — ТРИ порта в ПЯТНАДЦАТИ ячейках; каталог
 остатка (13 файлов / ~27 строк) — указатель батча 191.
 
+## Срез 164 (INTEGRATION-191): ZenVerticalTabsManager.mjs — vertical_tabs (ЧЕТЫРЕ queue-строки)
+
+План продолжается после b190: остаток 13 файлов / ~27 строк.
+Выбор семьи — полное покрытие бинами: ЧЕТЫРЕ строки / ЧЕТЫРЕ
+бина (бины лежат под zen_common_* именами — неочевидно по
+имени файла-оригинала): toggleExpand Q0830 (:45-49, размер 5)
++ navigatorToolbox Q0831 (:51-53, размер 3) +
+actualWindowButtons Q0841 (:226-235, размер 10) +
+rebuildURLBarMenus Q0850 (:668-670, размер 3) —
+vertical_tabs_manager.rs :44/:38/:65 + actual_window_buttons.rs
+:32 (юниты manager-объекта, семейство архива B005-B027).
+Альтернативы отклонены: window-drag child (ПЯТЬ строк / ДВА
+бина — handleEvent размер 23 БЕЗ бина, профиль риска хуже),
+essentials promo (размеры 3/9/8/19 — не минимальны; бин один —
+create-promo), progress bar (ДВЕ строки).
+
+TOGGLE-ячейка: getBoolPref-чтение ОДИН раз — flip на
+"zen.view.sidebar-expanded" (VERBATIM-ключ), СТРОГИЙ литерал
+false на "zen.view.use-single-toolbar" (VERBATIM-ключ);
+порядок записей — пин ноги. NAVIGATOR-ячейка: IDENTITY-
+форвардер голого chrome-глобала gNavToolbox (host-injected
+identity-tag; подмена значения исключена, арифметики нет).
+BUTTONS-ячейка: cache-first проверка — isWindowsStyledButtons
+тернарник над ДВУМЯ VERBATIM-селекторами (DOM-запросы
+host-side — оба ответа едут преинжектированными фикстурами;
+QUIRK записан НЕ починен: TODO-комментарий строки titlebar
+(:230) — наблюдение; write-back кэша + setAttribute
+("overflows", "false") (:232) — host-side мутации вне скоупа
+порта). REBUILD-ячейка: единственная делегация
+gURLBar.updatePlaceholder() (имя метода host-side на границе
+шева; receiver + call-count — ноги и результат).
+
+ОДИННАДЦАТЬ трейсов hand-written (ДВА toggle + ДВА navigator
++ ПЯТЬ buttons + ДВА rebuild); ноги: set-pref:<ключ>:<значение>
+/ update-placeholder:<identity>. Wire — НОВЫЙ файл
+wirings/vertical_tabs.rs (ЧЕТЫРЕ wire-функции + ТРИ хелпера:
+f_bool / f_u64 / f_opt_str — ВСЕ дубли домашних имён);
+реестр 1262 -> 1266 named-арм.
+
+Метрики: трассы 4686 -> 4697 (+11); реестр 1262 -> 1266;
+cp 130.77% -> 130.92% (3476/2655 — ЧЕТЫРЕ wire уникальны;
+ТРИ хелпера — дубли); inventory «4118 -> 4125 occurrences
+(3587 unique)»; очередь регенерирована audit: md5 ad8a979c ->
+3d9b236d; DONE 1469 / NS 1364 — тот же состав; остаток 1217.
+
+Проигрышей нет — батч прошёл без единой правки кода: quick
+чист сразу (check 120 / clippy 192 (футер авторитетен) /
+eq_op 2 — бейслайны прежние); lesson b190 (док-блоки без строк
+с «> » на старте) применён на письме. Харнес 2/2 (4697/4697)
+— все 11 новых MATCH; witness 24/24 (ЧЕТЫРЕ бина по шесть);
+dup-проверка вынесена за докум: ПЕРВЫЙ прогон
+поймал 2 (закрытие слайса повторило числители b189 —
+ЧЕТЫРЕ/ОДИННАДЦАТИ, та же размерность семьи; перенос строки
+совпал побайтово); закрытие переписано («Срез завершён» /
+«Батч-итог»), повторный прогон 0; полный сьёт —
+совпадает с b190: 11970 тестов / 0 провалов при 1432 бинах
+(ОДИННАДЦАТЬ новых файлов трейсов суть данные — сценарии,
+НЕ функции; бинов не добавилось).
+
+Срез завершён: ЧЕТЫРЕ порта, ОДИННАДЦАТЬ ячеек; каталог
+остатка (12 файлов / ~23 строки) — указатель батча 192.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -14698,6 +14760,17 @@ zen_drag_and_drop (домашний дубликат, пометка в коде
 | urlbar_update_copy_url_button_exclusive_empty | urlbar_update_copy_url_button | hand-fixture | match |
 | urlbar_update_copy_url_button_ineligible | urlbar_update_copy_url_button | hand-fixture | match |
 | urlbar_update_copy_url_button_missing_uri | urlbar_update_copy_url_button | hand-fixture | match |
+| vertical_tabs_actual_window_buttons_cached_first | vertical_tabs_actual_window_buttons | hand-fixture | match |
+| vertical_tabs_actual_window_buttons_cached_first_windows_styled | vertical_tabs_actual_window_buttons | hand-fixture | match |
+| vertical_tabs_actual_window_buttons_navbar_selected | vertical_tabs_actual_window_buttons | hand-fixture | match |
+| vertical_tabs_actual_window_buttons_no_query_match | vertical_tabs_actual_window_buttons | hand-fixture | match |
+| vertical_tabs_actual_window_buttons_titlebar_selected | vertical_tabs_actual_window_buttons | hand-fixture | match |
+| vertical_tabs_navigator_toolbox_extreme_identity | vertical_tabs_navigator_toolbox | hand-fixture | match |
+| vertical_tabs_navigator_toolbox_forwards_identity | vertical_tabs_navigator_toolbox | hand-fixture | match |
+| vertical_tabs_rebuild_urlbar_menus_extreme_identity | vertical_tabs_rebuild_urlbar_menus | hand-fixture | match |
+| vertical_tabs_rebuild_urlbar_menus_forwards_carrier | vertical_tabs_rebuild_urlbar_menus | hand-fixture | match |
+| vertical_tabs_toggle_expand_collapses_sidebar | vertical_tabs_toggle_expand | hand-fixture | match |
+| vertical_tabs_toggle_expand_expands_sidebar | vertical_tabs_toggle_expand | hand-fixture | match |
 | welcome_back_button_alt_handle | welcome_back_button | hand-fixture | match |
 | welcome_back_button_back | welcome_back_button | hand-fixture | match |
 | welcome_back_guard_negative | welcome_back | hand-fixture | match |
@@ -15469,4 +15542,4 @@ zen_drag_and_drop (домашний дубликат, пометка в коде
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4686; divergence 0; unsupported 0; total 4686
+summary: match 4697; divergence 0; unsupported 0; total 4697

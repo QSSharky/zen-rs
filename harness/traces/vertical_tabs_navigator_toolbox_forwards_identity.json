@@ -1,0 +1,16 @@
+{
+    "scenario": "vertical_tabs_navigator_toolbox_forwards_identity",
+    "port": "vertical_tabs_navigator_toolbox",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:51-53 (Q0831 -- get navigatorToolbox: the IDENTITY FORWARDER of the bare chrome global gNavToolbox (return gNavToolbox, :52); no import line binds it in the file -- the in-file consumer :682 reads it as const toolbox = gNavToolbox for _updateMaxWidth, a SEPARATE position; the global's value is host state, injected as the computed handle (the NavToolbox identity tag), never fabricated. Rust port rewritten-rust/src/zen/common/vertical_tabs_manager.rs navigator_toolbox (:38). Cell: vertical_tabs_navigator_toolbox_forwards_identity -- the forward PRESERVES the identity (it does not substitute a value); legs EMPTY. Witness: zen_common_navigator_toolbox_tests (unit_forwards_the_injected_global_handle / forward_is_not_a_constant).",
+    "facts": {},
+    "call": {
+        "identity": 7
+    },
+    "expected": {
+        "result": {
+            "identity": 7
+        },
+        "legs": []
+    }
+}

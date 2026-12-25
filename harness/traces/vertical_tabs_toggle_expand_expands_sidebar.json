@@ -1,0 +1,19 @@
+{
+    "scenario": "vertical_tabs_toggle_expand_expands_sidebar",
+    "port": "vertical_tabs_toggle_expand",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:45-49 (Q0830 -- toggleExpand: the read side false -- the flip rides true onto \"zen.view.sidebar-expanded\" (:47); the single-toolbar key takes the STRICT literal false (:48) on BOTH read sides (the value pins). Rust port rewritten-rust/src/zen/common/vertical_tabs_manager.rs toggle_expand (:44). Cell: vertical_tabs_toggle_expand_expands_sidebar -- the full bool domain (the second cell); legs IN ORDER; result {\"reads\": 1}. Witness: zen_common_toggle_expand_tests (unit_flips_read_value_and_writes_both_keys / edge_bool_domain_with_single_read).",
+    "facts": {},
+    "call": {
+        "old_expanded": false
+    },
+    "expected": {
+        "result": {
+            "reads": 1
+        },
+        "legs": [
+            "set-pref:zen.view.sidebar-expanded:true",
+            "set-pref:zen.view.use-single-toolbar:false"
+        ]
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "scenario": "vertical_tabs_actual_window_buttons_cached_first",
+    "port": "vertical_tabs_actual_window_buttons",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenVerticalTabsManager.mjs:226-235 (Q0841 -- get actualWindowButtons: the cache check (!this.__actualWindowButtons, :228) -- a CACHED handle SKIPS the whole fetch branch; the cache returns (:234). The isWindowsStyledButtons ternary (:229-231) picks between the VERBATIM selectors \".titlebar-buttonbox-container\" and \"#nav-bar .titlebar-buttonbox-container\" (the DOM queries are HOST-side -- the port receives both answers pre-injected; the TODO comment on the titlebar line (:230) is recorded as an observation, NOT fixed). The cache write-back (:229) + setAttribute(\"overflows\", \"false\") (:232) are host-side mutations -- the port models the cache-first + branch SELECTION. Rust port rewritten-rust/src/zen/common/actual_window_buttons.rs actual_window_buttons (:32 -- constants :7-10 VERBATIM). Cell: vertical_tabs_actual_window_buttons_cached_first -- the adversarial trace carries BOTH query answers (they must NOT surface); the cache wins on the windows-false side; legs EMPTY. Witness: zen_vertical_tabs_manager_actual_window_buttons_tests (unit_cached_returned_first).",
+    "facts": {},
+    "call": {
+        "cached": "cached",
+        "is_windows_styled": false,
+        "titlebar": "titlebar",
+        "navbar": "nav"
+    },
+    "expected": {
+        "result": {
+            "id": "cached"
+        },
+        "legs": []
+    }
+}
