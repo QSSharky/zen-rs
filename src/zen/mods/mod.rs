@@ -27,9 +27,23 @@ pub use lib::{
 // WITHOUT twin — get_mods / trigger_mods_update /
 // check_for_mod_changes (+ the ModsRead / ModsAnswer carriers) —
 // ARE flat-exported, the is_mod_installed / update_mods precedent.)
+// NOTE — B203: the lambda rows Q2030 / Q2031 OCCUPY the literal
+// names `map` / `filter` in lifecycle.rs (the spring_ops.rs /
+// callbacks_ops.rs precedent) — NOT flat-exported (the bare
+// generic names at the mods level would collide with the FUTURE
+// ZenMods lambda rows Q2008/Q2012/Q2026/Q2028 — a separate ops
+// module is prescribed, QUESTIONS B203); the full paths are
+// zen::mods::lifecycle::map / ::filter. The B203 cluster ports
+// download_url_to_file / install_mod / request_mod /
+// check_for_mods_updates (+ the DownloadFetch / RequestFetch /
+// RequestOutcome / ModUpdateInput / MapOutcome carriers) carry NO
+// twin — flat-exported (the B202 precedent; the lib.rs scaffold
+// mock METHODS are impl-namespace — no free-fn collision, the
+// B242 note).
 pub use lifecycle::{
-    check_for_mod_changes, get_mods, is_mod_installed, trigger_mods_update, update_mods,
-    ModsAnswer, ModsRead,
+    check_for_mod_changes, check_for_mods_updates, download_url_to_file, get_mods, install_mod,
+    is_mod_installed, request_mod, trigger_mods_update, update_mods, DownloadFetch, MapOutcome,
+    ModUpdateInput, ModsAnswer, ModsRead, RequestFetch, RequestOutcome,
 };
 pub use marketplace::{
     build_mods_list, check_for_theme_updates, check_for_update_click, disable_mod, enable_mod,
