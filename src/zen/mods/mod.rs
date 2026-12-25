@@ -104,3 +104,14 @@ pub use stylesheet::{
 // (:508, wired :1042 with DEBOUNCE_DELAY_MS=500) stays AS-IS —
 // wiring to this port is a future integration phase (B242 form).
 // Full paths: zen::mods::timers::throttle / ::debounce.
+// NOTE — B207: the «prefs pipeline» family (Q2009 getEnabledMods
+// :104 / Q2010 setDefaults :128 — ZenMods.mjs rebuild-pipeline
+// methods) rides the EXISTING ops.rs family module (the §9
+// «кандидат ops-семьи» preparation — the init seam
+// Result<Vec<ModsMapInput>, String> already consumes the Q2009
+// answer shape). BOTH names NON-FLAT (the ops-family precedent:
+// zen::mods::ops::get_enabled_mods / ::set_defaults). The §9
+// rebuild seams (get_enabled_mods: Vec<StylesheetModInput> /
+// set_defaults: &[ModPrefsEntry]) adapt host-side in the future
+// integration phase (B242 form) — the rebuild_mods_stylesheet
+// wiring is NOT touched by this port batch.

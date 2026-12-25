@@ -44,6 +44,7 @@
 //     the family).
 
 use super::lib::update_pref;
+use super::stylesheet::ModPrefsEntry;
 
 // The VERBATIM pref literal «zen.themes.disable-all» (:490 getBoolPref
 // + :520 addObserver + :524 removeObserver — THREE occurrences, the
@@ -420,4 +421,278 @@ pub fn init(
         remove_observer(DISABLE_ALL_PREF, disable_observer);
     });
     add_unload_listener("unload", true, cleanup);
+}
+
+// --- Q2009: getEnabledMods (ZenMods.mjs:104) ---
+
+/// Clean-room port: the enabled-mods selector
+/// (`async #getEnabledMods`, `src/zen/mods/ZenMods.mjs:104-126`,
+/// Q2009 — size 23): the `zen.themes.disable-all` pref guard (the
+/// DISABLE_ALL_PREF constant — the init twin at :501 reads the SAME
+/// key with the SAME seam shape), the `Object.values(...).filter`
+/// selection (the `enabled === undefined || enabled` domain — the
+/// Option<bool> carrier: None/Some(true) KEEP, Some(false) DROPS —
+/// the B205 ModsMapInput domain), the `map(({ name }) => name).join
+/// (", ")` message leg — the JOIN QUIRK: an undefined name rides the
+/// EMPTY string (Array.join semantics — NOT the «undefined» template
+/// interpolation of the B203/B204 warn templates; probe
+/// b207_probe.js P1.4 pins it) — and the message ternary (both
+/// templates VERBATIM). Legs: guard / filter / join / ternary /
+/// reject. The getMods leg carries NO catch in the port: the Err
+/// PROPAGATES (the `?` mirrors the async rejection — the §9
+/// «getMods-нога без порта catch»; the init seam
+/// `Result<Vec<ModsMapInput>, String>` passes the port answer
+/// through). The `await this.getMods()` + `Object.values` legs ride
+/// ONE seam: the host resolves the lifecycle answer and
+/// materializes the values — the exotic Object.values coercions on
+/// the null/primitive getMods answers (:440-454 — the catch returns
+/// the STALE `mods` binding: null for a null read, the primitive
+/// for a non-object) are HOST-SIDE domain, recorded (the values leg
+/// answers Err where the original would throw). NON-FLAT (the
+/// ops-family precedent — full path zen::mods::ops::get_enabled_mods;
+/// the §9 rebuild seam `Vec<StylesheetModInput>` adapts the carrier
+/// host-side). Complexity 23 > 20 — the per-branch witness set
+/// (probe P1.1-P1.8).
+pub fn get_enabled_mods(
+    get_bool_pref: impl FnOnce(&str, bool) -> bool,
+    mods_values: impl FnOnce() -> Result<Vec<ModsMapInput>, String>,
+    log_info: impl FnOnce(&str),
+    log_warn: impl FnOnce(&str),
+) -> Result<Vec<ModsMapInput>, String> {
+    // JS: if (Services.prefs.getBoolPref("zen.themes.disable-all",
+    //     false)) { console.info(...); return []; }
+    if get_bool_pref(DISABLE_ALL_PREF, false) {
+        // JS: console.info("[ZenMods]: Mods are disabled by user
+        //     preference."); — VERBATIM template.
+        log_info("[ZenMods]: Mods are disabled by user preference.");
+        return Ok(Vec::new());
+    }
+
+    // JS: const modsObject = await this.getMods();
+    //     const mods = Object.values(modsObject).filter(...)
+    let mods = mods_values()?;
+
+    // JS: .filter(mod => mod.enabled === undefined || mod.enabled)
+    let enabled_mods: Vec<ModsMapInput> = mods
+        .into_iter()
+        .filter(|m| m.enabled.is_none() || m.enabled == Some(true))
+        .collect();
+
+    // JS: const modList = mods.map(({ name }) => name).join(", ");
+    // — the undefined-name leg rides "" (the join quirk above).
+    let mod_list: String = enabled_mods
+        .iter()
+        .map(|m| m.name.clone().unwrap_or_default())
+        .collect::<Vec<String>>()
+        .join(", ");
+
+    // JS: const message = modList !== ""
+    //     ? `[ZenMods]: Loading enabled Zen mods: ${modList}.`
+    //     : "[ZenMods]: No enabled Zen mods.";
+    let message = if !mod_list.is_empty() {
+        format!("[ZenMods]: Loading enabled Zen mods: {mod_list}.")
+    } else {
+        "[ZenMods]: No enabled Zen mods.".to_owned()
+    };
+
+    // JS: console.warn(message);
+    log_warn(&message);
+
+    // JS: return mods; — the FILTERED array (identity: the filter
+    // keeps the element references — probe P1.8).
+    Ok(enabled_mods)
+}
+
+// --- Q2010: setDefaults (ZenMods.mjs:128) ---
+
+/// One element of the mod preferences array AS CONSUMED by the
+/// defaults writer — the FULL entry fields (`type`/`property`/
+/// `defaultValue`) that the B205 filter/map ports left HOST-SIDE
+/// (the B205 PreferenceEntry models the disabledOn domain ALONE —
+/// the «the Q2010/Q2011 consumer legs» note).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PrefDefaultsInput {
+    /// JS: `type` — compared VERBATIM against «checkbox» (:140/:144).
+    pub pref_type: String,
+    /// JS: `property` — the pref key (:149/:167).
+    pub property: String,
+    /// JS: `defaultValue` — the dynamic domain (:135/:152/:156-158).
+    pub default_value: PrefDefault,
+}
+
+/// The `defaultValue` domain of a preference entry — the JS dynamic
+/// typing made explicit: the :135 undefined guard, the :156-158
+/// typeof triple (boolean/string/number — the VALID set that rides
+/// to the set leg) and the invalid remainder (the :160-162 skip leg
+/// — the host carries the typeof LABEL and the `${}` DISPLAY: an
+/// object interpolates as «[object Object]», probe b207_probe.js
+/// P2.7 pins it).
+#[derive(Debug, Clone, PartialEq)]
+pub enum PrefDefault {
+    /// JS: `undefined` — the silent :135 skip.
+    Undefined,
+    /// JS: `typeof === "boolean"` — the RAW passthrough (:168-169).
+    Bool(bool),
+    /// JS: `typeof === "string"` — the .toString() identity.
+    Str(String),
+    /// JS: `typeof === "number"` — the .toString() leg (:170; the
+    /// f64 Display matches the JS number stringification for the
+    /// ordinary magnitudes — the 1e21-style exponent edge is
+    /// unreachable for pref values, recorded).
+    Num(f64),
+    /// The invalid domain — (typeof label, `${}` display), both
+    /// host-provided (the JS stringification domain).
+    Other(String, String),
+}
+
+impl PrefDefault {
+    /// JS: `typeof defaultValue` — the :152/:156-158/:161 labels.
+    pub fn type_of(&self) -> String {
+        match self {
+            Self::Undefined => "undefined".to_string(),
+            Self::Bool(_) => "boolean".to_string(),
+            Self::Str(_) => "string".to_string(),
+            Self::Num(_) => "number".to_string(),
+            Self::Other(label, _) => label.clone(),
+        }
+    }
+
+    /// JS: the `${defaultValue}` template interpolation (:152) —
+    /// the boolean/number stringification (the bool Display
+    /// «true»/«false» matches) + the string identity; the invalid
+    /// domain rides the host display.
+    pub fn display(&self) -> String {
+        match self {
+            Self::Undefined => "undefined".to_string(),
+            Self::Bool(value) => value.to_string(),
+            Self::Str(value) => value.clone(),
+            Self::Num(value) => value.to_string(),
+            Self::Other(_, display) => display.clone(),
+        }
+    }
+}
+
+/// Clean-room port: the defaults writer (`#setDefaults`,
+/// `src/zen/mods/ZenMods.mjs:128-175`, Q2010 — size 48): the
+/// enabled guard (`enabled !== undefined && !enabled` — the
+/// Option<bool> carrier: Some(false) skips; the guard is DEAD on
+/// the rebuild path — the getEnabledMods filter already dropped
+/// the falsy domain — RECORDED, mirrored AS-IS), the per-entry
+/// probe (`getProperty(property)` — the type-selected leg throws
+/// on the unset pref: the Err IS the catch trigger; the REASON is
+/// discarded — the JS `catch {}` binds NOTHING), the template-1
+/// warn, the typeof validity guard (template-2 warn + skip) and
+/// the set leg. The leg SELECTION is by `type === "checkbox"`
+/// VERBATIM (both the probe and the set — :139-146); the value
+/// conversion: the boolean rides RAW to the BOOL leg, everything
+/// else rides .toString() TEXT (the bool Display «true»/«false»
+/// for the text-type leg — probe P2.13 pins the oracle). The
+/// pathological mixed pairs (checkbox + text/number default) reach
+/// the XPConnect boundary in the ORIGINAL — setBoolPref with a
+/// STRING (probe P2.12 pins the oracle); the typed bool seam
+/// cannot carry text — the TEXT rides the string leg (DIVERGENCE
+/// RECORDED — unreachable: mod schemas are type-consistent). The
+/// preferences HANDLE expands host-side (the B204 ModPrefsEntry
+/// u64 precedent — the §9 seam `&[ModPrefsEntry]` rides the input
+/// slice; the full entry fields ride the expansion seam).
+/// Complexity 48 > 20 — the per-branch witness set (probe
+/// P2.1-P2.13). NON-FLAT (family precedent — full path
+/// zen::mods::ops::set_defaults).
+pub fn set_defaults(
+    mods: &[ModPrefsEntry],
+    mut preferences_of: impl FnMut(u64) -> Vec<PrefDefaultsInput>,
+    mut get_bool_pref: impl FnMut(&str) -> Result<(), ()>,
+    mut get_string_pref: impl FnMut(&str) -> Result<(), ()>,
+    mut set_bool_pref: impl FnMut(&str, bool),
+    mut set_string_pref: impl FnMut(&str, String),
+    mut log_warn: impl FnMut(&str),
+) {
+    // JS: for (const { preferences, enabled } of modsWithPreferences) {
+    for entry in mods {
+        // JS: if (enabled !== undefined && !enabled) { continue; }
+        if entry.enabled == Some(false) {
+            continue;
+        }
+
+        // JS: for (const { type, property, defaultValue } of
+        //     preferences) { — the handle expansion leg (host-side).
+        let preferences = preferences_of(entry.preferences);
+
+        for pref in &preferences {
+            // JS: if (defaultValue === undefined) { continue; }
+            if matches!(pref.default_value, PrefDefault::Undefined) {
+                continue;
+            }
+
+            // JS: const getProperty = type === "checkbox"
+            //     ? Services.prefs.getBoolPref
+            //     : Services.prefs.getStringPref;
+            //     (setProperty — the SAME selection, :143-146).
+            let is_checkbox = pref.pref_type == "checkbox";
+
+            // JS: try { getProperty(property); } catch { ... }
+            let probed = if is_checkbox {
+                get_bool_pref(&pref.property)
+            } else {
+                get_string_pref(&pref.property)
+            };
+            if probed.is_ok() {
+                continue;
+            }
+
+            // JS: console.warn(`[ZenMods]: Setting default value for
+            //     ${property} to ${defaultValue} (${typeof
+            //     defaultValue})`) — template 1 VERBATIM.
+            log_warn(&format!(
+                "[ZenMods]: Setting default value for {} to {} ({})",
+                pref.property,
+                pref.default_value.display(),
+                pref.default_value.type_of()
+            ));
+
+            // JS: if (typeof defaultValue !== "boolean" &&
+            //     typeof defaultValue !== "string" &&
+            //     typeof defaultValue !== "number") { ... continue; }
+            if !matches!(
+                pref.default_value,
+                PrefDefault::Bool(_) | PrefDefault::Str(_) | PrefDefault::Num(_)
+            ) {
+                // JS: console.warn(`[ZenMods]: Warning, invalid data
+                //     type received (${typeof defaultValue}),
+                //     skipping.`); — template 2 VERBATIM.
+                log_warn(&format!(
+                    "[ZenMods]: Warning, invalid data type received ({}), skipping.",
+                    pref.default_value.type_of()
+                ));
+                continue;
+            }
+
+            // JS: setProperty(property, typeof defaultValue ===
+            //     "boolean" ? defaultValue : defaultValue.toString());
+            match (is_checkbox, &pref.default_value) {
+                (true, PrefDefault::Bool(value)) => set_bool_pref(&pref.property, *value),
+                // JS: the boolean .toString() «true»/«false» rides
+                // the string leg (the boundary coerces — the Display
+                // matches; probe P2.13).
+                (false, PrefDefault::Bool(value)) => {
+                    set_string_pref(&pref.property, value.to_string());
+                }
+                // JS: the TEXT value — the .toString() identity for
+                // strings, the f64 Display for numbers. For a
+                // checkbox type the ORIGINAL reaches the boundary
+                // with setBoolPref (the P2.12 oracle); the typed
+                // seam routes the TEXT to the string leg (the
+                // DIVERGENCE RECORDED in the fn doc).
+                (_, PrefDefault::Str(value)) => set_string_pref(&pref.property, value.clone()),
+                (_, PrefDefault::Num(value)) => {
+                    set_string_pref(&pref.property, value.to_string());
+                }
+                // The :135 undefined guard + the validity guard
+                // above filtered these domains — the arm keeps the
+                // match exhaustive without a panic (the lib
+                // discipline).
+                (_, PrefDefault::Undefined) | (_, PrefDefault::Other(..)) => {}
+            }
+        }
+    }
 }
