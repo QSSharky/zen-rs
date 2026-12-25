@@ -57,6 +57,12 @@
 //! `contextChangeContainerTab` :3253). Original:
 //! `src/zen/spaces/ZenSpaceManager.mjs`
 //! (:1750-1763, :3253-3265).
+//!
+//! B221 extended the file with the gate pair (the pref-gated
+//! post-load initialization and the cached availability predicate —
+//! `#afterLoadInit` :226 and `get shouldHaveWorkspaces` :759).
+//! Original: `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:226-238, :759-772).
 
 use super::Workspace;
 
@@ -3671,4 +3677,112 @@ pub fn context_change_container_tab(
     // JS: workspace undefined -> TypeError on :3263 — the port is
     // TOTAL (no panic; the documented divergence — the assign/save
     // legs NEVER run, probe C4b/C4c).
+}
+
+/// Clean-room `#afterLoadInit()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:226-238` (Q2636 — B221,
+/// the gate pair half). The post-load initialization: (1) the
+/// context-menu delegate FIRST, UNCONDITIONAL (:227 — the B219 port
+/// `initialize_workspace_tab_context_menus` is the host-side wiring
+/// target); (2) the THREE-operand `&&` gate (:230-234 —
+/// `Services.prefs.getBoolPref("zen.workspaces.swipe-actions",
+/// false)` — the name and the default VERBATIM, the pref seam takes
+/// (name, default) — the kbs/shortcuts.rs conflicts_enabled
+/// precedent; `this.workspaceEnabled` and `!this.isPrivateWindow`
+/// are host-input bools — the B308 host-state precedent); (3) under
+/// the gate: the private-field write `this._swipeManager =
+/// new ZenSpacesSwipe()` (:235 — the construct leg; the FFI
+/// construction is host-side) THEN `this.initializeWorkspaceNavigation()`
+/// (:236 — the delegate leg; ORDER: construct BEFORE navigate). The
+/// :229 comment «Non UI related initializations» marks the gated
+/// block. QUIRKS (recorded, NOT fixed): the menus call is
+/// UNCONDITIONAL regardless of the gate (probe A8); the gate
+/// short-circuits per operand (probes A2/A4/A5); the pref seam runs
+/// ONCE (probe A6). Probe b221_probe.js P1 (A1-A8).
+pub fn after_load_init(
+    initialize_context_menus: impl FnOnce(),
+    get_bool_pref: impl FnOnce(&str, bool) -> bool,
+    workspace_enabled: bool,
+    is_private_window: bool,
+    construct_swipe_manager: impl FnOnce(),
+    initialize_workspace_navigation: impl FnOnce(),
+) {
+    // JS :227 — this.#initializeWorkspaceTabContextMenus(); —
+    // FIRST, unconditional (probe A1/A8).
+    initialize_context_menus();
+    // JS :230-234 — the THREE-operand `&&` gate: pref &&
+    // workspaceEnabled && !isPrivateWindow (short-circuit per
+    // operand — probes A2/A4/A5; the pref name + default VERBATIM —
+    // probe A6).
+    if get_bool_pref("zen.workspaces.swipe-actions", false)
+        && workspace_enabled
+        && !is_private_window
+    {
+        // JS :235 — this._swipeManager = new ZenSpacesSwipe(); —
+        // the private-field write; the FFI construction is host-side
+        // (probe A3).
+        construct_swipe_manager();
+        // JS :236 — this.initializeWorkspaceNavigation(); — the
+        // delegate; ORDER: construct BEFORE navigate (probe A3).
+        initialize_workspace_navigation();
+    }
+}
+
+/// Clean-room `get shouldHaveWorkspaces()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:759-772` (Q2673 — B221,
+/// the gate pair half). The cached availability predicate: (1) the
+/// typeof-undefined cache gate (:760 — the cache-once; the holder
+/// `&mut Option<i64>` models the private field
+/// `_shouldHaveWorkspaces`, None = undefined — the save_workspace
+/// &mut caller-owned precedent); (2) on a cache MISS the
+/// QueryInterface chain (:761-763 — the chromeFlags FFI seam) +
+/// the bitmask computation (:764-766 —
+/// `chromeFlags & CHROME_TOOLBAR || chromeFlags & CHROME_MENUBAR`:
+/// the `||` of TWO bitwise `&` results — the truthy `a` wins,
+/// else `b`; the Ci constants are AMBIENT — the host supplies the
+/// flag values, no fabrication); (3) the return (:769-770 —
+/// `cached && !document.documentElement.hasAttribute("taskbartab")`:
+/// the `&&` SHORT-CIRCUITS — the attribute is read ONLY when the
+/// cache is truthy; the attribute name VERBATIM — the B115
+/// precedent). The cached value is a NUMBER (0 or a flag value) —
+/// the return FOLDS the number domain into the bool domain
+/// (RECORDED — observationally identical in boolean contexts —
+/// the B386 FOLDS precedent). QUIRKS (recorded, NOT fixed): the
+/// cache-once (probes S2/S7); the number-domain cache (probe S3);
+/// the attribute NOT read on a zero cache (probe S4); the
+/// menubar-only cache=2 is TRUTHY (probe S9). Probe b221_probe.js
+/// P2 (S1-S9).
+pub fn should_have_workspaces(
+    cached: &mut Option<i64>,
+    chrome_flags_leg: impl FnOnce() -> i64,
+    toolbar_flag: i64,
+    menubar_flag: i64,
+    has_attribute: impl FnOnce(&str) -> bool,
+) -> bool {
+    // JS :760 — if (typeof this._shouldHaveWorkspaces ===
+    //   "undefined") { — the cache-once gate (probe S1/S2).
+    if cached.is_none() {
+        // JS :761-763 — window.docShell.treeOwner.QueryInterface(...).
+        //   getInterface(...).chromeFlags — the FFI seam.
+        let chrome_flags = chrome_flags_leg();
+        // JS :764-766 — chromeFlags & CHROME_TOOLBAR ||
+        //   chromeFlags & CHROME_MENUBAR — the `||` of TWO bitwise
+        //   `&` results: the truthy `toolbar_hit` wins, else
+        //   `menubar_hit` (probe S3; the Ci constants are
+        //   host-supplied — ambient, no fabrication).
+        let toolbar_hit = chrome_flags & toolbar_flag;
+        let menubar_hit = chrome_flags & menubar_flag;
+        *cached = Some(if toolbar_hit != 0 {
+            toolbar_hit
+        } else {
+            menubar_hit
+        });
+    }
+    // JS :769-770 — this._shouldHaveWorkspaces &&
+    //   !document.documentElement.hasAttribute("taskbartab") — the
+    //   `&&` short-circuit: the attribute is read ONLY when the
+    //   cache is truthy (probe S4); the attribute name VERBATIM
+    //   (probe S5); the number-domain FOLD into bool (RECORDED —
+    //   probes S1/S9).
+    cached.unwrap_or(0) != 0 && !has_attribute("taskbartab")
 }
