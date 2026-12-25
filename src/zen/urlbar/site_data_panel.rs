@@ -41,6 +41,12 @@
 //! `handle_event` is the NEXT carrier of the colliding canonical name —
 //! NOT flat re-exported (the mod.rs NOTE; the B148 folders precedent);
 //! `get_permission_state_label_id` is new and flat.
+//!
+//! B214 adds the state-judgment pair (same module — `#setAddonsOverflow`
+//! :360 and `get #currentPageIsBookmarked` :369, queue Q3061/Q3062):
+//! both read DOM state and render a judgment — the exclusive overflow
+//! flag (the strict-420 threshold) and the optional-chaining undefined
+//! domain (None is NOT the same as Some(false)).
 
 /// Clean-room port: the copy-URL eligibility predicate
 /// (`#canCopyUrl(uri)`, `src/zen/urlbar/ZenSiteDataPanel.sys.mjs:430-436`,
@@ -416,4 +422,49 @@ pub fn handle_event(
         popup_showing_leg();
     }
     // NO default arm — an unknown type: silent fall-through (no-op).
+}
+
+/// Clean-room `#setAddonsOverflow()` — original
+/// `ZenSiteDataPanel.sys.mjs:360-367` (Q3061 — B214). The overflow-flag
+/// judgment: the original reads the addons row height through the :361
+/// getElementById lookup (host-side; the port receives the height as a
+/// FACT) and sets/removes the «overflowing» attribute. QUIRK: the
+/// threshold 420 VERBATIM with STRICT > (:362 — a boundary height of
+/// exactly 420 goes to the REMOVE branch); the attribute value «true»
+/// is a STRING (:363); the two branches are EXCLUSIVE (if/else). Legs:
+/// setAttribute -> leg 1, removeAttribute -> leg 2. Probe
+/// b214_probe.js P1.
+pub fn set_addons_overflow(
+    height: f64,
+    set_overflowing_leg: impl FnOnce(),
+    remove_overflowing_leg: impl FnOnce(),
+) {
+    // JS :362 — if (addons.getBoundingClientRect().height > 420)
+    // (the 420 threshold VERBATIM — Rust needs the float literal for
+    // the f64 comparison; the media > 0.0 precedent)
+    if height > 420.0 {
+        // :363 — addons.setAttribute("overflowing", "true");
+        set_overflowing_leg();
+    } else {
+        // :365 — addons.removeAttribute("overflowing");
+        remove_overflowing_leg();
+    }
+}
+
+/// Clean-room `get #currentPageIsBookmarked()` — original
+/// `ZenSiteDataPanel.sys.mjs:369-373` (Q3062 — B214). The bookmarked
+/// getter: the optional chaining `star?.hasAttribute("starred")` (:372)
+/// — the port receives star-existence + the starred fact and returns
+/// Option<bool>: star ABSENT -> None (the JS undefined — the chaining
+/// short-circuit); star present -> Some(bool). QUIRK: the undefined
+/// domain is NOT the false domain — the port distinguishes (None vs
+/// Some(false)). The :370-371 comment («A hacky way to check if the
+/// current page is bookmarked, but it works for our purposes»)
+/// recorded. Probe b214_probe.js P2.
+pub fn current_page_is_bookmarked(star_exists: bool, has_starred: bool) -> Option<bool> {
+    // JS :372 — this.window.BookmarkingUI.star?.hasAttribute("starred")
+    if !star_exists {
+        return None; // optional-chaining short-circuit -> undefined
+    }
+    Some(has_starred)
 }
