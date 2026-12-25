@@ -28,6 +28,12 @@
 //! Original: `src/zen/spaces/ZenSpaceManager.mjs`
 //! (:2295-2301, :2813-2820). The canonical `fire_space_uiupdate`
 //! carries the precheck tokenizer's collapsed UI+Update token.
+//!
+//! B217 extended the file with the tab-list pair (the unconditional
+//! push with the glance branch and the exclude filter —
+//! `#pushTabAndGlance` :3538 and `getTabsToExclude` :3427).
+//! Original: `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:3427-3439, :3538-3546).
 
 use super::Workspace;
 
@@ -3325,4 +3331,76 @@ pub fn reset_essentials_position(
         // JS :2299 — container.style.removeProperty("transform");
         remove_transform_leg(container, "transform");
     }
+}
+
+/// Clean-room `#pushTabAndGlance()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:3538-3546` (Q2781 — B217,
+/// the tab-list pair half). The tab-list push: the tab goes in
+/// FIRST unconditionally (:3539), then — if the tab HAS the
+/// VERBATIM «glance-id» attribute (:3540) — the glance element
+/// found by the VERBATIM selector «.tabbrowser-tab[glance-id]»
+/// (:3541) is pushed too, but only when found (:3542 — the
+/// querySelector null-guard). The `tabs` list is caller-owned and
+/// MUTATED in place (JS `tabs.push` — the &mut Vec seam); the
+/// glance may EQUAL the tab handle (probe T7 — the JS pushes the
+/// querySelector answer as-is, no dedup). Probe b217_probe.js P1.
+pub fn push_tab_and_glance(
+    tabs: &mut Vec<u64>,
+    tab: u64,
+    has_glance_id_leg: impl FnOnce(u64, &str) -> bool,
+    query_glance_leg: impl FnOnce(u64, &str) -> Option<u64>,
+) {
+    // JS :3539 — tabs.push(tab);
+    tabs.push(tab);
+    // JS :3540 — if (tab.hasAttribute("glance-id")) {
+    if has_glance_id_leg(tab, "glance-id") {
+        // JS :3541 — const glance = tab.querySelector(
+        //   ".tabbrowser-tab[glance-id]");
+        let glance = query_glance_leg(tab, ".tabbrowser-tab[glance-id]");
+        // JS :3542 — if (glance) {
+        if let Some(glance) = glance {
+            // JS :3543 — tabs.push(glance);
+            tabs.push(glance);
+        }
+    }
+}
+
+/// Clean-room `getTabsToExclude()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:3427-3439` (Q2776 — B217,
+/// the tab-list pair half). The exclude filter: read the two
+/// VERBATIM attributes of aTab — «zen-workspace-id» (:3428, the
+/// NULL passthrough — getAttribute answers null and there is NO
+/// fallback) and «usercontextid» (:3429, the «0» fallback — the
+/// ?? operator; the fallbacks are ASYMMETRIC) — then filter the
+/// caller-owned tab list: a tab stays when `!_shouldShowTab(tab,
+/// tabWorkspaceId, containerId)` (:3432-3436 — the workspaceCache
+/// 4th argument rides the should_show_leg closure) AND
+/// `!tab.hasAttribute("zen-empty-tab")` (:3437). Probe b217_probe.js
+/// P2.
+pub fn get_tabs_to_exclude(
+    a_tab: u64,
+    get_attribute_leg: impl Fn(u64, &str) -> Option<String>,
+    tabs: &[u64],
+    should_show_leg: impl Fn(u64, Option<&str>, &str) -> bool,
+    is_empty_tab_leg: impl Fn(u64) -> bool,
+) -> Vec<u64> {
+    // JS :3428 — const tabWorkspaceId = aTab.getAttribute(
+    //   "zen-workspace-id");
+    let tab_workspace_id = get_attribute_leg(a_tab, "zen-workspace-id");
+    // JS :3429 — const containerId = aTab.getAttribute(
+    //   "usercontextid") ?? "0";
+    let container_id = get_attribute_leg(a_tab, "usercontextid").unwrap_or_else(|| "0".to_string());
+    // JS :3430-3438 — return gBrowser.tabs.filter(
+    //   tab => !this._shouldShowTab(...) &&
+    //     !tab.hasAttribute("zen-empty-tab"));
+    tabs.iter()
+        .copied()
+        .filter(|tab| {
+            // JS :3432-3436 — !this._shouldShowTab(
+            //   tab, tabWorkspaceId, containerId, this._workspaceCache)
+            !should_show_leg(*tab, tab_workspace_id.as_deref(), &container_id)
+                // JS :3437 — && !tab.hasAttribute("zen-empty-tab")
+                && !is_empty_tab_leg(*tab)
+        })
+        .collect()
 }
