@@ -11108,6 +11108,54 @@ E0308/E0597 на wire-файле — рабочая разведка до гей
 Слайс завершён: tokens css value — ОДНА ячейка; остаток — СЕМЬ
 файлов / ~10 строк (указатель батча 197).
 
+## Срез 170 (INTEGRATION-197): ZenWindowDragParent.sys.mjs — window_drag_parent (ОДНА wired-строка / внутренний witness)
+
+План продолжается после b196. Лидер указателя-197 —
+ZenWindowDragParent Q3213 isSnapped (:48-53, размер 6): порт
+parent.rs :36 (ранний actor-эра порт; сосед семьи window_drag —
+window_drag_child / ZenWindowDragChild.sys.mjs, INTEGRATION-192).
+Решение witness-дисциплины: dedicate-бина в tests/ НЕТ —
+witness есть пара порт-ВНУТРЕННИХ actor_tests (ДВЕ положительные
+ноги); интеграционные батчи новых бинов НЕ создают (dedicated-бин
+— артефакт порт-эры, родословная B3xx).
+
+Ячейка — ЧИСТЫЙ ПОРТ: сравнение windowState и tiled-атрибут едут
+через HOST-шов как поля (win_state + is_tiled), wire ног не
+имеет — результат несёт snapped-бул (win_state == 1 ИЛИ is_tiled).
+НАБЛЮДЕНИЕ записано НЕ починено (порт-эра, src/zen/ вне
+интеграционных правок): комментарий receive_message порта
+метит win_state 1 как STATE_FULLSCREEN, тогда как внутренний
+is_snapped-тест метит ту же константу как maximized-ногу —
+метки расходятся, рантайм-поведение — своё у порта; негативная
+нога (свободное окно) пинится ТОЛЬКО трейсом.
+
+ТРИ трейса hand-written (ПО ОДНОМУ на ногу: free / maximized /
+tiled). Wire — НОВЫЙ файл wirings/window_drag_parent.rs (ОДНА
+wire-функция + ДВА хелпера: f_bool и f_i32 — ВСЕ дубли
+домашних имён; тело f_i32 — from_value + expect, прецедент
+folders/library, без кастов) + реестр 1276 -> 1277 named-арм.
+
+Показатели: трассы 4735 -> 4738 (+3); харнес — 2/2: 4738/4738,
+все ТРИ новых сценария MATCH; witness — 2/2 (порт-внутренние
+actor_tests — ДВЕ положительные ноги); cp 131.30% -> 131.34%
+(3487/2655: ОДНА новая wire уникальна, хелперы — дубли);
+inventory «4145 -> 4148 occurrences (3598 unique)»; очередь
+регенерирована audit, md5 сменился: 91e4d73a -> 82954561; DONE
+остаётся 1469, NS — 1364 (состав тот же); остаток 1217.
+
+Батч без кодовых правок (wire собрался с ПЕРВОЙ попытки —
+целевой прогон, первая компиляция, ноль ошибок); гейты 6/6
+сразу (check 120 / clippy 192 (футер авторитетен) / eq_op 2);
+dup — ПОСЛЕДНЯЯ доковая проверка (урок b195): standalone-строки
+пре-сверены grep-ом до прогона, инцидентов ноль. Полный прогон
+сьёта б197 подтвердил те же числа: 11970 тестов при нуле
+провалов, 1432 бина — ТРИ новых файла трейсов суть данные
+(сценарии, не функции); число бинов не изменилось.
+
+Слайс завершён: window_drag_parent is_snapped — ОДНА ячейка;
+остаток — ЧЕТЫРЕ файла / 4 строки (пересчёт; указатель батча
+198).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -15206,6 +15254,9 @@ E0308/E0597 на wire-файле — рабочая разведка до гей
 | window_drag_is_selectable_text_null_short_circuit | window_drag_is_selectable_text | hand-fixture | match |
 | window_drag_is_selectable_text_text_true | window_drag_is_selectable_text | hand-fixture | match |
 | window_drag_is_selectable_text_zero_handle | window_drag_is_selectable_text | hand-fixture | match |
+| window_drag_parent_is_snapped_free_leg | window_drag_parent_is_snapped | hand-fixture | match |
+| window_drag_parent_is_snapped_maximized_leg | window_drag_parent_is_snapped | hand-fixture | match |
+| window_drag_parent_is_snapped_tiled_leg | window_drag_parent_is_snapped | hand-fixture | match |
 | window_drag_screen_point_basic_scale | window_drag_screen_point | hand-fixture | match |
 | window_drag_screen_point_dpr_zero | window_drag_screen_point | hand-fixture | match |
 | window_drag_screen_point_fractional_dpr | window_drag_screen_point | hand-fixture | match |
@@ -15846,4 +15897,4 @@ E0308/E0597 на wire-файле — рабочая разведка до гей
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4735; divergence 0; unsupported 0; total 4735
+summary: match 4738; divergence 0; unsupported 0; total 4738

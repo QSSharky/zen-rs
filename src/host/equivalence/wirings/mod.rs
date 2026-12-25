@@ -67,6 +67,7 @@ mod vertical_tabs;
 mod welcome;
 mod widget;
 mod window_drag_child;
+mod window_drag_parent;
 mod window_sync;
 mod zap_bar;
 mod zap_dissolve;
@@ -694,6 +695,7 @@ pub(super) use widget::{
 pub(super) use window_drag_child::{
     wire_window_drag_is_selectable_text, wire_window_drag_screen_point,
 };
+pub(super) use window_drag_parent::wire_window_drag_parent_is_snapped;
 pub(super) use window_sync::{
     wire_window_sync_add_sync_handler, wire_window_sync_browser_windows_list,
     wire_window_sync_delegate_generic_sync_event, wire_window_sync_enqueue_swap,

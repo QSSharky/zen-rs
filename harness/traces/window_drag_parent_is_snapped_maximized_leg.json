@@ -1,0 +1,17 @@
+{
+    "scenario": "window_drag_parent_is_snapped_maximized_leg",
+    "port": "window_drag_parent_is_snapped",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragParent.sys.mjs:48-53 (Q3213 -- #isSnapped: the MAXIMIZED leg -- win.windowState === win.STATE_MAXIMIZED short-circuits the OR before the tiled attribute is read (:49-51). The port-era internal test labels win_state 1 as the maximized leg (OBSERVATION recorded NOT fixed: the port's receive_message comment labels the same constant STATE_FULLSCREEN -- src/zen/ is outside the integration edits). Rust port rewritten-rust/src/zen/window_drag/actors/parent.rs is_snapped (:36). Cell: window_drag_parent_is_snapped_maximized_leg -- win_state 1, is_tiled false: NO seam legs (the PURE port); result {\"snapped\": true}. Witness: the port-INTERNAL actor_tests (test_parent_is_snapped_maximized -- the integration batches create NO new bins).",
+    "facts": {},
+    "call": {
+        "win_state": 1,
+        "is_tiled": false
+    },
+    "expected": {
+        "result": {
+            "snapped": true
+        },
+        "legs": []
+    }
+}

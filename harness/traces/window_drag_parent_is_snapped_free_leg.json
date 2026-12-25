@@ -1,0 +1,17 @@
+{
+    "scenario": "window_drag_parent_is_snapped_free_leg",
+    "port": "window_drag_parent_is_snapped",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragParent.sys.mjs:48-53 (Q3213 -- #isSnapped: the FREE leg -- neither the windowState comparison nor the tiled attribute holds, so the OR answers FALSE. The port-era internal tests carry the TWO POSITIVE legs; THIS negative leg is pinned by the trace only. OBSERVATION recorded NOT fixed (port era -- src/zen/ is outside the integration edits): the port's receive_message comment labels win_state 1 as STATE_FULLSCREEN while the internal is_snapped tests label the same constant as the maximized leg -- the labels disagree, the runtime behaviour is the port's own. Rust port rewritten-rust/src/zen/window_drag/actors/parent.rs is_snapped (:36 -- the early actor-era port). Cell: window_drag_parent_is_snapped_free_leg -- win_state 0, is_tiled false: NO seam legs (the PURE port); result {\"snapped\": false}.",
+    "facts": {},
+    "call": {
+        "win_state": 0,
+        "is_tiled": false
+    },
+    "expected": {
+        "result": {
+            "snapped": false
+        },
+        "legs": []
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "scenario": "window_drag_parent_is_snapped_tiled_leg",
+    "port": "window_drag_parent_is_snapped",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/window-drag/actors/ZenWindowDragParent.sys.mjs:48-53 (Q3213 -- #isSnapped: the TILED leg -- the windowState comparison fails and the tiled attribute carries the OR (:51-52 -- the attribute is kept in sync with the widget by AppWindow, the same way sizemode is). Rust port rewritten-rust/src/zen/window_drag/actors/parent.rs is_snapped (:36 -- is_tiled rides the seam as the bool; the attribute check is the HOST's work). Cell: window_drag_parent_is_snapped_tiled_leg -- win_state 0, is_tiled true: NO seam legs (the PURE port); result {\"snapped\": true}. Witness: the port-INTERNAL actor_tests (test_parent_is_snapped_tiled -- the integration batches create NO new bins).",
+    "facts": {},
+    "call": {
+        "win_state": 0,
+        "is_tiled": true
+    },
+    "expected": {
+        "result": {
+            "snapped": true
+        },
+        "legs": []
+    }
+}

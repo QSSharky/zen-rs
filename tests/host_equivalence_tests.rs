@@ -1653,11 +1653,33 @@ fn recorded_traces_all_match() {
     // bin IS the contract table; the purity/independence
     // probes stay witness-only). TOTAL 6 checks. Every
     // scenario MATCHES the pinned observable.
+    // INTEGRATION-197: the WINDOW-DRAG PARENT family -- ONE
+    // wired queue row over ZenWindowDragParent.sys.mjs
+    // (isSnapped Q3213 :48-53 -- parent.rs :36, the early
+    // actor-era port; the witness is the port-INTERNAL
+    // actor_tests pair -- the integration batches create NO
+    // new bins: the dedicated bins are port-era artifacts,
+    // B3xx lineage). The cell is the PURE port shape: the
+    // windowState comparison and the tiled attribute ride the
+    // HOST seam as fields (win_state + is_tiled), so the wire
+    // has NO legs -- the result carries the snapped bool
+    // (win_state == 1 OR is_tiled). OBSERVATION recorded NOT
+    // fixed (port era, src/zen/ is outside the integration
+    // edits): the port's receive_message comment labels
+    // win_state 1 as STATE_FULLSCREEN while the internal
+    // is_snapped tests label the same constant as the
+    // maximized leg -- the labels disagree, the runtime
+    // behaviour is the port's own; the negative leg rides the
+    // trace only (the internal tests carry the TWO positive
+    // legs). THREE traces hand-written (ONE per leg);
+    // witness -- the port-INTERNAL actor_tests (2 tests --
+    // the TWO positive legs). TOTAL 3 checks. Every scenario
+    // MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4735,
-        "the recorded slice covers four thousand seven hundred thirty-five scenarios"
+        4738,
+        "the recorded slice covers four thousand seven hundred thirty-eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1680,7 +1702,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4735; divergence 0; unsupported 0; total 4735"),
+        report.contains("summary: match 4738; divergence 0; unsupported 0; total 4738"),
         "the summary counts: {report}"
     );
     for spec in &specs {
