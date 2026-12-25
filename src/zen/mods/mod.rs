@@ -11,6 +11,7 @@ pub mod marketplace_parent;
 pub mod ops;
 pub mod stylesheet;
 pub mod tests;
+pub mod timers;
 
 pub use lib::{
     compare_versions, compose_mod_api_url, get_stylesheet_path_for_mod, handle_disable_mods,
@@ -89,3 +90,17 @@ pub use stylesheet::{
     insert_stylesheet, mods_backend, read_stylesheet, rebuild_mods_stylesheet, write_stylesheet,
     ModPrefsEntry, StylesheetModInput,
 };
+// NOTE — B206: the «timer factories» family (Q2017 throttle :383 /
+// Q2018 debounce :396 — ZenMods.mjs closure-factory methods) lives
+// in the NEW timers.rs family module. BOTH names are NON-FLAT (no
+// mods-level re-export): `throttle`'s canonical name is SHARED —
+// the actions.rs ZenCommonActions::throttle MOCK METHOD (the Q0741
+// stand-in, «// Mocked»-marked) + the Q0741 original row
+// (ZenCommonUtils.mjs:200 — a TRAILING-edge body under the NAME,
+// stays NOT_STARTED) — the B242/twins spirit keeps an ambiguous
+// canonical module-scoped; `debounce` carries no twin, but the PAIR
+// rides one family scope for symmetry (the decision recorded in the
+// timers.rs module doc). The marketplace `debounce_handler` seam
+// (:508, wired :1042 with DEBOUNCE_DELAY_MS=500) stays AS-IS —
+// wiring to this port is a future integration phase (B242 form).
+// Full paths: zen::mods::timers::throttle / ::debounce.
