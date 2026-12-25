@@ -11000,12 +11000,60 @@ f62a2c5e; DONE 1469 / NS 1364 — состав прежний; остаток 12
 совпадение): перенос строки оставил standalone «named-арм.» —
 таковая уже стояла в Срезе эпохи b186 (строка 10548). Правка —
 только перенос строк (числа реестра встали в одну строку); dup
-ВТОРОЙ прогон 0. Полный сьёт — числа те же, что у b193: 11970
-тестов / 0 провалов при 1432 бинах (трейсы суть данные —
-сценарии, НЕ функции; бинов не прибавилось).
+ВТОРОЙ прогон 0. Сьёт б194 повторил планку b193 — 11970
+тестов, ноль провалов, 1432 бина; трейсы суть данные, а не
+функции, число бинов прежнее.
 
 Слайс завершён: progress bar — ДВЕ ячейки; остаток — ДЕВЯТЬ
 файлов / ~12 строк (указатель батча 195).
+
+## Срез 168 (INTEGRATION-195): ZenSpacesSwipe.mjs — spaces_swipe (ОДНА DONE-строка / dedicate-бин)
+
+План продолжается после b194: каталог остатка — 9 файлов /
+~12 строк. Выбор — ZenSpacesSwipe Q2794 applySwipeThreshold
+(:62-71, размер 10): ЕДИНСТВЕННАЯ DONE-строка файла; остальные
+ТРИНАДЦАТЬ строк (Q2795-Q2807) — NOT_STARTED (скоуп порт-фазы,
+вне эквивалентности). Порт — spaces_swipe.rs :56 (B361);
+dedicate-бин zen_spaces_swipe_apply_swipe_threshold_tests (9
+тестов).
+
+Ячейка — форма ЧИСТОГО ПОРТА: сравнение addingSpace (:63-64 —
+#swipeState.action против ACTIONS.ADD_SPACE) едет через HOST-
+шов как bool, поэтому wire не имеет ног — результат несёт пару
+чисел константного набора (add-space нога 0.8 + 0.0, base нога
+0.25 + 0.5; литералы VERBATIM, точные двоичные дроби — проба
+S7). QUIRK записан НЕ починен: else-нога покрывает ВСЕ actions
+кроме add (сегодня единственный сосед LIBRARY, завтра — любая
+новая).
+
+ДВА трейса hand-written (ПО ОДНОМУ на ногу; ноги пусты — чистый
+порт). Wire — НОВЫЙ файл wirings/spaces_swipe.rs (ОДНА
+wire-функция + ОДИН хелпер f_bool — дубль домашнего имени);
+реестр 1274 -> 1275 named-арм.
+
+Показатели: трассы 4727 -> 4729 (+2); реестр 1275; харнес 2/2
+(4729/4729 — оба ДВУХ новых MATCH); witness 9/9; cp 131.22% ->
+131.26% (3485/2655 — ОДНА wire уникальна; хелпер — дубль);
+inventory «4140 -> 4142 occurrences (3596 unique)»; очередь
+регенерирована audit: md5 f62a2c5e -> 68539de6; DONE 1469 /
+NS 1364 — состав прежний; остаток 1217.
+
+Батч снова без кодовых правок: quick и проверочные сетки
+сошлись с первого захода (check 120 / clippy 192 (футер
+авторитетен) / eq_op 2). ИНЦИДЕНТ ОДИН — доковый, унаследованный
+от b194: dup-гейт ПЕРВЫЙ прогон b195 дал 2 md-line коллизии —
+перенос строк инцидентной правки b194 (выполненной ПОСЛЕ его
+dup-прогона) оставил хвост сьётной фразы Срез-167 дословно
+равным хвосту Срез-166; правка — переформулировка хвоста
+Срез-167, dup ВТОРОЙ прогон 0. Урок записан в wiki: любая
+доковая правка после dup-прогона аннулирует его результат —
+dup обязан быть последней доковой проверкой батча. Сьёт-
+прогон б195 подтвердил прежнюю планку: 11970 тестов, ноль
+провалов, 1432 бина — трейсы суть данные, а не функции; число
+бинов прежнее.
+
+Слайс завершён: spaces swipe — ОДНА ячейка; остаток — ВОСЕМЬ
+файлов / ~11 строк (указатель батча 196).
 
 ## Таблица отчёта (порядок — load_traces сортировка)
 
@@ -14378,6 +14426,8 @@ f62a2c5e; DONE 1469 / NS 1364 — состав прежний; остаток 12
 | spaces_srgb_to_linear_128 | srgb_to_linear | oracle | match |
 | spaces_srgb_to_linear_255 | srgb_to_linear | oracle | match |
 | spaces_srgb_to_linear_zero | srgb_to_linear | oracle | match |
+| spaces_swipe_apply_threshold_add_leg | spaces_swipe_apply_threshold | hand-fixture | match |
+| spaces_swipe_apply_threshold_base_leg | spaces_swipe_apply_threshold | hand-fixture | match |
 | spaces_themed_colors_copy | themed_colors | hand-fixture | match |
 | spaces_title_colors_black | title_colors | hand-fixture | match |
 | spaces_title_colors_orange | title_colors | hand-fixture | match |
@@ -15737,4 +15787,4 @@ f62a2c5e; DONE 1469 / NS 1364 — состав прежний; остаток 12
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4727; divergence 0; unsupported 0; total 4727
+summary: match 4729; divergence 0; unsupported 0; total 4729

@@ -1,0 +1,17 @@
+{
+    "scenario": "spaces_swipe_apply_threshold_base_leg",
+    "port": "spaces_swipe_apply_threshold",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenSpacesSwipe.mjs:62-71 (Q2794 -- #applySwipeThreshold: the BASE leg (the ternary else, :66-67/:69-70) writes ZenSpacesSwipe.SUCCESS_THRESHOLD 0.25 + SUCCESS_VELOCITY_CONTRIBUTION 0.5 -- both literals VERBATIM (exact binary fractions, probe S7). QUIRK recorded NOT fixed: the else leg covers EVERY non-add action -- today the only other ACTIONS entry is LIBRARY, tomorrow any new action rides the base pair. Rust port rewritten-rust/src/zen/spaces/spaces_swipe.rs apply_swipe_threshold (:56 -- B361). Cell: spaces_swipe_apply_threshold_base_leg -- action_is_add_space false: NO seam legs (the PURE port); result {\"threshold\": 0.25, \"velocity_contribution\": 0.5}. Witness: zen_spaces_swipe_apply_swipe_threshold_tests (unit_base_leg; probe S2 + behavioral_else_leg_generic).",
+    "facts": {},
+    "call": {
+        "action_is_add_space": false
+    },
+    "expected": {
+        "result": {
+            "threshold": 0.25,
+            "velocity_contribution": 0.5
+        },
+        "legs": []
+    }
+}

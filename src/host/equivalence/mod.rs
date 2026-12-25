@@ -482,7 +482,8 @@ use wirings::{
     wire_spaces_section_rename_ids, wire_spaces_section_row_positions,
     wire_spaces_section_shift_cards, wire_spaces_section_space_of, wire_spaces_section_update_drag,
     wire_spaces_section_update_library_width, wire_spaces_section_update_scroll_borders,
-    wire_spaces_section_updated, wire_split_view_activate_split_view, wire_split_view_add_child,
+    wire_spaces_section_updated, wire_spaces_swipe_apply_threshold,
+    wire_split_view_activate_split_view, wire_split_view_add_child,
     wire_split_view_add_tab_to_split, wire_split_view_apply_grid_layout,
     wire_split_view_apply_grid_to_tabs, wire_split_view_calculate_drop_side,
     wire_split_view_calculate_hover_side, wire_split_view_calculate_layout_tree,
@@ -2303,6 +2304,7 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "essentials_promo_create" => wire_essentials_promo_create(spec),
         "progress_bar_on_state_change" => wire_progress_bar_on_state_change(spec),
         "progress_bar_on_location_change" => wire_progress_bar_on_location_change(spec),
+        "spaces_swipe_apply_threshold" => wire_spaces_swipe_apply_threshold(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

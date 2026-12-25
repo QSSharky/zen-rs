@@ -1611,11 +1611,28 @@ fn recorded_traces_all_match() {
     // (12 tests -- the bins ARE the contract table; the
     // purity/matrix/security probes stay witness-only). TOTAL
     // 6 checks. Every scenario MATCHES the pinned observable.
+    // INTEGRATION-195: the SPACES-SWIPE family -- ONE DONE
+    // queue row over ZenSpacesSwipe.mjs (applySwipeThreshold
+    // Q2794 :62-71 -- spaces_swipe.rs :56, the B361 port; the
+    // file's other THIRTEEN rows stay NOT_STARTED -- the port
+    // phase owns them). The cell is the PURE port shape: the
+    // addingSpace comparison (:63-64) rides the HOST seam as
+    // the bool, so the wire has NO legs -- the result carries
+    // the two constant-pair numbers (the add-space leg 0.8 +
+    // 0.0, the base leg 0.25 + 0.5; the literals VERBATIM,
+    // exact binary fractions). QUIRK recorded NOT fixed: the
+    // else leg covers EVERY non-add action (today only
+    // LIBRARY, tomorrow any new action). TWO traces
+    // hand-written (ONE per leg); witness -- the dedicated
+    // bin zen_spaces_swipe_apply_swipe_threshold_tests (9
+    // tests -- the bin IS the contract table; the
+    // purity/behavioral probes stay witness-only). TOTAL
+    // 2 checks. Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4727,
-        "the recorded slice covers four thousand seven hundred twenty-seven scenarios"
+        4729,
+        "the recorded slice covers four thousand seven hundred twenty-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1638,7 +1655,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4727; divergence 0; unsupported 0; total 4727"),
+        report.contains("summary: match 4729; divergence 0; unsupported 0; total 4729"),
         "the summary counts: {report}"
     );
     for spec in &specs {

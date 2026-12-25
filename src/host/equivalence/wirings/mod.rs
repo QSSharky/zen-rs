@@ -51,6 +51,7 @@ mod share_manager;
 mod space_creation;
 mod space_element;
 mod spaces;
+mod spaces_swipe;
 mod split_view;
 mod startup_delegates;
 mod sync;
@@ -584,6 +585,7 @@ pub(super) use spaces::{
     wire_toolbar_modified_base_raw, wire_toolbar_text_styles, wire_translucent_layer_alpha,
     wire_underlay, wire_window_alpha, wire_workspace_being_edited, wire_wrap,
 };
+pub(super) use spaces_swipe::wire_spaces_swipe_apply_threshold;
 pub(super) use split_view::{
     wire_split_view_activate_split_view, wire_split_view_add_child,
     wire_split_view_add_tab_to_split, wire_split_view_apply_grid_layout,
