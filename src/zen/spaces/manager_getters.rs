@@ -69,6 +69,12 @@
 //! `adoptTabIntoSpace` :1822 and `changeTabWorkspace` :3364).
 //! Original: `src/zen/spaces/ZenSpaceManager.mjs`
 //! (:1822-1839, :3364-3377).
+//!
+//! B223 extended the file with the scan pair (the session-restore
+//! fragment flush and the visible-tabs counter —
+//! `flushSessionRestoreFragments` :579 and `visibleTabsFound`
+//! :3032). Original: `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:579-596, :3032-3048).
 
 use super::Workspace;
 
@@ -3945,4 +3951,132 @@ pub fn change_tab_workspace(
     // JS:   workspaces.find(workspace => workspace.uuid === workspaceID));
     let found = workspaces.iter().find(|w| w.uuid == workspace_id).cloned();
     change_workspace(found);
+}
+
+/// Clean-room port: the session-restore fragment flush
+/// (`flushSessionRestoreFragments()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:579-596`, Q2661 — size 18):
+/// the guarded two-loop flush. The gate (:580-582) —
+/// `!this.#sessionRestoreFragments` returns early; the field is a
+/// Map (begin_session_restore_fragments creates `new Map()`), so an
+/// EMPTY map is TRUTHY and passes the gate — only null/undefined
+/// (pre-begin) fires it (the `Option` mirror: `None` = null,
+/// `Some(empty)` = the empty map; RECORDED). The holder mirror is
+/// `&mut Option<Vec<(u64, u64)>>` — the Map iteration order is the
+/// insertion order (`Vec` preserves it), and the key uniqueness is
+/// a host invariant (Map semantics; RECORDED). `mem::take` is the
+/// exact one-step model — the gate read and the reset (:591
+/// `this.#sessionRestoreFragments = null`) happen at entry rather
+/// than after the loop; UNOBSERVABLE: the borrow checker prevents
+/// any leg from reaching the holder during the call (the
+/// settle_adopted_tabs precedent). The loop (:584-590): the anchor
+/// leg mirrors the Q2663 port domain `Option<u64>` — a null anchor
+/// makes `insertBefore(fragment, null)` APPEND host-side (the Q2663
+/// doc); the `closest` leg takes the VERBATIM tag name
+/// `"zen-workspace"` (:586 — the B115 precedent). The accumulation
+/// (:583/:588) — a `Set` mirror: insertion order + dedup
+/// (`Vec` + `contains`; a repeated space is checked ONCE — probe
+/// F5; the order is a probe F6 witness). The second loop
+/// (:592-594) — `checkPinsExistence` per UNIQUE space. The final
+/// invalidation (:595) — `gBrowser.tabContainer._invalidateCachedTabs()`
+/// ambient chain, unconditional on the non-gated path (leg).
+pub fn flush_session_restore_fragments(
+    fragments: &mut Option<Vec<(u64, u64)>>,
+    session_restore_anchor: impl Fn(u64) -> Option<u64>,
+    insert_before: impl Fn(u64, u64, Option<u64>),
+    closest: impl Fn(u64, &str) -> Option<u64>,
+    check_pins_existence: impl Fn(u64),
+    invalidate_cached_tabs: impl FnOnce(),
+) {
+    // JS: if (!this.#sessionRestoreFragments) {
+    // — mem::take: the gate read and the :591 reset in ONE step
+    // (the settle_adopted_tabs precedent; unobservable — the
+    // borrow checker keeps the legs away from the holder).
+    let taken = std::mem::take(fragments);
+    let fragments = match taken {
+        // JS: the truthy map (or the empty map — TRUTHY too).
+        Some(fragments) => fragments,
+        // JS: return;
+        None => return,
+    };
+    // JS: const filledSpaces = new Set();
+    // — Set mirror: insertion order + dedup (probes F5/F6).
+    let mut filled_spaces: Vec<u64> = Vec::new();
+    // JS: for (const [container, fragment] of this.#sessionRestoreFragments) {
+    for (container, fragment) in fragments {
+        // JS: container.insertBefore(fragment, this.#sessionRestoreAnchor(container));
+        // — the anchor None -> insertBefore APPENDS (host-side,
+        // the Q2663 doc); the anchor is evaluated FIRST (the
+        // argument order).
+        let anchor = session_restore_anchor(container);
+        insert_before(container, fragment, anchor);
+        // JS: const spaceElement = container.closest("zen-workspace");
+        if let Some(space_element) = closest(container, "zen-workspace") {
+            // JS: if (spaceElement) {
+            // JS:   filledSpaces.add(spaceElement);
+            // JS: }
+            if !filled_spaces.contains(&space_element) {
+                filled_spaces.push(space_element);
+            }
+        }
+    }
+    // JS: this.#sessionRestoreFragments = null; — the mem::take at
+    // entry already reset the holder (precedent above).
+    // JS: for (const spaceElement of filledSpaces) {
+    for space_element in filled_spaces {
+        // JS: spaceElement.checkPinsExistence();
+        check_pins_existence(space_element);
+    }
+    // JS: gBrowser.tabContainer._invalidateCachedTabs();
+    invalidate_cached_tabs();
+}
+
+/// Clean-room port: the visible-tabs counter
+/// (`visibleTabsFound()` — the const arrow inside
+/// `updateShouldHideSeparator`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:3032-3048`, Q2760 — size
+/// 17): the children scan with the accumulator. The lambda closes
+/// over the `arrowScrollbox` method parameter — the port takes the
+/// children as the `&[u64]` input (the tabbox_children slice
+/// precedent; the wiring feeds `arrowScrollbox.children`). The
+/// conjunction (:3036-3038) — THREE conditions with the
+/// SHORT-CIRCUIT order preserved: the `hidden` attribute FIRST (a
+/// hidden child skips the `closing` read AND the `zen-empty-tab`
+/// read — probe V4), then `closing` (a closing child skips the
+/// `zen-empty-tab` read — probe V5), then the `zen-empty-tab`
+/// attribute; BOTH attribute names and the `count > 1` threshold
+/// live IN the port VERBATIM (:3041 — a single visible child does
+/// NOT trigger: count 1 is not > 1 — probe V2). The early return
+/// (:3043 — the `// Early return` comment) fires at the SECOND
+/// visible child; the remaining children are NOT read (probe V3/V8
+/// read-count witnesses). The `children` slice is a snapshot fed
+/// by the host (the live collection read happens at wiring time;
+/// RECORDED).
+pub fn visible_tabs_found(
+    children: &[u64],
+    has_attribute: impl Fn(u64, &str) -> bool,
+    is_closing: impl Fn(u64) -> bool,
+) -> bool {
+    // JS: let count = 0;
+    let mut count = 0u32;
+    // JS: for (const child of arrowScrollbox.children) {
+    for &child in children {
+        // JS: if (!child.hasAttribute("hidden") && !child.closing
+        // JS:   && !child.hasAttribute("zen-empty-tab")) {
+        if !has_attribute(child, "hidden")
+            && !is_closing(child)
+            && !has_attribute(child, "zen-empty-tab")
+        {
+            // JS: count++;
+            count += 1;
+            // JS: if (count > 1) {
+            if count > 1 {
+                // JS: // Early return
+                // JS: return true;
+                return true;
+            }
+        }
+    }
+    // JS: return false;
+    false
 }
