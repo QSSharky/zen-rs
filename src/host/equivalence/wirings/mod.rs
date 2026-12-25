@@ -30,6 +30,7 @@ mod little_window;
 mod live_folder;
 mod media_controller;
 mod migration_utils;
+mod mods_marketplace;
 mod parent_ops;
 mod pgo_training;
 mod pinned_tab_manager;
@@ -342,6 +343,11 @@ pub(super) use migration_utils::{
     wire_migration_utils_filter_arc_plan, wire_migration_utils_flatten_tabs,
     wire_migration_utils_normalize_url, wire_migration_utils_of_profile,
     wire_migration_utils_pairs, wire_migration_utils_space_theme_from_arc,
+};
+pub(super) use mods_marketplace::{
+    wire_marketplace_child_action_button, wire_marketplace_child_action_button_uninstall,
+    wire_marketplace_child_add_buttons, wire_marketplace_parent_mods_manager,
+    wire_marketplace_parent_update_child_processes,
 };
 pub(super) use parent_ops::{
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,

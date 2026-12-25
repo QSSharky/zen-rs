@@ -13106,6 +13106,77 @@ ZenSpacesSyncModel.sys.mjs (10) — черновой скан пересчиты
 (имена <=3 символов и метод-алиасы протекают); точный срез и
 выбор семьи — разведка батча 187.
 
+(батч INTEGRATION-187 от 2026-12-25; ZenModsMarketplaceChild.
+sys.mjs + ZenModsMarketplaceParent.sys.mjs — mods_marketplace):
+ПЯТЬ queue-строк — actionButton Q2044 (ZenModsMarketplaceChild.
+sys.mjs :43-45) + actionButtonUninstall Q2045 (:47-51) +
+addButtons Q2049 (:106-133) — marketplace_child.rs :29/:38/:57;
+modsManager Q2052 (ZenModsMarketplaceParent.sys.mjs :10-12) +
+updateChildProcesses Q2054 (:65-67) — marketplace_parent.rs
+:11/:30. Выбор семьи — точный скан разведки 187 (DONE-строки
+минус js_origin-файлы трейсов): остаток 16 файлов / ~39 строк
+(черновой скан b186 протекал на метод-алиасах и коротких именах);
+MODS-кластер — ЕДИНСТВЕННЫЙ, полностью покрытый witness-бинами
+(ПЯТЬ бинов / 36 тестов).
+
+Child-сторона — домен getElementById списком id-элементов
+(карриер ActionButton — ОДИН элемент, id ЕСТЬ наблюдаемое):
+ДВА exact-id finder-а (литералы VERBATIM; case-sensitive, БЕЗ
+trim) + композиция add_buttons (JS читает ОБА геттера ДО
+гарда — wire зеркалирует композицию; гард при ЛЮБОЙ
+отсутствующей кнопке -> None; shown-flag MIRROR витается от
+поля call «is_theme_installed»; скрытие error-message + ОБА
+click-listener флага — AddButtonsOutcome, DOM НЕ фабрикуется).
+Parent-сторона: mods_manager — FnOnce resolve-шов (gZenMods-
+карриер; РОВНО ОДИН раз; pass-through пин — ТРИ поля без
+изменений; pref-литерал zen.mods.updated-value-observer —
+31 символ); update_child_processes — литерал канала VERBATIM
+«ZenModsMarketplace:ModChanged» + однопольный payload (нога
+рендерит JS camel-форму modId — поле порта mod_id).
+
+Трейсы hand-written (ДЕВЕЯТЬ ячеек — ЧЕТЫРЕ finder + ТРИ
+add_buttons + ДВЕ parent); wire-код — НОВЫЙ файл
+wirings/mods_marketplace.rs (ПЯТЬ wire-функций + ДВА хелпера:
+f_elements — НОВОЕ уникальное имя; f_str — дубль домашнего
+имени) + реестр (mod/use/dispatch/ре-экспорт; реестр
+1245 -> 1250 named-арм). Особенности (записаны, НЕ починены):
+errorMessage читается ДО гарда, а classList.add("hidden")
+пишется ТОЛЬКО после него; themeId getAttribute +
+isThemeInstalled await — host-side; поле payload — camelCase
+modId на wire (порт — mod_id: наблюдаемая форма); marketplace.
+rs (gZenMarketplaceManager — zen-settings.js) — ИНОЙ домен, его
+zen_settings_* арма заняты (прецедент B242). Инциденты:
+ПЕРВЫЙ quick чист (check 120, clippy 192 (футер авторитетен),
+eq_op 2 — бейслайны НЕ дрейфуют); харнес 2/2 (4648/4648 — все
+9 новых MATCH); witness 36/36 (ПЯТЬ бинов); очередь
+регенерирована audit (md5 850d1182 -> 39c1b951: inventory
+«4082 -> 4089 occurrences (3566 unique)» — ПЯТЬ wire + ДВА
+хелпера — tool-managed; Q-строки не тронуты — прецеденты
+b184/b185/b186); cp 129.91% -> 130.13% (3455/2655); DONE 1469 /
+NS 1364 — без движений; остаток 1217 инвариантен; dup —
+отдельным вызовом ПОСЛЕ доков: чист (0); полный сьёт — нулевая дельта к
+b186 ожидается: 11970 тестов / 0 провалов при 1432 бинах
+(ДЕВЕЯТЬ новых файлов трейсов суть данные — сценарии, не
+функции; пул бинов инвариантен).
+
+Слайс подведён — ПЯТЬ портов в ДЕВЕЯТИ ячейках.
+
+СЛЕДУЮЩИМ батчем идёт INTEGRATION-188: продолжение плана
+консолидации непокрытых семей по точному скану b187 (остаток
+16 файлов / ~39 строк): следующие кандидаты — window-drag
+child (ZenWindowDragChild.sys.mjs — ПЯТЬ строк Q3200/Q3201/
+Q3202/Q3206/Q3210, ДВА бина: screen_point / is_selectable_text;
+порт window_drag/actors/child.rs), downloads-анимация
+(ZenDownloadAnimation.mjs — ПЯТЬ строк Q1013/Q1014/Q1015/
+Q1019/Q1020, ЧЕТЫРЕ бина: arc_animation_sequence /
+ease_in_out_quad / clean_box_animation_state /
+clean_box_animation; clean_arc_animation БЕЗ бина; порт
+downloads/download_animation.rs), toasts (ZenToasts.mjs — ЧЕТЫРЕ
+строки Q0776/Q0779/Q0781/Q0782, ТРИ бина: hide / clear_timer /
+toast_container; schedule_hide БЕЗ бина; порт
+common/toast_manager.rs); Q0828 ZenUpdates.mjs — намеренный
+остаток b186 (тело DOM НЕ портировано).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

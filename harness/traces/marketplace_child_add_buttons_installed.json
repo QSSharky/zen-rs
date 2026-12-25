@@ -1,0 +1,21 @@
+{
+    "scenario": "marketplace_child_add_buttons_installed",
+    "port": "marketplace_child_add_buttons",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/actors/ZenModsMarketplaceChild.sys.mjs:115-133 (Q2049 -- the INSTALLED branch: actionButtonUninstall.classList.remove(\"hidden\") + the click listener on BOTH buttons (handleModUninstallEvent / handleModInstallationEvent, both bound); the port models the effects as the AddButtonsOutcome flags -- NO DOM fabricated; the errorMessage classList write precedes the branch and the listeners ride after it). Rust port rewritten-rust/src/zen/mods/marketplace_child.rs add_buttons (:57). Cell: marketplace_child_add_buttons_installed -- is_theme_installed true: the UNINSTALL button shows (action_button_uninstall_shown true, action_button_shown false), the error message hides, BOTH click listeners requested; NO legs (the pure effect flags). Witness: zen_mods_add_buttons_tests.",
+    "facts": {},
+    "call": {
+        "elements": ["install-theme", "install-theme-uninstall"],
+        "is_theme_installed": true
+    },
+    "expected": {
+        "result": {
+            "error_message_hidden": true,
+            "action_button_shown": false,
+            "action_button_uninstall_shown": true,
+            "install_click_listener": true,
+            "uninstall_click_listener": true
+        },
+        "legs": []
+    }
+}

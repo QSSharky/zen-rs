@@ -1392,11 +1392,40 @@ fn recorded_traces_all_match() {
     // Q0828 target body (DOM/animation) is NOT modeled -- no
     // fabricated DOM. TOTAL 4 checks. Every scenario MATCHES the
     // pinned observable.
+    // INTEGRATION-187: the MODS-MARKETPLACE-ACTOR cluster -- FIVE
+    // queue rows over the TWO actor port files
+    // (ZenModsMarketplaceChild.sys.mjs actionButton Q2044 :43-45 +
+    // actionButtonUninstall Q2045 :47-51 + addButtons Q2049
+    // :106-133 -- marketplace_child.rs action_button :29 +
+    // action_button_uninstall :38 + add_buttons :57;
+    // ZenModsMarketplaceParent.sys.mjs modsManager Q2052 :10-12 +
+    // updateChildProcesses Q2054 :65-67 -- marketplace_parent.rs
+    // mods_manager :11 + update_child_processes :30). The child
+    // side is the getElementById domain modelled as the element-id
+    // list (the ActionButton carrier -- a SINGLE field, the id
+    // string IS the observable): TWO exact-id finders (the
+    // literals "install-theme" / "install-theme-uninstall" ride
+    // VERBATIM; case-sensitive, NO trim) + the add_buttons
+    // composition (the guard fires on EITHER missing button --
+    // None; the shown-flag MIRROR splits by the call field
+    // «is_theme_installed»; the error-message hide + BOTH
+    // click-listener flags ride the AddButtonsOutcome -- NO DOM
+    // fabricated). The parent side: mods_manager resolves the
+    // gZenMods carrier EXACTLY ONCE through the FnOnce seam (the
+    // pass-through pin -- the three fields ride back unchanged);
+    // update_child_processes dispatches the observed channel
+    // literal "ZenModsMarketplace:ModChanged" with the
+    // single-field payload (the leg renders the JS camelCase
+    // shape modId). NINE traces hand-written; witness -- the FIVE
+    // family bins (36 tests -- the bins ARE the contract table;
+    // the empty-list / exact-case / empty-modId / adversarial-id
+    // probes stay witness-only). TOTAL 9 checks. Every scenario
+    // MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4639,
-        "the recorded slice covers four thousand six hundred thirty-nine scenarios"
+        4648,
+        "the recorded slice covers four thousand six hundred forty-eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1419,7 +1448,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4639; divergence 0; unsupported 0; total 4639"),
+        report.contains("summary: match 4648; divergence 0; unsupported 0; total 4648"),
         "the summary counts: {report}"
     );
     for spec in &specs {

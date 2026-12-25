@@ -1,0 +1,14 @@
+{
+    "scenario": "marketplace_child_action_button_uninstall_found",
+    "port": "marketplace_child_action_button_uninstall",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/actors/ZenModsMarketplaceChild.sys.mjs:47-51 (Q2045 -- get actionButtonUninstall: return this.contentWindow.document.getElementById(\"install-theme-uninstall\") -- the literal id VERBATIM, the argument rides the wrapped line; the element list rides the call field as the host-side getElementById domain). Rust port rewritten-rust/src/zen/mods/marketplace_child.rs action_button_uninstall (:38). Cell: marketplace_child_action_button_uninstall_found -- the list carries OTHER ids BEFORE the target; the finder returns the FIRST exact match (the id string is the only observable); NO legs (the pure member read). Witness: zen_mods_action_button_uninstall_tests.",
+    "facts": {},
+    "call": {
+        "elements": ["zen-theme-alpha", "install-theme-uninstall"]
+    },
+    "expected": {
+        "result": "install-theme-uninstall",
+        "legs": []
+    }
+}

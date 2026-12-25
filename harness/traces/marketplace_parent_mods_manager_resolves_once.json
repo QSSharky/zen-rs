@@ -1,0 +1,20 @@
+{
+    "scenario": "marketplace_parent_mods_manager_resolves_once",
+    "port": "marketplace_parent_mods_manager",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/actors/ZenModsMarketplaceParent.sys.mjs:10-12 (Q2052 -- get modsManager: return this.browsingContext.topChromeWindow.gZenMods -- the host seam resolves the global ZenMods carrier ONCE; the port takes FnOnce -- zero argument, NO payload). Rust port rewritten-rust/src/zen/mods/marketplace_parent.rs mods_manager (:11). Cell: marketplace_parent_mods_manager_resolves_once -- the resolver leg fires EXACTLY ONCE and the carrier rides back VERBATIM (the three fields unchanged -- the pass-through pin); the result renders the resolved carrier fields (the observed shapes: the root path join profile/chrome/zen-themes, the data file join profile/zen-themes.json, the pref literal zen.mods.updated-value-observer). Witness: zen_mods_mods_manager_tests (unit_resolves_once_and_passes_through / edge_zero_argument_resolver_no_payload / carrier_type_pin_resolved_is_the_mods_carrier / panic_in_resolver_propagates).",
+    "facts": {},
+    "call": {
+        "mods_data_file": "/profile/zen-themes.json",
+        "mods_root_path": "/profile/chrome/zen-themes",
+        "update_pref": "zen.mods.updated-value-observer"
+    },
+    "expected": {
+        "result": {
+            "mods_data_file": "/profile/zen-themes.json",
+            "mods_root_path": "/profile/chrome/zen-themes",
+            "update_pref": "zen.mods.updated-value-observer"
+        },
+        "legs": ["resolve-gzen-mods"]
+    }
+}

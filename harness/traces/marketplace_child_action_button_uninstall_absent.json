@@ -1,0 +1,14 @@
+{
+    "scenario": "marketplace_child_action_button_uninstall_absent",
+    "port": "marketplace_child_action_button_uninstall",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/actors/ZenModsMarketplaceChild.sys.mjs:47-51 (Q2045 -- get actionButtonUninstall: getElementById(\"install-theme-uninstall\") returns null when the button is absent). Rust port rewritten-rust/src/zen/mods/marketplace_child.rs action_button_uninstall (:38). Cell: marketplace_child_action_button_uninstall_absent -- the list carries the INSTALL button id but NOT the uninstall one; the finder matches by EXACT id (the superstring \"install-theme\" is NOT a match for \"install-theme-uninstall\"); the result is None (the wire renders null); NO legs. The empty-list and exact-case probes stay witness-only (zen_mods_action_button_uninstall_tests: unit_none_when_absent_or_empty / edge_exact_id_case_no_trim_no_dom_no_bounds). Witness: zen_mods_action_button_uninstall_tests.",
+    "facts": {},
+    "call": {
+        "elements": ["install-theme", "zen-theme-alpha"]
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

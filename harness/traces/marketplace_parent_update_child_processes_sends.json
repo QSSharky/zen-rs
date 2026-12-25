@@ -1,0 +1,14 @@
+{
+    "scenario": "marketplace_parent_update_child_processes_sends",
+    "port": "marketplace_parent_update_child_processes",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/actors/ZenModsMarketplaceParent.sys.mjs:65-67 (Q2054 -- async updateChildProcesses(modId): sendAsyncMessage(\"ZenModsMarketplace:ModChanged\", { modId }) -- the channel literal and the SINGLE-FIELD payload VERBATIM; the payload field rides the JS camelCase shape modId (the port field is mod_id -- the wire renders the observed shape). Rust port rewritten-rust/src/zen/mods/marketplace_parent.rs update_child_processes (:30). Cell: marketplace_parent_update_child_processes_sends -- ONE dispatch per call; the async port returns NOTHING (the result null); the empty-modId edge and the adversarial ids stay witness-only (zen_mods_update_child_processes_tests: edge_empty_mod_id_passes_through / adversarial_mod_ids_no_panic_passthrough / family_pin_single_field_payload_and_seam_arity). Witness: zen_mods_update_child_processes_tests.",
+    "facts": {},
+    "call": {
+        "mod_id": "zen-mod-demo"
+    },
+    "expected": {
+        "result": null,
+        "legs": ["send-async-message:ZenModsMarketplace:ModChanged|modId:zen-mod-demo"]
+    }
+}

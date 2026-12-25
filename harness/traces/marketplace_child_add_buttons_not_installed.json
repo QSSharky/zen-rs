@@ -1,0 +1,21 @@
+{
+    "scenario": "marketplace_child_add_buttons_not_installed",
+    "port": "marketplace_child_add_buttons",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/actors/ZenModsMarketplaceChild.sys.mjs:115-124 (Q2049 -- the NOT-installed branch: actionButton.classList.remove(\"hidden\") -- the mirror of the installed branch; both click listeners ride AFTER the branch unconditionally). Rust port rewritten-rust/src/zen/mods/marketplace_child.rs add_buttons (:57). Cell: marketplace_child_add_buttons_not_installed -- is_theme_installed false: the INSTALL button shows (action_button_shown true, action_button_uninstall_shown false), the error message hides, BOTH click listeners requested; NO legs. The pair installed/not-installed pins the shown-flag MIRROR (the two branches swap exactly one flag pair). Witness: zen_mods_add_buttons_tests.",
+    "facts": {},
+    "call": {
+        "elements": ["install-theme", "install-theme-uninstall"],
+        "is_theme_installed": false
+    },
+    "expected": {
+        "result": {
+            "error_message_hidden": true,
+            "action_button_shown": true,
+            "action_button_uninstall_shown": false,
+            "install_click_listener": true,
+            "uninstall_click_listener": true
+        },
+        "legs": []
+    }
+}

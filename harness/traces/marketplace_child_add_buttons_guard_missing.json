@@ -1,0 +1,15 @@
+{
+    "scenario": "marketplace_child_add_buttons_guard_missing",
+    "port": "marketplace_child_add_buttons",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/actors/ZenModsMarketplaceChild.sys.mjs:106-113 (Q2049 -- async addButtons: reads BOTH getters plus the install-theme-error element BEFORE the guard; if (!actionButton || !actionButtonUninstall) return -- the guard fires on EITHER missing button; the errorMessage READ happens before the guard but the classList.add(\"hidden\") WRITE only after it -- recorded, NOT fixed; themeId = getAttribute(\"zen-theme-id\") and the isThemeInstalled await ride host-side). Rust port rewritten-rust/src/zen/mods/marketplace_child.rs add_buttons (:57). Cell: marketplace_child_add_buttons_guard_missing -- the elements list carries the install button but NOT the uninstall one; the port guard returns None (the wire renders null); the theme branch is NOT reached. The three guard shapes (action missing / uninstall missing / both missing) are pinned witness-side (zen_mods_add_buttons_tests: branch_guard_action_button_missing / branch_guard_uninstall_button_missing / branch_guard_both_missing). Witness: zen_mods_add_buttons_tests.",
+    "facts": {},
+    "call": {
+        "elements": ["install-theme"],
+        "is_theme_installed": false
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

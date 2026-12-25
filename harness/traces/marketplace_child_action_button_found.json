@@ -1,0 +1,14 @@
+{
+    "scenario": "marketplace_child_action_button_found",
+    "port": "marketplace_child_action_button",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/actors/ZenModsMarketplaceChild.sys.mjs:43-45 (Q2044 -- get actionButton: return this.contentWindow.document.getElementById(\"install-theme\") -- the literal id VERBATIM; the element list rides the call field as the host-side getElementById domain). Rust port rewritten-rust/src/zen/mods/marketplace_child.rs action_button (:29). Cell: marketplace_child_action_button_found -- the list carries OTHER ids BEFORE the target; the finder returns the FIRST exact match (the id string is the only observable -- ActionButton has a single field); NO legs (the pure member read). Witness: zen_mods_action_button_tests.",
+    "facts": {},
+    "call": {
+        "elements": ["zen-theme-alpha", "install-theme"]
+    },
+    "expected": {
+        "result": "install-theme",
+        "legs": []
+    }
+}

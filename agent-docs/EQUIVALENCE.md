@@ -10498,6 +10498,86 @@ ZenSpacesSync.sys.mjs (10), ZenSpacesSyncModel.sys.mjs (10) —
 черновой скан пересчитывает (имена <=3 символов и метод-алиасы
 протекают); точный срез и выбор семьи — разведка батча 187.
 
+## Срез 160 (INTEGRATION-187): ZenModsMarketplaceChild.sys.mjs + ZenModsMarketplaceParent.sys.mjs — mods_marketplace (кластер по точному скану)
+
+Точный скан разведки 187 (DONE-строки очереди минус js_origin-
+файлы, процитированные трейсами) ПЕРЕСЧИТАЛ черновой скан b186:
+остаток — 16 файлов / ~39 DONE-строк (черновой протекал на
+метод-алиасах и коротких именах: ZenFolders.mjs 56 строк ПОКРЫТЫ
+— wirings живут в folders.rs). Каталог остатка: window-drag
+child 5 / downloads-анимация 5 / essentials promo 4 / vertical
+tabs 4 / toasts 4 / share client 3 / marketplace child 3 +
+parent 2 / progress bar 2 / одиночные 7. Q0828 ZenUpdates.mjs —
+намеренный остаток b186 (тело DOM/анимации НЕ портировано).
+СЛЕДУЮЩЕЙ семьёй выбран MODS-кластер — ЕДИНСТВЕННЫЙ, полностью
+покрытый witness-бинами (ПЯТЬ бинов / 36 тестов).
+
+ПЯТЬ queue-строк: actionButton Q2044 (ZenModsMarketplaceChild.
+sys.mjs :43-45) / actionButtonUninstall Q2045 (:47-51) /
+addButtons Q2049 (:106-133) — marketplace_child.rs :29/:38/:57;
+modsManager Q2052 (ZenModsMarketplaceParent.sys.mjs :10-12) /
+updateChildProcesses Q2054 (:65-67) — marketplace_parent.rs
+:11/:30.
+
+Child-сторона — домен getElementById, смоделированный списком
+id-элементов (карриер ActionButton — ОДИН элемент, id-строка
+ЕСТЬ наблюдаемое): ДВА exact-id finder-а (литералы «install-
+theme» / «install-theme-uninstall» VERBATIM; case-sensitive,
+БЕЗ trim) + композиция add_buttons (JS читает ОБА геттера ДО
+гарда — wire зеркалирует композицию; гард срабатывает при ЛЮБОЙ
+отсутствующей кнопке -> None; shown-flag MIRROR витается от
+поля call «is_theme_installed» — installed: uninstall-кнопка
+видна; not-installed: install-кнопка видна; скрытие error-
+message + ОБА click-listener флага — AddButtonsOutcome, DOM НЕ
+фабрикуется). Parent-сторона: mods_manager — FnOnce resolve-шов
+(gZenMods-карриер; срабатывает РОВНО ОДИН раз; pass-through
+пин — ТРИ поля без изменений: корневой join profile/chrome/
+zen-themes, data-file join profile/zen-themes.json, pref-
+литерал zen.mods.updated-value-observer — 31 символ);
+update_child_processes — литерал канала VERBATIM
+«ZenModsMarketplace:ModChanged» + однопольный payload (нога
+рендерит JS camel-форму modId — поле порта mod_id).
+
+ДЕВЕЯТЬ трейсов hand-written (ЧЕТЫРЕ finder-ячейки + ТРИ
+add_buttons-ячейки + ДВЕ parent-ячейки); ноги: resolve-gzen-
+mods (РОВНО ОДИН) / send-async-message:<канал>|modId:<id>;
+остальные legs ПУСТЫ. Wire — НОВЫЙ файл wirings/mods_marketplace.
+rs (ПЯТЬ wire-функций + ДВА хелпера: f_elements — НОВОЕ
+уникальное имя; f_str — дубль домашнего имени (модуль-private
+копии — в уникальные не считается)); реестр 1245 -> 1250
+named-арм.
+
+Особенности (записаны, НЕ починены): (1) errorMessage читается
+ДО гарда, а запись classList.add("hidden") — ТОЛЬКО после него;
+(2) themeId = getAttribute("zen-theme-id") и await isThemeInstalled
+едем host-side (шов — поле call); (3) поле payload — camelCase
+modId на wire (порт — mod_id: наблюдаемая форма); (4) marketplace.
+rs (gZenMarketplaceManager, zen-settings.js) — ИНОЙ домен от
+actor-файлов: его zen_settings_* арма заняты (прецедент B242:
+lifecycle-двойняники enable_mod/disable_mod НЕ реэкспортируются
+на mods-уровне — marketplace.rs их несёт); actor-порты берутся
+полным путём zen::mods::{action_button, ...} (ре-экспорт
+модуля mod.rs — коллизий нет).
+
+Метрики: трассы 4639 -> 4648 (+9); реестр 1245 -> 1250
+named-арм; cp 129.91% -> 130.13% (3455/2655 — +5 wire +
+f_elements уникальный; f_str дубль); inventory «4082 -> 4089
+occurrences (3566 unique)»; очередь регенерирована audit:
+md5 850d1182 -> 39c1b951; DONE 1469 / NS 1364 — без движений;
+остаток 1217 — инвариантен.
+
+Инциденты: ПЕРВЫЙ quick чист с первого прогона (check 120 /
+clippy 192 — футер авторитетен, eq_op 2 — бейслайны НЕ
+дрейфуют); харнес 2/2 (4648/4648) — все 9 новых MATCH;
+witness 36/36 (ПЯТЬ бинов); dup — отдельным вызовом ПОСЛЕ
+доков: чист (0); полный сьёт —
+нулевая дельта к b186 ожидается: 11970 тестов / 0 провалов при
+1432 бинах (ДЕВЕЯТЬ новых файлов трейсов суть данные-сценарии;
+счётчик тест-функций инвариантен).
+
+Слайс подведён — ПЯТЬ портов в ДЕВЕЯТИ ячейках; каталог
+остатка (16 файлов / ~39 строк) — указатель батча 188.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -11978,6 +12058,15 @@ ZenSpacesSync.sys.mjs (10), ZenSpacesSyncModel.sys.mjs (10) —
 | manager_spring_soften_settle_identity_single | manager_spring_soften_settle | hand-fixture | match |
 | manager_spring_soften_settle_identity_zero_arrival | manager_spring_soften_settle | hand-fixture | match |
 | manager_spring_soften_settle_long_arrival | manager_spring_soften_settle | hand-fixture | match |
+| marketplace_child_action_button_absent | marketplace_child_action_button | hand-fixture | match |
+| marketplace_child_action_button_found | marketplace_child_action_button | hand-fixture | match |
+| marketplace_child_action_button_uninstall_absent | marketplace_child_action_button_uninstall | hand-fixture | match |
+| marketplace_child_action_button_uninstall_found | marketplace_child_action_button_uninstall | hand-fixture | match |
+| marketplace_child_add_buttons_guard_missing | marketplace_child_add_buttons | hand-fixture | match |
+| marketplace_child_add_buttons_installed | marketplace_child_add_buttons | hand-fixture | match |
+| marketplace_child_add_buttons_not_installed | marketplace_child_add_buttons | hand-fixture | match |
+| marketplace_parent_mods_manager_resolves_once | marketplace_parent_mods_manager | hand-fixture | match |
+| marketplace_parent_update_child_processes_sends | marketplace_parent_update_child_processes | hand-fixture | match |
 | media_controller_card_for_browser_empty | media_controller_card_for_browser | hand-fixture | match |
 | media_controller_card_for_browser_first_wins | media_controller_card_for_browser | hand-fixture | match |
 | media_controller_card_for_browser_match | media_controller_card_for_browser | hand-fixture | match |
@@ -15140,4 +15229,4 @@ ZenSpacesSync.sys.mjs (10), ZenSpacesSyncModel.sys.mjs (10) —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4639; divergence 0; unsupported 0; total 4639
+summary: match 4648; divergence 0; unsupported 0; total 4648

@@ -1,0 +1,14 @@
+{
+    "scenario": "marketplace_child_action_button_absent",
+    "port": "marketplace_child_action_button",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/actors/ZenModsMarketplaceChild.sys.mjs:43-45 (Q2044 -- get actionButton: getElementById(\"install-theme\") returns null when the button is absent from the marketplace child document). Rust port rewritten-rust/src/zen/mods/marketplace_child.rs action_button (:29). Cell: marketplace_child_action_button_absent -- the list carries ONLY other ids; the finder returns None (the wire renders null); NO legs. The empty-list and exact-case (\"Install-Theme\" does NOT match -- case-sensitive, no trim) probes stay witness-only (zen_mods_action_button_tests: unit_none_when_absent_or_empty / edge_exact_id_case_no_trim_no_dom_no_bounds). Witness: zen_mods_action_button_tests.",
+    "facts": {},
+    "call": {
+        "elements": ["zen-theme-alpha", "zen-theme-beta"]
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}
