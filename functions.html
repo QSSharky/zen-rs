@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1510</span> <span class="badge pending">NOT_STARTED 1323</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1512</span> <span class="badge pending">NOT_STARTED 1321</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2401,7 +2401,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2735</td><td>setAnimatingBackground</td><td><span class="badge done">DONE</span></td><td>zen/spaces:2157</td><td>2157</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2736</td><td>_organizeWorkspaceStripLocations</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2167</td><td>2167</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2737</td><td>forEach</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2250</td><td>2250</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2738</td><td>resetEssentialsPosition</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2295</td><td>2295</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2738</td><td>resetEssentialsPosition</td><td><span class="badge done">DONE</span></td><td>zen/spaces:2295</td><td>2295</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2739</td><td>updateWorkspaceIndicator</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2303</td><td>2303</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2740</td><td>_fixIndicatorsNames</td><td><span class="badge done">DONE</span></td><td>zen/spaces:2336</td><td>2336</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2741</td><td>crossfadeBackgrounds</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2345</td><td>2345</td><td>medium</td><td>-</td></tr>
@@ -2413,7 +2413,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2747</td><td>_shouldShowTab</td><td><span class="badge done">DONE</span></td><td>zen/spaces:2628</td><td>2628</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2748</td><td>_handleTabSelection</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2676</td><td>2676</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2749</td><td>updateWorkspaceState</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2730</td><td>2730</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2750</td><td>fireSpaceUIUpdate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2813</td><td>2813</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2750</td><td>fireSpaceUIUpdate</td><td><span class="badge done">DONE</span></td><td>zen/spaces:2813</td><td>2813</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2751</td><td>fixCtrlTabBehavior</td><td><span class="badge done">DONE</span></td><td>zen/spaces:2823</td><td>2823</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2752</td><td>_invalidateBookmarkContainers</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2828</td><td>2828</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2753</td><td>updateWorkspacesChangeContextMenu</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:2839</td><td>2839</td><td>medium</td><td>-</td></tr>
