@@ -63,6 +63,12 @@
 //! `#afterLoadInit` :226 and `get shouldHaveWorkspaces` :759).
 //! Original: `src/zen/spaces/ZenSpaceManager.mjs`
 //! (:226-238, :759-772).
+//!
+//! B222 extended the file with the move pair (the tab adoption
+//! into a space and the context-menu tab-to-workspace move —
+//! `adoptTabIntoSpace` :1822 and `changeTabWorkspace` :3364).
+//! Original: `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:1822-1839, :3364-3377).
 
 use super::Workspace;
 
@@ -3785,4 +3791,158 @@ pub fn should_have_workspaces(
     //   (probe S5); the number-domain FOLD into bool (RECORDED —
     //   probes S1/S9).
     cached.unwrap_or(0) != 0 && !has_attribute("taskbartab")
+}
+
+/// Clean-room port: the tab adoption into a space
+/// (`adoptTabIntoSpace(aTab, aSpaceId = null)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1822-1839`, Q2717 — size
+/// 18): the two-gate adopt-or-queue body. Gate 1 (:1823) —
+/// `!this.workspaceEnabled || aTab.hasAttribute("zen-essential")`
+/// with the SHORT-CIRCUIT in the port (a disabled manager never
+/// reads the attribute — probe AD1). Gate 2 (:1826) —
+/// `!this._workspaceCache?.length || !this.activeWorkspace`: the
+/// null-cache and the empty-cache BOTH fire the queue leg (the
+/// `?.length` fold — `cache_len: usize` with 0 = null-or-empty,
+/// RECORDED; `active_workspace: &str` — the field initialises to
+/// `""` at :63 so undefined is IMPOSSIBLE, empty = falsy, the
+/// B192 lesson-4 totality precedent). The queue leg pushes the
+/// VERBATIM pair `(tab, space_id)` — the settle_adopted_tabs
+/// iteration type `(u64, Option<String>)` mirrors it exactly
+/// (:1829; probe AD3/AD4). Then the `??` resolution (:1832) —
+/// NULLISH-only: `space_id` None triggers the attribute read,
+/// Some("") does NOT (probe AD5 read-count discriminator); the
+/// ternary lookup (:1833) — `getWorkspaceFromId(asked)` truthy
+/// keeps `asked`, falsy falls back to `active_workspace` (the leg
+/// mirrors the Q2716 port domain `Option<Workspace>`, truthiness
+/// = `is_some()`); the same-guard (:1834) — the attribute is
+/// read a SECOND time and the equality against it returns
+/// early; the write pair (:1837-1838) — `setAttribute` with the
+/// VERBATIM name `"zen-workspace-id"` (the B115 precedent) and
+/// the `moveTabToWorkspace(aTab, space)` delegation (the seam to
+/// the Q2719 port). The attribute-read domain is `String`
+/// (the DOM `getAttribute` contract — the empty string means
+/// absent, so the same-guard equality stays faithful; RECORDED).
+/// Both attribute names live IN the port VERBATIM.
+#[allow(clippy::too_many_arguments)]
+pub fn adopt_tab_into_space(
+    tab: u64,
+    space_id: Option<String>,
+    workspace_enabled: bool,
+    cache_len: usize,
+    active_workspace: &str,
+    tab_has_attribute: impl Fn(u64, &str) -> bool,
+    push_adopted: impl FnOnce(u64, Option<String>),
+    get_attribute: impl Fn(u64, &str) -> String,
+    workspace_from_id: impl FnOnce(&str) -> Option<Workspace>,
+    set_attribute: impl FnOnce(u64, &str, &str),
+    move_tab_to_workspace: impl FnOnce(u64, &str),
+) {
+    // JS: if (!this.workspaceEnabled || aTab.hasAttribute("zen-essential")) {
+    if !workspace_enabled || tab_has_attribute(tab, "zen-essential") {
+        // JS: return;
+        return;
+    }
+    // JS: if (!this._workspaceCache?.length || !this.activeWorkspace) {
+    if cache_len == 0 || active_workspace.is_empty() {
+        // JS: // A window opened for these tabs takes them in before it
+        // JS: // has spaces of its own, so there is nothing to put them
+        // JS: // in yet.
+        // JS: this.#adoptedBeforeSpaces.push([aTab, aSpaceId]);
+        push_adopted(tab, space_id);
+        // JS: return;
+        return;
+    }
+    // JS: const asked = aSpaceId ?? aTab.getAttribute("zen-workspace-id");
+    // — NULLISH-only: Some("") does NOT trigger the fallback read.
+    let asked = match space_id {
+        Some(id) => id,
+        None => get_attribute(tab, "zen-workspace-id"),
+    };
+    // JS: const space = this.getWorkspaceFromId(asked) ? asked : this.activeWorkspace;
+    let space = if workspace_from_id(&asked).is_some() {
+        asked
+    } else {
+        active_workspace.to_string()
+    };
+    // JS: if (space === aTab.getAttribute("zen-workspace-id")) {
+    // — the attribute is read a SECOND time here.
+    if space == get_attribute(tab, "zen-workspace-id") {
+        // JS: return;
+        return;
+    }
+    // JS: aTab.setAttribute("zen-workspace-id", space);
+    set_attribute(tab, "zen-workspace-id", &space);
+    // JS: this.moveTabToWorkspace(aTab, space);
+    move_tab_to_workspace(tab, &space);
+}
+
+/// Clean-room port: the context-menu tab-to-workspace move
+/// (`changeTabWorkspace(workspaceID)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:3364-3377`, Q2774 — size
+/// 14): the async move body, linear after the tabs ternary. The
+/// ternary (:3365-3367) — `TabContextMenu.contextTab.multiselected`
+/// picks `gBrowser.selectedTabs` (the leg) over the
+/// single-element wrap `[contextTab]` (the Q2719 precedent
+/// shape). The menu hide (:3368) —
+/// `document.getElementById("tabContextMenu")` with the VERBATIM
+/// name living IN the port (the B115/welcome_ops precedent); the
+/// element leg returns `Option<u64>` and a missing element SKIPS
+/// the hide while the move still runs — the original would throw
+/// on the null deref; the port stays TOTAL (the B220/B192
+/// totality precedent; the host contract guarantees the element
+/// presence; RECORDED). The move (:3369) —
+/// `moveTabsToWorkspace(tabs, workspaceID)` with the leg mirroring
+/// the Q2719 inner-leg signature `(&[u64], &str)`. The
+/// last-selected record (:3370-3372, the
+/// `// Make sure we select the last tab in the new workspace`
+/// comment) — AFTER the move (the order is a probe CT5 witness):
+/// `tabs[tabs.length - 1]` on an EMPTY list yields `undefined`
+/// (the quirk; the port passes `None` into the glance leg — the
+/// host contract expects at least one tab; RECORDED). The await
+/// (:3374-3376) — the `getWorkspaces()` result arrives as the
+/// host-input slice (the change_workspace `args`-slice precedent),
+/// the `find` by uuid runs IN the port, and the result (possibly
+/// `None` — the not-found case passes through, probe CT7) goes
+/// to the `change_workspace` leg mirroring the Q2720 port's first
+/// parameter domain `Option<Workspace>`; the await itself is
+/// unobservable (the result is unused, no code follows — the
+/// synchronous leg is faithful; RECORDED).
+#[allow(clippy::too_many_arguments)]
+pub fn change_tab_workspace(
+    workspace_id: &str,
+    multiselected: bool,
+    context_tab: u64,
+    selected_tabs: impl FnOnce() -> Vec<u64>,
+    get_element_by_id: impl FnOnce(&str) -> Option<u64>,
+    hide_popup: impl FnOnce(u64),
+    move_tabs_to_workspace: impl FnOnce(&[u64], &str),
+    get_tab_or_glance_parent: impl FnOnce(Option<u64>) -> u64,
+    record_last_selected_tab: impl FnOnce(&str, u64),
+    workspaces: &[Workspace],
+    change_workspace: impl FnOnce(Option<Workspace>),
+) {
+    // JS: const tabs = TabContextMenu.contextTab.multiselected
+    // JS:   ? gBrowser.selectedTabs
+    // JS:   : [TabContextMenu.contextTab];
+    let tabs: Vec<u64> = if multiselected {
+        selected_tabs()
+    } else {
+        vec![context_tab]
+    };
+    // JS: document.getElementById("tabContextMenu").hidePopup();
+    if let Some(menu) = get_element_by_id("tabContextMenu") {
+        hide_popup(menu);
+    }
+    // JS: this.moveTabsToWorkspace(tabs, workspaceID);
+    move_tabs_to_workspace(&tabs, workspace_id);
+    // JS: // Make sure we select the last tab in the new workspace
+    // JS: this.lastSelectedWorkspaceTabs[workspaceID] =
+    // JS:   gZenGlanceManager.getTabOrGlanceParent(tabs[tabs.length - 1]);
+    let last = tabs.last().copied();
+    record_last_selected_tab(workspace_id, get_tab_or_glance_parent(last));
+    // JS: const workspaces = this.getWorkspaces();
+    // JS: await this.changeWorkspace(
+    // JS:   workspaces.find(workspace => workspace.uuid === workspaceID));
+    let found = workspaces.iter().find(|w| w.uuid == workspace_id).cloned();
+    change_workspace(found);
 }
