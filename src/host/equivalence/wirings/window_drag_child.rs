@@ -37,43 +37,12 @@
 //! bins ARE the contract table; the purity/reference probes stay
 //! witness-only.
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_f64, f_opt_u64, f_str, merge_details, verdict, TraceSpec,
+    Verdict,
+};
 use crate::zen::window_drag::{is_selectable_text, screen_point};
-use serde_json::Value;
 use std::cell::RefCell;
-
-/// The file-local f64 reader (the dpr + coordinate fields; the
-/// house f_* pattern — a module-private DUPLICATE of the home
-/// name, not a new unique).
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .expect("the window-drag trace carries the f64 field")
-}
-
-/// The file-local optional-u64 reader (null OR absent -> None —
-/// the parent handle slot; the house f_* pattern — a
-/// module-private DUPLICATE of the home name).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_u64()
-                .expect("the window-drag trace carries the u64 field"),
-        ),
-    }
-}
-
-/// The file-local string reader (the seam's user-select answer;
-/// the house f_* pattern — a module-private DUPLICATE of the
-/// home name).
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .expect("the window-drag trace carries the string field")
-        .to_string()
-}
 
 // ================================================================
 // The screen-point cell (Q3202)

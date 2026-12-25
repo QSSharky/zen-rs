@@ -295,54 +295,22 @@ use crate::zen::folders::{
     ZenFolderPinned,
 };
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
-
-/// The u64 fact read (the panic form — the trace carries it).
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_str, f_opt_u64, f_str, f_u64, merge_details,
+    verdict, TraceSpec, Verdict,
+};
 
 /// The usize fact read (the u64 domain narrowed — the
 /// positional index of the active_groups table).
 fn f_usize(call: &Value, key: &str) -> usize {
     let value = f_u64(call, key);
-    usize::try_from(value).unwrap_or_else(|_| panic!("the {key} fact fits the usize domain"))
-}
-
-/// The string fact read (the panic form — the trace carries it).
-fn f_str(call: &Value, key: &str) -> String {
-    call.get(key)
-        .and_then(Value::as_str)
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-/// The bool fact read (the panic form — the trace carries it).
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-/// The optional u64 read (null OR absent -> None — the
-/// identity carrier of the nullable chain levels).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
+    usize::try_from(value).expect("the fact fits the usize domain")
 }
 
 /// The u64-array read (the panic form — the children /
 /// folders / query-answer domains).
 fn f_u64_vec(call: &Value, key: &str) -> Vec<u64> {
-    serde_json::from_value(call[key].clone())
-        .unwrap_or_else(|_| panic!("the trace carries the u64 array {key}"))
+    serde_json::from_value(call[key].clone()).expect("the trace carries the u64 array")
 }
 
 /// The class-map read (the child -> class-names table of
@@ -351,8 +319,7 @@ fn f_u64_vec(call: &Value, key: &str) -> Vec<u64> {
 fn f_class_map(call: &Value, key: &str) -> BTreeMap<u64, Vec<String>> {
     match call.get(key) {
         None => BTreeMap::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the class map {key}")),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the class map"),
     }
 }
 
@@ -362,8 +329,7 @@ fn f_class_map(call: &Value, key: &str) -> BTreeMap<u64, Vec<String>> {
 fn f_children_map(call: &Value, key: &str) -> BTreeMap<u64, Vec<u64>> {
     match call.get(key) {
         None => BTreeMap::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the children map {key}")),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the children map"),
     }
 }
 
@@ -373,25 +339,22 @@ fn f_children_map(call: &Value, key: &str) -> BTreeMap<u64, Vec<u64>> {
 fn f_group_table(call: &Value, key: &str) -> Vec<FolderGroup> {
     call[key]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the groups table {key}"))
+        .expect("the trace carries the groups table")
         .iter()
         .map(|row| {
-            let row = row
-                .as_array()
-                .unwrap_or_else(|| panic!("the {key} row is the pair"));
+            let row = row.as_array().expect("the row is the pair");
             FolderGroup::new(
                 row[0]
                     .as_bool()
-                    .unwrap_or_else(|| panic!("the {key} row carries the has-active flag")),
+                    .expect("the row carries the has-active flag"),
                 match &row[1] {
                     Value::Null => None,
                     v => {
-                        let parent = v
-                            .as_u64()
-                            .unwrap_or_else(|| panic!("the {key} row carries the parent index"));
-                        Some(usize::try_from(parent).unwrap_or_else(|_| {
-                            panic!("the {key} parent index fits the usize domain")
-                        }))
+                        let parent = v.as_u64().expect("the row carries the parent index");
+                        Some(
+                            usize::try_from(parent)
+                                .expect("the parent index fits the usize domain"),
+                        )
                     }
                 },
             )
@@ -407,22 +370,18 @@ fn f_attr_table(call: &Value, key: &str) -> BTreeMap<(u64, String), bool> {
     match call.get(key) {
         None => BTreeMap::new(),
         Some(v) => serde_json::from_value::<Vec<[Value; 3]>>(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the attr triples {key}"))
+            .expect("the trace carries the attr triples")
             .into_iter()
             .map(|row| {
                 (
                     (
-                        row[0]
-                            .as_u64()
-                            .unwrap_or_else(|| panic!("the {key} row carries the handle")),
+                        row[0].as_u64().expect("the row carries the handle"),
                         row[1]
                             .as_str()
-                            .unwrap_or_else(|| panic!("the {key} row carries the literal"))
+                            .expect("the row carries the literal")
                             .to_string(),
                     ),
-                    row[2]
-                        .as_bool()
-                        .unwrap_or_else(|| panic!("the {key} row carries the answer")),
+                    row[2].as_bool().expect("the row carries the answer"),
                 )
             })
             .collect(),
@@ -436,22 +395,7 @@ fn f_attr_table(call: &Value, key: &str) -> BTreeMap<(u64, String), bool> {
 fn f_group_lookup(call: &Value, key: &str) -> BTreeMap<u64, Option<u64>> {
     match call.get(key) {
         None => BTreeMap::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the group lookup {key}")),
-    }
-}
-
-/// The Option<String> read (null OR absent -> None — the
-/// attribute-value carrier of the iconURL getter — the
-/// file-local convention of the sibling wire modules).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the group lookup"),
     }
 }
 
@@ -464,16 +408,12 @@ fn f_collapsed_table(call: &Value, key: &str) -> BTreeMap<u64, bool> {
     match call.get(key) {
         None => BTreeMap::new(),
         Some(v) => serde_json::from_value::<Vec<[Value; 2]>>(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the collapsed pairs {key}"))
+            .expect("the trace carries the collapsed pairs")
             .into_iter()
             .map(|row| {
                 (
-                    row[0]
-                        .as_u64()
-                        .unwrap_or_else(|| panic!("the {key} row carries the handle")),
-                    row[1]
-                        .as_bool()
-                        .unwrap_or_else(|| panic!("the {key} row carries the answer")),
+                    row[0].as_u64().expect("the row carries the handle"),
+                    row[1].as_bool().expect("the row carries the answer"),
                 )
             })
             .collect(),

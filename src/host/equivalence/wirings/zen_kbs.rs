@@ -37,7 +37,10 @@
 // --- are SORTED by construction (deterministic); the conflict table
 // --- is a fixed array (the insertion order IS the table order).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_str, f_str, f_str_raw, merge_details, verdict,
+    TraceSpec, Verdict,
+};
 use crate::zen::kbs::{
     add_keys, apply_default_conflicts, binding_from, binding_from_attributes, binding_from_legacy,
     conflicts_enabled, default_binding_of, get_conflict, get_default_conflict, get_shortcut,
@@ -55,38 +58,12 @@ use std::rc::Rc;
 // the names, the Inventory does not grow from duplicates)
 // ================================================================
 
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(f_str_raw(v)),
-    }
-}
-
-fn f_str_raw(v: &Value) -> String {
-    v.as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string entry"))
-        .to_string()
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
+fn f_opt_str_array(call: &Value, key: &str) -> Vec<String> {
     match call.get(key) {
         None | Some(Value::Null) => Vec::new(),
         Some(v) => v
             .as_array()
-            .unwrap_or_else(|| panic!("the trace carries the string array {key}"))
+            .expect("the trace carries the string array")
             .iter()
             .map(f_str_raw)
             .collect(),
@@ -248,7 +225,7 @@ fn delegate_seam(
 /// conditional normalizer: the port sorts+dedups internally (the
 /// JS Set order is irrelevant — NO determinism quirk); no seams.
 pub(in crate::host::equivalence) fn wire_zen_kbs_normalize_modifiers(spec: &TraceSpec) -> Verdict {
-    let names = f_str_array(&spec.call, "names");
+    let names = f_opt_str_array(&spec.call, "names");
     let platform = f_str(&spec.call, "platform");
     let names_ref: Vec<&str> = names.iter().map(String::as_str).collect();
     let result = normalize_modifiers(&names_ref, &platform);
@@ -264,7 +241,7 @@ pub(in crate::host::equivalence) fn wire_zen_kbs_normalize_modifiers(spec: &Trac
 /// fact (the ALWAYS-STRING contract); the result carries the
 /// PRESENCE FOLDED binding (each field only when set).
 pub(in crate::host::equivalence) fn wire_zen_kbs_binding_from(spec: &TraceSpec) -> Verdict {
-    let modifier_names = f_str_array(&spec.call, "modifier_names");
+    let modifier_names = f_opt_str_array(&spec.call, "modifier_names");
     let key = f_opt_str(&spec.call, "key");
     let keycode = f_opt_str(&spec.call, "keycode");
     let normalized = f_str(&spec.call, "normalized");
@@ -295,19 +272,13 @@ pub(in crate::host::equivalence) fn wire_zen_kbs_binding_from_legacy(spec: &Trac
         None | Some(Value::Null) => Vec::new(),
         Some(v) => v
             .as_array()
-            .unwrap_or_else(|| panic!("the trace carries the modifier pair array"))
+            .expect("the trace carries the modifier pair array")
             .iter()
             .map(|pair| {
-                let arr = pair
-                    .as_array()
-                    .unwrap_or_else(|| panic!("the modifier entries are pairs"));
+                let arr = pair.as_array().expect("the modifier entries are pairs");
                 (
-                    arr[0]
-                        .as_str()
-                        .unwrap_or_else(|| panic!("the modifier names are strings")),
-                    arr[1]
-                        .as_bool()
-                        .unwrap_or_else(|| panic!("the modifier pairs carry a bool")),
+                    arr[0].as_str().expect("the modifier names are strings"),
+                    arr[1].as_bool().expect("the modifier pairs carry a bool"),
                 )
             })
             .collect(),
@@ -380,12 +351,10 @@ pub(in crate::host::equivalence) fn wire_zen_kbs_default_binding_of(spec: &Trace
         None | Some(Value::Null) => Vec::new(),
         Some(v) => v
             .as_array()
-            .unwrap_or_else(|| panic!("the trace carries the attribute pair array"))
+            .expect("the trace carries the attribute pair array")
             .iter()
             .map(|pair| {
-                let arr = pair
-                    .as_array()
-                    .unwrap_or_else(|| panic!("the attribute entries are pairs"));
+                let arr = pair.as_array().expect("the attribute entries are pairs");
                 (f_str_raw(&arr[0]), f_str_raw(&arr[1]))
             })
             .collect(),
@@ -580,7 +549,7 @@ pub(in crate::host::equivalence) fn wire_zen_kbs_apply_default_conflicts(
     spec: &TraceSpec,
 ) -> Verdict {
     let present: std::collections::HashSet<String> =
-        f_str_array(&spec.call, "present").into_iter().collect();
+        f_opt_str_array(&spec.call, "present").into_iter().collect();
     let legs = new_legs();
     apply_default_conflicts(
         &(),

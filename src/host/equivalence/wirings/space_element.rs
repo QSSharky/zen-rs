@@ -89,7 +89,10 @@
 //! connectedCallback Q2525 and the follow lambda Q2546 — the
 //! QUESTIONS B128 deferrals; slice 1 = b120).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_u64, f_str, f_u64, merge_details, verdict,
+    TraceSpec, Verdict,
+};
 use crate::zen::spaces::collapsible_pins::nsZenCollapsiblePins;
 use crate::zen::spaces::space_element::{
     active, add_event_listener, anchor_scroll_to_tab, can_offer_scroll_to_tab,
@@ -119,45 +122,13 @@ use std::rc::Rc;
 // takes the unique names)
 // ================================================================
 
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-/// The Option<u64> read (null OR absent leads to None — the Q2544
-/// cached-field mirror: the ??= treats undefined AND null alike).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
-}
-
 /// The string-keyed fact map (absent key leads to the EMPTY map —
 /// the mirror default model; the answer-table keys ride as the JSON
 /// STRINGS — the JS object-key coercion mirror).
 fn map_of<T: serde::de::DeserializeOwned>(call: &Value, key: &str) -> HashMap<String, T> {
     match call.get(key) {
         None => HashMap::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the fact map {key}")),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the fact map"),
     }
 }
 
@@ -208,21 +179,33 @@ pub(in crate::host::equivalence) fn wire_space_element_inherited_attributes(
 /// button / target_pinned variant data) decides the effect; the
 /// effect rides the VERBATIM Rust-variant name; NO legs (the port
 /// is PURE — the DOM effects are the host's at event time).
+/// The event-site token (the FOUR registration sites — the serde
+/// mirror rides the snake_case tokens; the expect boundary
+/// replaces the fallback panic arm).
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum EventSiteToken {
+    IndicatorNameDblclick,
+    IndicatorIconDblclick,
+    IndicatorClick,
+    TabClose,
+}
+
 pub(in crate::host::equivalence) fn wire_space_element_add_event_listener(
     spec: &TraceSpec,
 ) -> Verdict {
-    let site = f_str(&spec.call, "site");
     let has_pinned_tabs = f_bool(&spec.call, "has_pinned_tabs");
-    let event_site = match site.as_str() {
-        "indicator_name_dblclick" => SpaceEventSite::IndicatorNameDblclick,
-        "indicator_icon_dblclick" => SpaceEventSite::IndicatorIconDblclick,
-        "indicator_click" => SpaceEventSite::IndicatorClick {
+    let site_token: EventSiteToken = serde_json::from_value(spec.call["site"].clone())
+        .expect("the trace carries the event-site fact");
+    let event_site = match site_token {
+        EventSiteToken::IndicatorNameDblclick => SpaceEventSite::IndicatorNameDblclick,
+        EventSiteToken::IndicatorIconDblclick => SpaceEventSite::IndicatorIconDblclick,
+        EventSiteToken::IndicatorClick => SpaceEventSite::IndicatorClick {
             button: f_u64(&spec.call, "button") as u32,
         },
-        "tab_close" => SpaceEventSite::TabClose {
+        EventSiteToken::TabClose => SpaceEventSite::TabClose {
             target_pinned: f_bool(&spec.call, "target_pinned"),
         },
-        other => panic!("the trace carries the event-site fact {other}"),
     };
     let effect = add_event_listener(event_site, has_pinned_tabs);
     let answer_json = Value::String(match effect {
@@ -637,8 +620,7 @@ pub(in crate::host::equivalence) fn wire_space_element_setup_scroll_to_selected_
     };
     let entries: Vec<u64> = match spec.call.get("entries") {
         None => Vec::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the entries array")),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the entries array"),
     };
     let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
     let mut captured_click: Option<Box<dyn Fn() + 'static>> = None;
@@ -866,7 +848,7 @@ pub(in crate::host::equivalence) fn wire_space_element_can_offer_scroll_to_tab(
         None | Some(Value::Null) => None,
         Some(v) => Some(
             v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the workspace-id string"))
+                .expect("the trace carries the workspace-id string")
                 .to_string(),
         ),
     };
@@ -943,7 +925,7 @@ pub(in crate::host::equivalence) fn wire_space_element_on_selected_tab_visibilit
         None | Some(Value::Null) => None,
         Some(v) => Some(
             v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the icon-src string"))
+                .expect("the trace carries the icon-src string")
                 .to_string(),
         ),
     };
@@ -952,7 +934,7 @@ pub(in crate::host::equivalence) fn wire_space_element_on_selected_tab_visibilit
         Some(v) => Some(VisibilityEntry {
             is_intersecting: v["is_intersecting"]
                 .as_bool()
-                .unwrap_or_else(|| panic!("the trace carries the is_intersecting bool")),
+                .expect("the trace carries the is_intersecting bool"),
             bounding_bottom: f64_from_call(v["bounding_bottom"].clone()),
             root_top: f64_from_call(v["root_top"].clone()),
         }),
@@ -1187,7 +1169,7 @@ pub(in crate::host::equivalence) fn wire_space_element_hide_scroll_to_tab(
         None | Some(Value::Null) => None,
         Some(v) => Some(
             v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the direction string"))
+                .expect("the trace carries the direction string")
                 .to_string(),
         ),
     };
@@ -1834,14 +1816,15 @@ pub(in crate::host::equivalence) fn wire_space_element_on_gradient_cache_changed
     let is_explicit_mode = f_bool(&spec.call, "is_explicit_mode");
     let palette: Vec<(String, String)> = match spec.call.get("palette") {
         None => Vec::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the palette entries array")),
+        Some(v) => {
+            serde_json::from_value(v.clone()).expect("the trace carries the palette entries array")
+        }
     };
     let applied_palette: Option<String> = match spec.call.get("applied_palette") {
         None | Some(Value::Null) => None,
         Some(v) => Some(
             v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string applied_palette"))
+                .expect("the trace carries the optional string applied_palette")
                 .to_string(),
         ),
     };
@@ -1961,8 +1944,9 @@ pub(in crate::host::equivalence) fn wire_space_element_open_move_tabs_to_workspa
     let popup = f_u64(&spec.call, "popup");
     let workspaces: Vec<(u64, u64)> = match spec.call.get("workspaces") {
         None => Vec::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the workspaces pairs array")),
+        Some(v) => {
+            serde_json::from_value(v.clone()).expect("the trace carries the workspaces pairs array")
+        }
     };
     let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
     // the DEDICATED Arc collector for the command-run legs (the

@@ -6361,22 +6361,34 @@ pub(in crate::host::equivalence) fn wire_overlay_layers(spec: &TraceSpec) -> Ver
 /// drives the WavePoint variant). The trace format carries NO NaN --
 /// the grammar-NaN legs (Number("1.2.3")) stay in the bins (the
 /// format_time precedent).
+/// The wave-point type tag (the SVG-path-command domain: M / C / L —
+/// the serde mirror rides the VERBATIM single-letter tags; the
+/// expect boundary replaces the fallback panic arm).
+#[derive(serde::Deserialize)]
+enum WavePointTag {
+    M,
+    C,
+    L,
+}
+
 fn wave_point_from_value(v: &Value) -> WavePoint {
-    let typ = v
-        .get("type")
-        .and_then(Value::as_str)
-        .expect("the wave-point trace object carries the type tag");
+    let tag: WavePointTag = serde_json::from_value(
+        v.get("type")
+            .cloned()
+            .expect("the wave-point trace object carries the type tag"),
+    )
+    .expect("the wave-point trace carries a known type tag");
     let num = |key: &str| {
         v.get(key)
             .and_then(Value::as_f64)
-            .unwrap_or_else(|| panic!("the wave-point trace carries the {key} coordinate"))
+            .expect("the wave-point trace carries the coordinate")
     };
-    match typ {
-        "M" => WavePoint::M {
+    match tag {
+        WavePointTag::M => WavePoint::M {
             x: num("x"),
             y: num("y"),
         },
-        "C" => WavePoint::C {
+        WavePointTag::C => WavePoint::C {
             x1: num("x1"),
             y1: num("y1"),
             x2: num("x2"),
@@ -6384,11 +6396,10 @@ fn wave_point_from_value(v: &Value) -> WavePoint {
             x: num("x"),
             y: num("y"),
         },
-        "L" => WavePoint::L {
+        WavePointTag::L => WavePoint::L {
             x: num("x"),
             y: num("y"),
         },
-        other => panic!("the wave-point trace carries a known type tag (got {other})"),
     }
 }
 
@@ -6482,14 +6493,11 @@ struct TraceThemeArg {
 /// gradient_generator.rs:281); an OUT-OF-DOMAIN trace value panics (the
 /// trace-domain violation -- the house about.rs precedent).
 fn texture_type_static(value: &str) -> &'static str {
-    match value {
-        "none" => "none",
-        "grain" => "grain",
-        "sand" => "sand",
-        "denim" => "denim",
-        "tweed" => "tweed",
-        other => panic!("the theme traces carry a kTextures literal (got {other})"),
-    }
+    ["none", "grain", "sand", "denim", "tweed"]
+        .iter()
+        .copied()
+        .find(|&known| known == value)
+        .expect("the theme traces carry a kTextures literal")
 }
 
 /// The getJSONPos wiring (Q2425, geometry.rs:31): the pointer-position

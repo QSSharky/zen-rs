@@ -30,7 +30,10 @@
 // --- trace's JS key order — serde_json Map equality is
 // --- order-independent.
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_f64_raw, f_opt_str, f_str, f_u64, merge_details,
+    verdict, TraceSpec, Verdict,
+};
 use crate::zen::share::{
     clear_host_tab_subtitle, enabled, ensure_styles, import_gradient_color, parse_css_color,
     serialize_folder, serialize_gradient_color, serialize_icon, serialize_items,
@@ -49,42 +52,6 @@ use std::rc::Rc;
 // facts:{} stays EMPTY; EVERY fact rides the call free-JSON —
 // the child_ops precedent)
 // ================================================================
-
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-/// The Option<string> read (null OR absent → None).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
-    }
-}
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_f64(v: &Value) -> f64 {
-    v.as_f64()
-        .unwrap_or_else(|| panic!("the trace carries the float fact"))
-}
 
 /// The leg collector — the shared Rc<RefCell> shape (the B223+
 /// seam-witness pattern).
@@ -111,14 +78,12 @@ fn pinned_suffix(pinned: bool) -> &'static str {
 
 fn decode_u64_bool_map(v: &Value) -> BTreeMap<u64, bool> {
     v.as_object()
-        .unwrap_or_else(|| panic!("the trace carries the object map"))
+        .expect("the trace carries the object map")
         .iter()
         .map(|(k, val)| {
             (
-                k.parse::<u64>()
-                    .unwrap_or_else(|_| panic!("the map key is a handle")),
-                val.as_bool()
-                    .unwrap_or_else(|| panic!("the map value is a bool")),
+                k.parse::<u64>().expect("the map key is a handle"),
+                val.as_bool().expect("the map value is a bool"),
             )
         })
         .collect()
@@ -128,12 +93,11 @@ fn decode_u64_bool_map(v: &Value) -> BTreeMap<u64, bool> {
 /// null answer rides None).
 fn decode_u64_opt_map(v: &Value) -> BTreeMap<u64, Option<Value>> {
     v.as_object()
-        .unwrap_or_else(|| panic!("the trace carries the object map"))
+        .expect("the trace carries the object map")
         .iter()
         .map(|(k, val)| {
             (
-                k.parse::<u64>()
-                    .unwrap_or_else(|_| panic!("the map key is a handle")),
+                k.parse::<u64>().expect("the map key is a handle"),
                 if val.is_null() {
                     None
                 } else {
@@ -148,12 +112,11 @@ fn decode_u64_opt_map(v: &Value) -> BTreeMap<u64, Option<Value>> {
 /// the port type is non-Option).
 fn decode_u64_map(v: &Value) -> BTreeMap<u64, Value> {
     v.as_object()
-        .unwrap_or_else(|| panic!("the trace carries the object map"))
+        .expect("the trace carries the object map")
         .iter()
         .map(|(k, val)| {
             (
-                k.parse::<u64>()
-                    .unwrap_or_else(|_| panic!("the map key is a handle")),
+                k.parse::<u64>().expect("the map key is a handle"),
                 val.clone(),
             )
         })
@@ -163,19 +126,15 @@ fn decode_u64_map(v: &Value) -> BTreeMap<u64, Value> {
 /// The u64-keyed u64-array map (the group_tabs carrier).
 fn decode_u64_u64_array_map(v: &Value) -> BTreeMap<u64, Vec<u64>> {
     v.as_object()
-        .unwrap_or_else(|| panic!("the trace carries the object map"))
+        .expect("the trace carries the object map")
         .iter()
         .map(|(k, val)| {
             (
-                k.parse::<u64>()
-                    .unwrap_or_else(|_| panic!("the map key is a handle")),
+                k.parse::<u64>().expect("the map key is a handle"),
                 val.as_array()
-                    .unwrap_or_else(|| panic!("the map value is a u64 array"))
+                    .expect("the map value is a u64 array")
                     .iter()
-                    .map(|n| {
-                        n.as_u64()
-                            .unwrap_or_else(|| panic!("the array rides u64 handles"))
-                    })
+                    .map(|n| n.as_u64().expect("the array rides u64 handles"))
                     .collect(),
             )
         })
@@ -187,21 +146,18 @@ fn decode_u64_u64_array_map(v: &Value) -> BTreeMap<u64, Vec<u64>> {
 /// ride the wire data).
 fn decode_u64_attr_map(v: &Value) -> BTreeMap<u64, BTreeMap<String, bool>> {
     v.as_object()
-        .unwrap_or_else(|| panic!("the trace carries the object map"))
+        .expect("the trace carries the object map")
         .iter()
         .map(|(k, val)| {
             (
-                k.parse::<u64>()
-                    .unwrap_or_else(|_| panic!("the map key is a handle")),
+                k.parse::<u64>().expect("the map key is a handle"),
                 val.as_object()
-                    .unwrap_or_else(|| panic!("the attr map value is an object"))
+                    .expect("the attr map value is an object")
                     .iter()
                     .map(|(name, answer)| {
                         (
                             name.clone(),
-                            answer
-                                .as_bool()
-                                .unwrap_or_else(|| panic!("the attr answer is a bool")),
+                            answer.as_bool().expect("the attr answer is a bool"),
                         )
                     })
                     .collect(),
@@ -234,19 +190,31 @@ fn decode_folder(v: &Value) -> SerializedFolder {
         name: f_str(v, "name"),
         items: v["items"]
             .as_array()
-            .unwrap_or_else(|| panic!("the folder answer carries the items array"))
+            .expect("the folder answer carries the items array")
             .iter()
             .map(decode_share_item)
             .collect(),
     }
 }
 
+/// The share-item type token (the tab / folder / splitView domain —
+/// the serde mirror rides the camelCase tokens; the expect boundary
+/// replaces the fallback panic arm).
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum ShareItemTypeToken {
+    Tab,
+    Folder,
+    SplitView,
+}
+
 fn decode_share_item(v: &Value) -> ShareItem {
-    match f_str(v, "type").as_str() {
-        "tab" => ShareItem::Tab(decode_tab(v).expect("the tab answer decodes")),
-        "folder" => ShareItem::Folder(decode_folder(v)),
-        "splitView" => ShareItem::SplitView(decode_split(v)),
-        _ => panic!("the share item carries a known type discriminator"),
+    let token: ShareItemTypeToken = serde_json::from_value(v["type"].clone())
+        .expect("the share item carries a known type discriminator");
+    match token {
+        ShareItemTypeToken::Tab => ShareItem::Tab(decode_tab(v).expect("the tab answer decodes")),
+        ShareItemTypeToken::Folder => ShareItem::Folder(decode_folder(v)),
+        ShareItemTypeToken::SplitView => ShareItem::SplitView(decode_split(v)),
     }
 }
 
@@ -255,7 +223,7 @@ fn decode_split(v: &Value) -> SerializedSplitGroup {
         kind: "splitView",
         tabs: v["tabs"]
             .as_array()
-            .unwrap_or_else(|| panic!("the split answer carries the tabs array"))
+            .expect("the split answer carries the tabs array")
             .iter()
             .map(|t| decode_tab(t).expect("the split member decodes"))
             .collect(),
@@ -264,35 +232,51 @@ fn decode_split(v: &Value) -> SerializedSplitGroup {
 
 fn decode_gradient(v: &Value) -> SerializedGradientColor {
     SerializedGradientColor {
-        c: [f_f64(&v["c"][0]), f_f64(&v["c"][1]), f_f64(&v["c"][2])],
+        c: [
+            f_f64_raw(&v["c"][0]),
+            f_f64_raw(&v["c"][1]),
+            f_f64_raw(&v["c"][2]),
+        ],
         kind: f_str(v, "type"),
         is_custom: v.get("isCustom").and_then(Value::as_bool),
         is_primary: v.get("isPrimary").and_then(Value::as_bool),
         algorithm: f_opt_str(v, "algorithm"),
         lightness: f_opt_str(v, "lightness"),
         position: v.get("position").map(|p| GradientColorPosition {
-            x: f_f64(&p["x"]),
-            y: f_f64(&p["y"]),
+            x: f_f64_raw(&p["x"]),
+            y: f_f64_raw(&p["y"]),
         }),
     }
+}
+
+/// The c-carrier kind token (the css / elements / other domain —
+/// the serde mirror; the expect boundary replaces the fallback
+/// panic arm).
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum GradientKindToken {
+    Css,
+    Elements,
+    Other,
 }
 
 /// The GradientColorInput decoder — the carrier rides the
 /// snake_case Rust-struct keys (the c domain discriminates via
 /// «kind»: css / elements / other).
 fn decode_gradient_input(v: &Value) -> GradientColorInput {
-    let c = match f_str(&v["c"], "kind").as_str() {
-        "css" => GradientColorC::Css(f_str(&v["c"], "value")),
-        "elements" => GradientColorC::Elements(
+    let kind_token: GradientKindToken = serde_json::from_value(v["c"]["kind"].clone())
+        .expect("the c carrier rides a known domain discriminator");
+    let c = match kind_token {
+        GradientKindToken::Css => GradientColorC::Css(f_str(&v["c"], "value")),
+        GradientKindToken::Elements => GradientColorC::Elements(
             v["c"]["values"]
                 .as_array()
-                .unwrap_or_else(|| panic!("the elements carrier rides the values array"))
+                .expect("the elements carrier rides the values array")
                 .iter()
-                .map(f_f64)
+                .map(f_f64_raw)
                 .collect(),
         ),
-        "other" => GradientColorC::Other,
-        _ => panic!("the c carrier rides a known domain discriminator"),
+        GradientKindToken::Other => GradientColorC::Other,
     };
     GradientColorInput {
         c,
@@ -303,8 +287,8 @@ fn decode_gradient_input(v: &Value) -> GradientColorInput {
         lightness: v["lightness"].as_f64(),
         position: v["position"].as_array().map(|p| {
             [
-                f_f64(p.first().expect("the position carrier rides x")),
-                f_f64(p.get(1).expect("the position carrier rides y")),
+                f_f64_raw(p.first().expect("the position carrier rides x")),
+                f_f64_raw(p.get(1).expect("the position carrier rides y")),
             ]
         }),
     }
@@ -452,7 +436,7 @@ fn encode_rgb_opt(rgb: &Option<[f64; 3]>) -> Value {
 pub(in crate::host::equivalence) fn wire_share_manager_split_group(spec: &TraceSpec) -> Verdict {
     let tabs: Vec<SplitGroupTab> = spec.call["tabs"]
         .as_array()
-        .unwrap_or_else(|| panic!("the split_group trace carries the tabs array"))
+        .expect("the split_group trace carries the tabs array")
         .iter()
         .map(|t| SplitGroupTab {
             handle: f_u64(t, "handle"),
@@ -498,18 +482,30 @@ pub(in crate::host::equivalence) fn wire_share_manager_split_group(spec: &TraceS
 /// the member-tab fallback. The legs record the PORT's call order
 /// (the || short-circuit S5, the ternary short-circuit S10, the
 /// continue-after-split S8 — the query-sequence witnesses).
+/// The child-carrier kind token (the tab / folder / tab_group
+/// domain — the serde mirror rides the snake_case tokens; the
+/// expect boundary replaces the fallback panic arm).
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum ChildKindToken {
+    Tab,
+    Folder,
+    TabGroup,
+}
+
 pub(in crate::host::equivalence) fn wire_share_manager_items(spec: &TraceSpec) -> Verdict {
     let children: Vec<SerializeItemsInput> = spec.call["children"]
         .as_array()
-        .unwrap_or_else(|| panic!("the items trace carries the children array"))
+        .expect("the items trace carries the children array")
         .iter()
         .map(|ch| {
             let handle = f_u64(ch, "handle");
-            match f_str(ch, "kind").as_str() {
-                "tab" => SerializeItemsInput::Tab(handle),
-                "folder" => SerializeItemsInput::Folder(handle),
-                "tab_group" => SerializeItemsInput::TabGroup(handle),
-                _ => panic!("the child carrier rides a known branch discriminator"),
+            let kind: ChildKindToken = serde_json::from_value(ch["kind"].clone())
+                .expect("the child carrier rides a known branch discriminator");
+            match kind {
+                ChildKindToken::Tab => SerializeItemsInput::Tab(handle),
+                ChildKindToken::Folder => SerializeItemsInput::Folder(handle),
+                ChildKindToken::TabGroup => SerializeItemsInput::TabGroup(handle),
             }
         })
         .collect();
@@ -592,7 +588,7 @@ pub(in crate::host::equivalence) fn wire_share_manager_folder(spec: &TraceSpec) 
     let folder_label = f_opt_str(&spec.call, "folder_label");
     let items_answer: Vec<ShareItem> = spec.call["items_answer"]
         .as_array()
-        .unwrap_or_else(|| panic!("the folder trace carries the items answer array"))
+        .expect("the folder trace carries the items answer array")
         .iter()
         .map(decode_share_item)
         .collect();
@@ -707,9 +703,9 @@ pub(in crate::host::equivalence) fn wire_share_manager_gradient_color(spec: &Tra
     let color = decode_gradient_input(&spec.call["color"]);
     let parse_answer: Option<[f64; 3]> = spec.call["parse_answer"].as_array().map(|arr| {
         [
-            f_f64(arr.first().expect("the parse answer rides three numbers")),
-            f_f64(arr.get(1).expect("the parse answer rides three numbers")),
-            f_f64(arr.get(2).expect("the parse answer rides three numbers")),
+            f_f64_raw(arr.first().expect("the parse answer rides three numbers")),
+            f_f64_raw(arr.get(1).expect("the parse answer rides three numbers")),
+            f_f64_raw(arr.get(2).expect("the parse answer rides three numbers")),
         ]
     });
     let legs = new_legs();
@@ -778,7 +774,7 @@ pub(in crate::host::equivalence) fn wire_share_manager_share_folder(spec: &Trace
     let folder_label = f_opt_str(&spec.call, "folder_label");
     let items_answer: Vec<ShareItem> = spec.call["items_answer"]
         .as_array()
-        .unwrap_or_else(|| panic!("the share_folder trace carries the items answer array"))
+        .expect("the share_folder trace carries the items answer array")
         .iter()
         .map(decode_share_item)
         .collect();
@@ -829,7 +825,7 @@ pub(in crate::host::equivalence) fn wire_share_manager_share_split_view(
     let attrs = decode_u64_bool_map(&spec.call["attrs"]);
     let tabs: Vec<SplitGroupTab> = spec.call["tabs"]
         .as_array()
-        .unwrap_or_else(|| panic!("the share_split_view trace carries the tabs array"))
+        .expect("the share_split_view trace carries the tabs array")
         .iter()
         .map(|t| SplitGroupTab {
             handle: f_u64(t, "handle"),

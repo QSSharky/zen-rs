@@ -44,49 +44,16 @@
 //! the contract table; the purity/idempotence/other-keys probes
 //! stay witness-only).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_f64, f_opt_u64, f_str, merge_details, verdict,
+    TraceSpec, Verdict,
+};
 use crate::zen::common::{
     clear_timer, hide, schedule_hide, toast_container, TimerHandle, ToastHideCallback,
     ToastTimeoutStore,
 };
 use serde_json::Value;
 use std::cell::RefCell;
-
-/// The file-local string reader (the house f_* pattern).
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .expect("the toasts trace carries the string field")
-        .to_string()
-}
-
-/// The file-local bool reader (the house f_* pattern).
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .expect("the toasts trace carries the bool field")
-}
-
-/// The file-local numeric reader (the house f_* pattern).
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .expect("the toasts trace carries the numeric field")
-}
-
-/// The file-local optional-u64 reader (null OR absent -> None —
-/// the nullish cache / the nullish fetch answer; the house f_*
-/// pattern).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_u64()
-                .expect("the toasts trace carries the optional element id"),
-        ),
-    }
-}
 
 /// The store-keys render (the sorted key list — the TimerHandle
 /// is an opaque marker, the KEY is the observable).

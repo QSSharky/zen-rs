@@ -28,18 +28,9 @@
 //! contract table; the purity/matrix/security probes stay
 //! witness-only).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{compare_legs, compare_result, f_u64, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::common::{on_location_change, on_state_change, WebProgress};
-use serde_json::Value;
 use std::cell::{Cell, RefCell};
-
-/// The file-local u64 reader (the identity tag; the house f_*
-/// pattern — a module-private DUPLICATE of the home name).
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .expect("the progress-bar trace carries the u64 field")
-}
 
 // ================================================================
 // The state-change cell (Q0931)

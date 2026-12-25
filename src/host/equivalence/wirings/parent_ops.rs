@@ -44,7 +44,10 @@
 //! (the parent-side seam carrier — the child send legs ride it
 //! HOST-side).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_u64, f_str, f_u64, merge_details, verdict,
+    TraceSpec, Verdict,
+};
 use crate::zen::boosts::parent_ops::{did_destroy, observe, set_zap_bar_visible};
 use serde_json::Value;
 use std::cell::RefCell;
@@ -54,37 +57,6 @@ use std::rc::Rc;
 // the fact-read helpers (the call-riding fact convention — the
 // facts:{} stays EMPTY; EVERY fact rides the call free-JSON)
 // ================================================================
-
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-/// The Option<u64> read (null OR absent → None — the zap_bar /
-/// browser #zapBar-field mirrors; the host supplies the facts).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
-}
 
 // ================================================================
 // the wire functions (the 3 ports — the trace-family order)

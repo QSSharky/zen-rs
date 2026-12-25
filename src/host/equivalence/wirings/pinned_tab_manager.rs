@@ -63,7 +63,10 @@
 //! PURE DATA — the result object mirrors the Rust result structs
 //! (7 bools / 11 fields), legs empty.
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_str, f_opt_u64, f_str, f_str_array, f_u64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::tabs::pinned_tab_events::{
     edit_pinned_url, on_pinned_tab_event, EditPinnedTab, EditPinnedUrlInput, EditPinnedUrlResult,
     PinnedTabEventInput, PinnedTabEventResult,
@@ -90,69 +93,6 @@ use std::rc::Rc;
 // helper NAMES ride the existing wirings modules — the cp counter
 // takes the unique names per file)
 // ================================================================
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-/// The Option<u64> read (null OR absent -> None — the optional-chain
-/// mirror: the broken chain rides None).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
-}
-
-/// The Option<String> read (null OR absent -> None — the `url = null`
-/// default mirror; the EMPTY string is NOT filtered — it rides the
-/// Some("") leg).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
-    }
-}
-
-/// The required-string read (the message/raw_state/action/handler
-/// facts — the EMPTY string is NOT filtered; the sibling f_opt_str
-/// keeps the None case for the optional facts).
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string {key}"))
-        .to_string()
-}
-
-/// The string-array read (the initial_handlers fact — the JSON
-/// array; the EMPTY handler rides the EMPTY STRING, never absent).
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
-    call[key]
-        .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the string array {key}"))
-        .iter()
-        .map(|v| {
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the array-of-string {key}"))
-                .to_string()
-        })
-        .collect()
-}
 
 /// The optional EditPinnedTab read (null OR absent -> None — the
 /// `tab = undefined` argument mirror; the nested fields ride the

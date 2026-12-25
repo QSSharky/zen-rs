@@ -35,42 +35,15 @@
 //! contract table; the reference-model/purity/inert probes stay
 //! witness-only).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_str, f_u64, merge_details, verdict, TraceSpec,
+    Verdict,
+};
 use crate::zen::common::{
     actual_window_buttons, navigator_toolbox, rebuild_urlbar_menus, toggle_expand, NavToolbox,
     URLBar, WindowButtons,
 };
-use serde_json::Value;
 use std::cell::RefCell;
-
-/// The file-local bool reader (the house f_* pattern).
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .expect("the vertical-tabs trace carries the bool field")
-}
-
-/// The file-local u64 reader (the identity tags; the house f_*
-/// pattern).
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .expect("the vertical-tabs trace carries the u64 field")
-}
-
-/// The file-local optional-string reader (null OR absent -> None —
-/// the cache slot / the query answers; the house f_* pattern).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_str()
-                .expect("the vertical-tabs trace carries the optional string field")
-                .to_string(),
-        ),
-    }
-}
 
 // ================================================================
 // The toggle cell (Q0830)

@@ -133,7 +133,10 @@
 //! files, the FINDINGS record) ride the mirror docs, NOT the repo.
 // ================================================================
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_bool, f_opt_str, f_opt_u64, f_str, f_u64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::space_routing::{
     add_route_for_selected, get_empty_route, get_route, is_displaying_workspace, is_route_matching,
     is_space_route, normalize_url, on_add_selected_to_routing, on_after_add_tab, on_before_add_tab,
@@ -147,74 +150,12 @@ use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::rc::Rc;
 
-/// The string fact read (the panic form — the trace carries it).
-fn f_str(call: &Value, key: &str) -> String {
-    call.get(key)
-        .and_then(Value::as_str)
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-/// The u64 read (the panic form — the trace carries it: the tab /
-/// window / handle facts of the slice-2 callbacks cluster).
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-/// The Option<u64> read (null OR absent -> None — the window handle
-/// mirror: the falsy-window leg short-circuits the chain).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
-}
-
-/// The Option<String> read (null OR absent -> None — the uri /
-/// active-workspace mirrors; the host supplies the facts).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
-    }
-}
-
-/// The Option<bool> read (null OR absent -> None — the window-state
-/// seams: the absent toolbar / startup / workspaces reads).
-fn f_opt_bool(call: &Value, key: &str) -> Option<bool> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_bool()
-                .unwrap_or_else(|| panic!("the trace carries the optional bool {key}")),
-        ),
-    }
-}
-
 /// The Option<i64> read (null OR absent -> None — the container-id
 /// mirror: the `?? 0` coalescing domain).
 fn f_opt_i64(call: &Value, key: &str) -> Option<i64> {
     match call.get(key) {
         None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_i64()
-                .unwrap_or_else(|| panic!("the trace carries the optional i64 {key}")),
-        ),
+        Some(v) => Some(v.as_i64().expect("the trace carries the optional i64")),
     }
 }
 
@@ -227,9 +168,10 @@ fn f_user_context_id(call: &Value) -> UserContextIdState {
         Value::String(s) if s == "undefined" => UserContextIdState::Undefined,
         Value::String(s) if s == "null" => UserContextIdState::Null,
         Value::Null => UserContextIdState::Null,
-        v => UserContextIdState::Number(v.as_i64().unwrap_or_else(|| {
-            panic!("the trace carries the container id or the undefined/null marker")
-        })),
+        v => UserContextIdState::Number(
+            v.as_i64()
+                .expect("the trace carries the container id or the undefined/null marker"),
+        ),
     }
 }
 
@@ -239,19 +181,19 @@ fn f_route_record(value: &Value) -> RouteRecord {
     RouteRecord {
         id: value["id"]
             .as_str()
-            .unwrap_or_else(|| panic!("the trace carries the route id"))
+            .expect("the trace carries the route id")
             .to_string(),
         reference: value["reference"]
             .as_str()
-            .unwrap_or_else(|| panic!("the trace carries the route reference"))
+            .expect("the trace carries the route reference")
             .to_string(),
         open_in: value["open_in"]
             .as_str()
-            .unwrap_or_else(|| panic!("the trace carries the route open_in"))
+            .expect("the trace carries the route open_in")
             .to_string(),
         match_type: value["match_type"]
             .as_str()
-            .unwrap_or_else(|| panic!("the trace carries the route match_type"))
+            .expect("the trace carries the route match_type")
             .to_string(),
     }
 }
@@ -260,7 +202,7 @@ fn f_route_record(value: &Value) -> RouteRecord {
 fn f_route_records(call: &Value, key: &str) -> Vec<RouteRecord> {
     call[key]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the routes array {key}"))
+        .expect("the trace carries the routes array")
         .iter()
         .map(f_route_record)
         .collect()
@@ -596,12 +538,9 @@ pub(in crate::host::equivalence) fn wire_routing_on_add_selected_to_routing(
     let multiselected = f_bool(&spec.call, "multiselected");
     let selected_tabs: Vec<u64> = spec.call["selected_tabs"]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the selected_tabs array"))
+        .expect("the trace carries the selected_tabs array")
         .iter()
-        .map(|v| {
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the u64 tab handles"))
-        })
+        .map(|v| v.as_u64().expect("the trace carries the u64 tab handles"))
         .collect();
     let context_tab = f_u64(&spec.call, "context_tab");
     let window = f_u64(&spec.call, "window");
@@ -646,10 +585,10 @@ pub(in crate::host::equivalence) fn wire_routing_on_before_add_tab(spec: &TraceS
         v => Some(WorkspaceRouteTarget {
             container_tab_id: v["container_tab_id"]
                 .as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the container tab id")),
+                .expect("the trace carries the container tab id"),
             name: v["name"]
                 .as_str()
-                .unwrap_or_else(|| panic!("the trace carries the workspace name"))
+                .expect("the trace carries the workspace name")
                 .to_string(),
         }),
     };
@@ -843,11 +782,11 @@ pub(in crate::host::equivalence) fn wire_routing_add_route_for_selected(
 ) -> Verdict {
     let selected_hosts: Vec<String> = spec.call["selected_hosts"]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the selected_hosts array"))
+        .expect("the trace carries the selected_hosts array")
         .iter()
         .map(|v| {
             v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the host strings"))
+                .expect("the trace carries the host strings")
                 .to_string()
         })
         .collect();

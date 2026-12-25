@@ -69,7 +69,10 @@
 //! rides the STRING legs («NaN%», «NaN» index — the M6 pin; the facts
 //! stay finite).
 
-use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_f64, f_i64, f_opt_str, f_opt_u64, f_str, f_str_array,
+    f_u64, json_f64, merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::boosts::selector_ops::{
     cancel_select, clamp, find_best_exact_selector, get_element_by_id, get_selection,
     get_selection_path, handle_click, handle_event, handle_mouse_move, handle_page_change,
@@ -87,72 +90,12 @@ use std::rc::Rc;
 // facts:{} stays EMPTY; EVERY fact rides the call free-JSON)
 // ================================================================
 
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .unwrap_or_else(|| panic!("the trace carries the f64 fact {key}"))
-}
-
-fn f_i64(call: &Value, key: &str) -> i64 {
-    call[key]
-        .as_i64()
-        .unwrap_or_else(|| panic!("the trace carries the i64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-/// The Option<string> read (null OR absent → None).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
-    }
-}
-
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
-}
-
 fn f_u64_array(call: &Value, key: &str) -> Vec<u64> {
-    serde_json::from_value(call[key].clone())
-        .unwrap_or_else(|_| panic!("the trace carries the u64 array {key}"))
-}
-
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
-    serde_json::from_value(call[key].clone())
-        .unwrap_or_else(|_| panic!("the trace carries the string array {key}"))
+    serde_json::from_value(call[key].clone()).expect("the trace carries the u64 array")
 }
 
 fn f_rect(call: &Value, key: &str) -> (f64, f64, f64, f64) {
-    serde_json::from_value(call[key].clone())
-        .unwrap_or_else(|_| panic!("the trace carries the rect 4-tuple {key}"))
+    serde_json::from_value(call[key].clone()).expect("the trace carries the rect 4-tuple")
 }
 
 /// The string-keyed fact map (absent key → the EMPTY map — the
@@ -160,8 +103,7 @@ fn f_rect(call: &Value, key: &str) -> (f64, f64, f64, f64) {
 fn map_of<T: serde::de::DeserializeOwned>(call: &Value, key: &str) -> HashMap<String, T> {
     match call.get(key) {
         None => HashMap::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the fact map {key}")),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the fact map"),
     }
 }
 
@@ -1168,11 +1110,13 @@ pub(in crate::host::equivalence) fn wire_selector_ops_show_highlight(spec: &Trac
                 }
                 l.borrow_mut().push(format!("get_bounding_rect:{e}"));
                 match rects.get(&e.to_string()) {
-                    None => None,
-                    Some(None) => None,
-                    Some(Some(r)) if r.len() == 4 => Some((r[0], r[1], r[2], r[3])),
+                    None | Some(None) => None,
                     Some(Some(r)) => {
-                        panic!("the rects fact is a 4-tuple (got {})", r.len())
+                        let quad: [f64; 4] = r
+                            .as_slice()
+                            .try_into()
+                            .expect("the rects fact is a 4-tuple");
+                        Some((quad[0], quad[1], quad[2], quad[3]))
                     }
                 }
             }
@@ -1360,18 +1304,18 @@ pub(in crate::host::equivalence) fn wire_selector_ops_initialize_elements(
         None | Some(Value::Null) => Vec::new(),
         Some(v) => v
             .as_array()
-            .unwrap_or_else(|| panic!("the fire_mousemove records are an array"))
+            .expect("the fire_mousemove records are an array")
             .iter()
             .map(|r| {
                 (
                     r["event"]
                         .as_u64()
-                        .unwrap_or_else(|| panic!("the fire record carries the event")),
+                        .expect("the fire record carries the event"),
                     serde_json::from_value(r["rect"].clone())
-                        .unwrap_or_else(|_| panic!("the fire record carries the rect")),
+                        .expect("the fire record carries the rect"),
                     r["client_x"]
                         .as_f64()
-                        .unwrap_or_else(|| panic!("the fire record carries the client_x")),
+                        .expect("the fire record carries the client_x"),
                 )
             })
             .collect(),
@@ -1380,12 +1324,12 @@ pub(in crate::host::equivalence) fn wire_selector_ops_initialize_elements(
         None | Some(Value::Null) => Vec::new(),
         Some(v) => v
             .as_array()
-            .unwrap_or_else(|| panic!("the fire_mouseout records are an array"))
+            .expect("the fire_mouseout records are an array")
             .iter()
             .map(|r| {
                 r["event"]
                     .as_u64()
-                    .unwrap_or_else(|| panic!("the fire record carries the event"))
+                    .expect("the fire record carries the event")
             })
             .collect(),
     };
@@ -1547,7 +1491,7 @@ pub(in crate::host::equivalence) fn wire_selector_ops_initialize_elements(
             .iter()
             .find(|(e, _)| e == "mousemove")
             .map(|(_, b)| b.clone())
-            .unwrap_or_else(|| panic!("the port registered the mousemove listener"));
+            .expect("the port registered the mousemove listener");
         let mut b = mm_box.borrow_mut();
         b(*event);
     }
@@ -1557,7 +1501,7 @@ pub(in crate::host::equivalence) fn wire_selector_ops_initialize_elements(
             .iter()
             .find(|(e, _)| e == "mouseout")
             .map(|(_, b)| b.clone())
-            .unwrap_or_else(|| panic!("the port registered the mouseout listener"));
+            .expect("the port registered the mouseout listener");
         let mut b = mo_box.borrow_mut();
         b(*event);
     }

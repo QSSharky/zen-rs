@@ -81,7 +81,10 @@
 // --- never reaches startsWith — the chrome:// leg NEVER
 // --- converts; the E6 pin).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_u64, f_str, merge_details, verdict, TraceSpec,
+    Verdict,
+};
 use crate::zen::common::{
     clear_emojis, emoji_list, get_svgurl, search_input, select_emoji, set_allow_none, svg_list,
     EmojiPanel, EmojiPickerState,
@@ -101,31 +104,6 @@ type Legs = Rc<RefCell<Vec<String>>>;
 
 fn new_legs() -> Legs {
     Rc::new(RefCell::new(Vec::new()))
-}
-
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-/// The optional u64 fact (null OR absent -> None — the element
-/// getter's ABSENT answer; the cache field's absent state).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
 }
 
 /// The optional-callback leg factory (the :258/:262 ?.-legs — the
@@ -291,10 +269,7 @@ pub(in crate::host::equivalence) fn wire_set_allow_none(spec: &TraceSpec) -> Ver
 pub(in crate::host::equivalence) fn wire_select_emoji(spec: &TraceSpec) -> Verdict {
     let emoji = match spec.call.get("emoji") {
         None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the emoji string fact")),
-        ),
+        Some(v) => Some(v.as_str().expect("the trace carries the emoji string fact")),
     };
     let emoji_as_svg = f_bool(&spec.call, "emoji_as_svg");
     let close_on_select = f_bool(&spec.call, "close_on_select");

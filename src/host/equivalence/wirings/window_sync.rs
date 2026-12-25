@@ -89,7 +89,10 @@
 //! NOT_STARTED rows of the ZenWindowSync.sys.mjs family — the
 //! init-side / teardown / DOM-handler class; slice 2 = b119).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_str, f_opt_u64, f_str, f_str_array, f_u64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::sessionstore::zen_window_sync::{
     add_sync_handler, browser_windows_list, enqueue_swap, first_synced_window,
     get_active_tab_from_other_windows, get_item_from_window, get_tab_entries_from_cache,
@@ -116,63 +119,13 @@ use std::rc::Rc;
 // takes the unique names)
 // ================================================================
 
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-/// The Option<string> read (null OR absent → None — the Q2112
-/// aItemId / the Q2113 getAttribute-value mirrors).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
-    }
-}
-
-/// The Option<u64> read (null OR absent → None — the Q2115
-/// querySelector-result mirror).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
-}
-
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
-    serde_json::from_value(call[key].clone())
-        .unwrap_or_else(|_| panic!("the trace carries the string array {key}"))
-}
-
 /// The string-keyed fact map (absent key → the EMPTY map — the
 /// mirror default model; the answer-table keys ride as the JSON
 /// STRINGS — the JS object-key coercion mirror).
 fn map_of<T: serde::de::DeserializeOwned>(call: &Value, key: &str) -> HashMap<String, T> {
     match call.get(key) {
         None => HashMap::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the fact map {key}")),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the fact map"),
     }
 }
 

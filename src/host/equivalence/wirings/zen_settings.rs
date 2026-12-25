@@ -35,7 +35,10 @@
 // --- scenarios log the "unexpected:" marker — a stray hit would
 // --- surface as an extra leg (the harness failure).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_str, f_str, f_str_raw, merge_details, verdict,
+    TraceSpec, Verdict,
+};
 use crate::zen::mods::marketplace::{
     build_mods_list, check_for_theme_updates, check_for_update_click, disable_mod, enable_mod,
     export_themes, import_themes, init, init_disable_all, init_import_export, mods_list, observe,
@@ -53,32 +56,6 @@ use std::rc::Rc;
 // dedups the names, the Inventory does not grow from duplicates)
 // ================================================================
 
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(f_str_raw(v)),
-    }
-}
-
-fn f_str_raw(v: &Value) -> String {
-    v.as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string entry"))
-        .to_string()
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
 /// The optional bool fact (null OR absent → false — the wire-side
 /// fire-path switches).
 fn f_opt_bool(call: &Value, key: &str) -> bool {
@@ -95,13 +72,22 @@ fn rb(v: bool) -> &'static str {
 }
 
 /// The file-import event fact (the VERBATIM trace token → the port
-/// enum; an unknown token panics — the trace carries the known one).
+/// enum — the serde mirror rides the PascalCase tokens; the expect
+/// boundary replaces the fallback panic arm).
+#[derive(serde::Deserialize)]
+enum FileImportEventToken {
+    FileSelected,
+    TimeoutReached,
+    Cancelled,
+}
+
 fn f_event(call: &Value) -> FileImportEvent {
-    match f_str(call, "event").as_str() {
-        "FileSelected" => FileImportEvent::FileSelected,
-        "TimeoutReached" => FileImportEvent::TimeoutReached,
-        "Cancelled" => FileImportEvent::Cancelled,
-        _ => panic!("the trace carries a known file-import event"),
+    let token: FileImportEventToken = serde_json::from_value(call["event"].clone())
+        .expect("the trace carries a known file-import event");
+    match token {
+        FileImportEventToken::FileSelected => FileImportEvent::FileSelected,
+        FileImportEventToken::TimeoutReached => FileImportEvent::TimeoutReached,
+        FileImportEventToken::Cancelled => FileImportEvent::Cancelled,
     }
 }
 
@@ -111,7 +97,7 @@ fn f_event(call: &Value) -> FileImportEvent {
 fn f_mods(call: &Value) -> Vec<ModEntry> {
     call["mods"]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the mods array"))
+        .expect("the trace carries the mods array")
         .iter()
         .map(|m| ModEntry {
             name: f_str_raw(&m["name"]),
@@ -128,7 +114,7 @@ fn f_mods(call: &Value) -> Vec<ModEntry> {
                 .map(str::to_string),
             has_preferences: m["has_preferences"]
                 .as_bool()
-                .unwrap_or_else(|| panic!("the trace carries the has_preferences bool")),
+                .expect("the trace carries the has_preferences bool"),
         })
         .collect()
 }
@@ -139,7 +125,7 @@ fn f_mods(call: &Value) -> Vec<ModEntry> {
 fn f_prefs(call: &Value) -> Vec<ModPreference> {
     call["prefs"]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the prefs array"))
+        .expect("the trace carries the prefs array")
         .iter()
         .map(|p| {
             let options = match p["options"].as_array() {

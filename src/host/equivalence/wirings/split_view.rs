@@ -77,7 +77,10 @@
 //! reference identity; the Rust structural position matches the FIRST
 //! equal group).
 
-use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_f64, f_str, f_str_array, f_u64, json_f64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::split_view::nodes::{Node, ZenViewSplitterNodes};
 use crate::zen::split_view::{
     activate_split_view, calculate_drop_side, calculate_hover_side, context_share_split_view,
@@ -96,37 +99,13 @@ use std::rc::Rc;
 // facts:{} stays EMPTY; EVERY fact rides the call free-JSON)
 // ================================================================
 
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_f64(call: &Value, key: &str) -> f64 {
-    serde_json::from_value::<f64>(call[key].clone())
-        .unwrap_or_else(|_| panic!("the trace carries the f64 fact {key}"))
-}
-
 /// The DOMRect 4-tuple read (left, top, width, height — the
 /// calculate_hover_side/calculate_drop_side carrier convention; the
 /// right/bottom bounds are DERIVED in the ports — the DOMRect
 /// relation).
 fn f_rect4(call: &Value, key: &str) -> (f64, f64, f64, f64) {
-    let arr: [f64; 4] = serde_json::from_value(call[key].clone())
-        .unwrap_or_else(|_| panic!("the trace carries the rect 4-tuple {key}"));
+    let arr: [f64; 4] =
+        serde_json::from_value(call[key].clone()).expect("the trace carries the rect 4-tuple");
     (arr[0], arr[1], arr[2], arr[3])
 }
 
@@ -135,8 +114,7 @@ fn f_rect4(call: &Value, key: &str) -> (f64, f64, f64, f64) {
 fn map_of<T: serde::de::DeserializeOwned>(call: &Value, key: &str) -> HashMap<String, T> {
     match call.get(key) {
         None => HashMap::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the fact map {key}")),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the fact map"),
     }
 }
 
@@ -152,31 +130,46 @@ fn map_of<T: serde::de::DeserializeOwned>(call: &Value, key: &str) -> HashMap<St
 /// ride the f32 conversion (the f32 CLASS — the trace literals are
 /// f64; the arena fields are f32; the json_f64 normalization
 /// aligns the result serialization with the JS record).
+/// The arena node type token (the leaf / splitter domain — the
+/// serde mirror; the expect boundary replaces the fallback panic
+/// arm).
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum ArenaNodeTypeToken {
+    Leaf,
+    Splitter,
+}
+
 fn build_arena(call: &Value) -> ZenViewSplitterNodes {
     let mut arena = ZenViewSplitterNodes::new();
     let nodes = call["arena"]["nodes"]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the arena nodes"));
+        .expect("the trace carries the arena nodes");
     for spec in nodes {
         let size = spec["size"]
             .as_f64()
-            .unwrap_or_else(|| panic!("the arena node carries the size")) as f32;
-        match spec["type"].as_str() {
-            Some("leaf") => {
+            .expect("the arena node carries the size") as f32;
+        let node_token: ArenaNodeTypeToken = serde_json::from_value(
+            spec.get("type")
+                .cloned()
+                .expect("the arena node carries the type"),
+        )
+        .expect("the arena node type is leaf or splitter");
+        match node_token {
+            ArenaNodeTypeToken::Leaf => {
                 let tab = spec["tab"]
                     .as_str()
-                    .unwrap_or_else(|| panic!("the arena leaf carries the tab"))
+                    .expect("the arena leaf carries the tab")
                     .to_string();
                 arena.add_leaf(tab, size);
             }
-            Some("splitter") => {
+            ArenaNodeTypeToken::Splitter => {
                 let direction = spec["direction"]
                     .as_str()
-                    .unwrap_or_else(|| panic!("the arena splitter carries the direction"))
+                    .expect("the arena splitter carries the direction")
                     .to_string();
                 arena.add_split(&direction, size);
             }
-            other => panic!("the arena node type is leaf or splitter: {other:?}"),
         }
     }
     for (i, spec) in nodes.iter().enumerate() {
@@ -223,11 +216,11 @@ fn build_splitter(call: &Value) -> ZenViewSplitter {
                 group_id: None,
                 tabs: g["tabs"]
                     .as_array()
-                    .unwrap_or_else(|| panic!("the trace group carries the tabs array"))
+                    .expect("the trace group carries the tabs array")
                     .iter()
                     .map(|t| {
                         t.as_str()
-                            .unwrap_or_else(|| panic!("the trace group tab is a string"))
+                            .expect("the trace group tab is a string")
                             .to_string()
                     })
                     .collect(),
@@ -456,7 +449,7 @@ pub(in crate::host::equivalence) fn wire_split_view_split_view_browsers(
             l.borrow_mut().push(format!("linked_browser:{tab}"));
             *linked
                 .get(tab)
-                .unwrap_or_else(|| panic!("the trace carries the linked browser for {tab}"))
+                .expect("the trace carries the linked browser for")
         }
     });
     let observed = legs.borrow().clone();
@@ -645,20 +638,6 @@ pub(in crate::host::equivalence) fn wire_split_view_flush_style(spec: &TraceSpec
 // dispatch/style/header legs — the port docs).
 // ================================================================
 
-/// The string-array fact reader (the tabs carrier convention).
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
-    call[key]
-        .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the string array {key}"))
-        .iter()
-        .map(|t| {
-            t.as_str()
-                .unwrap_or_else(|| panic!("the {key} array carries strings"))
-                .to_string()
-        })
-        .collect()
-}
-
 /// The surgery state builder — the slice-1 build_splitter shape PLUS
 /// the arena (call.arena — build_arena) + the groups with the
 /// layout_tree/group_id/grid_type fields (the split_into_node
@@ -695,11 +674,11 @@ fn build_splitter_full(call: &Value) -> ZenViewSplitter {
                 group_id: g.get("group_id").and_then(Value::as_str).map(String::from),
                 tabs: g["tabs"]
                     .as_array()
-                    .unwrap_or_else(|| panic!("the trace group carries the tabs array"))
+                    .expect("the trace group carries the tabs array")
                     .iter()
                     .map(|t| {
                         t.as_str()
-                            .unwrap_or_else(|| panic!("the trace group tab is a string"))
+                            .expect("the trace group tab is a string")
                             .to_string()
                     })
                     .collect(),
@@ -1212,7 +1191,7 @@ fn build_lifecycle_state(call: &Value) -> ZenViewSplitter {
             .iter()
             .map(|t| {
                 t.as_str()
-                    .unwrap_or_else(|| panic!("the split_view_tabs array carries strings"))
+                    .expect("the split_view_tabs array carries strings")
                     .to_string()
             })
             .collect();
@@ -1381,7 +1360,7 @@ pub(in crate::host::equivalence) fn wire_split_view_on_tab_select(spec: &TraceSp
             arr.iter()
                 .map(|t| {
                     t.as_str()
-                        .unwrap_or_else(|| panic!("the zen_empty_tabs array carries strings"))
+                        .expect("the zen_empty_tabs array carries strings")
                         .to_string()
                 })
                 .collect()
@@ -1642,11 +1621,11 @@ pub(in crate::host::equivalence) fn wire_split_view_activate_split_view(
             group_id: sd.get("group_id").and_then(Value::as_str).map(String::from),
             tabs: sd["tabs"]
                 .as_array()
-                .unwrap_or_else(|| panic!("the trace split_data carries the tabs array"))
+                .expect("the trace split_data carries the tabs array")
                 .iter()
                 .map(|t| {
                     t.as_str()
-                        .unwrap_or_else(|| panic!("the trace split_data tab is a string"))
+                        .expect("the trace split_data tab is a string")
                         .to_string()
                 })
                 .collect(),

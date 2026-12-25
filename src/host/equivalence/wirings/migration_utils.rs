@@ -93,7 +93,9 @@
 //! key ABSENT when false; type, title, items); the carrier trees
 //! ride the snake_case Rust-struct keys (the b157/b158 precedent).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_f64, f_u64, merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::host::migration_items::MigrationItems;
 use crate::zen::migration::lib::{
     of_profile, pairs, ArcPlan, ArcPlanEntry, MigrationItem, ZenMigrationUtils,
@@ -117,18 +119,6 @@ use std::sync::Arc;
 // takes the unique names per file; f_u64 / f_f64 are the template
 // duplicates — the pinned_tab_manager / selector_ops precedents)
 // ================================================================
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .unwrap_or_else(|| panic!("the trace carries the f64 fact {key}"))
-}
 
 /// The ArcProfileMarker read (the JS 3-level shape — the
 /// custom._0.directoryBasename chain; the carrier collapses the _0
@@ -208,17 +198,17 @@ fn f_color_carrier(call: &Value) -> Option<ArcColor> {
 fn f_rgb_from_value(value: &Value) -> [f64; 3] {
     let arr = value
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the color triple"));
+        .expect("the trace carries the color triple");
     [
         arr[0]
             .as_f64()
-            .unwrap_or_else(|| panic!("the trace carries the triple channel 0")),
+            .expect("the trace carries the triple channel 0"),
         arr[1]
             .as_f64()
-            .unwrap_or_else(|| panic!("the trace carries the triple channel 1")),
+            .expect("the trace carries the triple channel 1"),
         arr[2]
             .as_f64()
-            .unwrap_or_else(|| panic!("the trace carries the triple channel 2")),
+            .expect("the trace carries the triple channel 2"),
     ]
 }
 
@@ -239,7 +229,7 @@ type ThemeArgs = (Vec<[f64; 3]>, Option<f64>, Option<f64>, Option<String>, f64);
 fn f_theme_args(call: &Value) -> ThemeArgs {
     let colors = call["colors"]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the colors array"))
+        .expect("the trace carries the colors array")
         .iter()
         .map(f_rgb_from_value)
         .collect();
@@ -457,7 +447,7 @@ pub(in crate::host::equivalence) fn wire_migration_utils_clamp(spec: &TraceSpec)
 fn f_str<'a>(call: &'a Value, key: &str) -> &'a str {
     call[key]
         .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
+        .expect("the trace carries the string fact")
 }
 
 /// The PARSED parse double (the normalize_url witness-bin contract —

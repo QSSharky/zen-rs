@@ -189,7 +189,10 @@
 //! observed position).
 // ================================================================
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_bool, f_opt_str, f_str, f_u64, merge_details,
+    verdict, TraceSpec, Verdict,
+};
 use crate::zen::common::NavToolbox;
 use crate::zen::compact_mode::{
     add_has_polyfill_observer, add_mouse_actions, can_hide_sidebar, can_hide_toolbar,
@@ -202,66 +205,19 @@ use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::rc::Rc;
 
-/// The string fact read (the panic form — the trace carries it).
-fn f_str(call: &Value, key: &str) -> String {
-    call.get(key)
-        .and_then(Value::as_str)
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
 /// The string-array fact read (the panic form — the trace
 /// carries it).
 fn f_str_vec(call: &Value, key: &str) -> Vec<String> {
     call.get(key)
         .and_then(Value::as_array)
-        .unwrap_or_else(|| panic!("the trace carries the string array {key}"))
+        .expect("the trace carries the string array")
         .iter()
         .map(|v| {
             v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the string fact {key}[]"))
+                .expect("the trace carries the string fact")
                 .to_string()
         })
         .collect()
-}
-
-/// The bool fact read (the panic form — the trace carries it).
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-/// The u64 fact read (the panic form — the trace carries it).
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-/// The Option<bool> read (null OR absent -> None; a bool ->
-/// Some — the cache-state carrier of the sidebar side).
-fn f_opt_bool(call: &Value, key: &str) -> Option<bool> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_bool()
-                .unwrap_or_else(|| panic!("the trace carries the optional bool {key}")),
-        ),
-    }
-}
-
-/// The Option<String> read (null OR absent -> None — the
-/// attribute-value carrier of the preference getter).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
-    }
 }
 
 /// The NaN-capable f64 read (null OR absent -> f64::NAN —
@@ -272,7 +228,7 @@ fn f_f64_nan(call: &Value, key: &str) -> f64 {
         None | Some(Value::Null) => f64::NAN,
         Some(v) => v
             .as_f64()
-            .unwrap_or_else(|| panic!("the trace carries the f64 fact {key} (null = NaN)")),
+            .expect("the trace carries the f64 fact (null = NaN)"),
     }
 }
 
@@ -281,10 +237,7 @@ fn f_f64_nan(call: &Value, key: &str) -> f64 {
 fn f_opt_f64(call: &Value, key: &str) -> Option<f64> {
     match call.get(key) {
         None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_f64()
-                .unwrap_or_else(|| panic!("the trace carries the optional f64 {key}")),
-        ),
+        Some(v) => Some(v.as_f64().expect("the trace carries the optional f64")),
     }
 }
 

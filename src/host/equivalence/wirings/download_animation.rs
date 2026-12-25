@@ -50,7 +50,10 @@
 //! contract table; the NaN/Inf/zero-domain/stateless probes stay
 //! witness-only).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_f64, f_opt_str, f_opt_u64, merge_details, verdict,
+    TraceSpec, Verdict,
+};
 use crate::zen::downloads::{
     clean_arc_animation, clean_box_animation, clean_box_animation_state,
     create_arc_animation_sequence, ease_in_out_quad, ArcAnimationElement, BoxAnimationElement,
@@ -58,47 +61,6 @@ use crate::zen::downloads::{
 };
 use serde_json::Value;
 use std::cell::RefCell;
-
-/// The file-local bool reader (the house f_* pattern).
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .expect("the download_animation trace carries the bool field")
-}
-
-/// The file-local numeric reader (the house f_* pattern).
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .expect("the download_animation trace carries the numeric field")
-}
-
-/// The file-local optional-string reader (null OR absent -> None —
-/// the house f_* pattern).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_str()
-                .expect("the download_animation trace carries the optional string")
-                .to_string(),
-        ),
-    }
-}
-
-/// The file-local optional-u64 reader (null OR absent -> None —
-/// the absent timeout handle; the house f_* pattern).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_u64()
-                .expect("the download_animation trace carries the optional timeout id"),
-        ),
-    }
-}
 
 /// The file-local row-index reader (the arc-chain witness rows).
 fn f_rows(call: &Value, key: &str) -> Vec<usize> {

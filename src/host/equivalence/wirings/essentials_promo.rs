@@ -35,43 +35,15 @@
 //! contract table; the purity/matrix/security probes stay
 //! witness-only).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_u64, f_u64, merge_details, verdict, TraceSpec,
+    Verdict,
+};
 use crate::zen::tabs::essentials_promo::{
     connected_callback, create_zen_essentials_promo, remove, update_pinned_height,
     PromoCreateOutcome,
 };
-use serde_json::Value;
 use std::cell::RefCell;
-
-/// The file-local u64 reader (the handles; the house f_* pattern
-/// — a module-private DUPLICATE of the home name).
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .expect("the essentials-promo trace carries the u64 field")
-}
-
-/// The file-local bool reader (the guard answers; the house f_*
-/// pattern — a module-private DUPLICATE of the home name).
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .expect("the essentials-promo trace carries the bool field")
-}
-
-/// The file-local optional-u64 reader (null OR absent -> None —
-/// the parent / container / section / promo slots; the house
-/// f_* pattern — a module-private DUPLICATE of the home name).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_u64()
-                .expect("the essentials-promo trace carries the u64 field"),
-        ),
-    }
-}
 
 // ================================================================
 // The update cell (Q2982)

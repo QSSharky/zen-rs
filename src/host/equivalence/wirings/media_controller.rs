@@ -36,7 +36,7 @@
 //! The queue layer-5 NOT_STARTED positions stay UNTOUCHED (the 16
 //! unique names — initListeners / setHidden / onTabSelect / ...).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{compare_legs, compare_result, f_u64, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::media::{
     card_for_browser, front_card, has_visible_cards, ordered_cards, sharing_card_for_browser,
     ZenMediaCard,
@@ -67,19 +67,12 @@ fn f64_from_call(v: Value) -> f64 {
     serde_json::from_value(v).expect("the trace carries the f64 (number or marker string)")
 }
 
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
 /// The string-keyed fact map (absent key → the EMPTY map — the
 /// mirror default model).
 fn map_of<T: serde::de::DeserializeOwned>(call: &Value, key: &str) -> HashMap<String, T> {
     match call.get(key) {
         None => HashMap::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the fact map {key}")),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the fact map"),
     }
 }
 

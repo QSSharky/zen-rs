@@ -27,17 +27,10 @@
 //! that row now belongs to ZenUIManager.mjs (onPopupHidden);
 //! the queue carries Q0953 (the b195 stale-citation precedent).
 
-use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_f64, json_f64, merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::common::element_separation;
-use serde_json::Value;
-
-/// The file-local f64 reader (the house f_* pattern — a
-/// module-private DUPLICATE of the home name).
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .expect("the theme-modifier trace carries the f64 field")
-}
 
 // ================================================================
 // The element-separation cell (Q0953)

@@ -22,17 +22,8 @@
 //! field (undefined rides through); the port domain requires BOTH
 //! handles.
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{compare_legs, compare_result, f_u64, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::common::{link_data, ContentHandlerLink};
-use serde_json::Value;
-
-/// The file-local u64 reader (the house f_* pattern — a
-/// module-private DUPLICATE of the home name).
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .expect("the content-handler-parent trace carries the u64 field")
-}
 
 // ================================================================
 // The link-data cell (Q0708)

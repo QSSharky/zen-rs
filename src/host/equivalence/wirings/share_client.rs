@@ -33,39 +33,13 @@
 //! (19 tests — the bins ARE the contract table; the purity
 //! probes stay witness-only).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_f64, f_opt_str, f_str, merge_details, verdict, TraceSpec,
+    Verdict,
+};
 use crate::zen::share::{auth_headers, base_url, prune_cache, ShareEntry};
 use serde_json::Value;
 use std::cell::RefCell;
-
-/// The file-local string reader (the house f_* pattern).
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .expect("the share-client trace carries the string field")
-        .to_string()
-}
-
-/// The file-local optional-string reader (null OR absent -> None —
-/// the host seam Option; the house f_* pattern).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_str()
-                .expect("the share-client trace carries the optional string field")
-                .to_string(),
-        ),
-    }
-}
-
-/// The file-local numeric reader (the house f_* pattern).
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .expect("the share-client trace carries the numeric field")
-}
 
 /// The file-local optional-f64 reader (null OR absent -> None —
 /// the createdAt Option field; a HOME-name duplicate -- the

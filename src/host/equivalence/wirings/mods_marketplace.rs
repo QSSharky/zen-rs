@@ -39,7 +39,7 @@
 //! contract table; the empty-list / exact-case / empty-modId /
 //! adversarial-id probes stay witness-only).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{compare_legs, compare_result, f_str, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::mods::{
     action_button, action_button_uninstall, add_buttons, mods_manager, update_child_processes,
     ActionButton, ZenMods,
@@ -65,14 +65,6 @@ fn f_elements(spec: &TraceSpec) -> Vec<ActionButton> {
             )
         })
         .collect()
-}
-
-/// The file-local string reader (the house f_* pattern).
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .expect("the marketplace trace carries the string field")
-        .to_string()
 }
 
 // ================================================================

@@ -59,7 +59,10 @@
 //! the Rust seams are TOTAL, the drop path is HOST-side; the trace
 //! format carries no exception).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_str, f_opt_str_array, f_str, f_str_array, f_u64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::boosts::child_ops::{
     add_event_listeners, add_zap_selector, clear_zap_selectors, did_destroy, disable_picker_mode,
     disable_zap_mode, get_zap_selectors, handle_zap_bar_message, handle_zap_event, has_zap_entries,
@@ -80,60 +83,12 @@ use std::rc::Rc;
 // facts:{} stays EMPTY; EVERY fact rides the call free-JSON)
 // ================================================================
 
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-/// The Option<string> read (null OR absent → None).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
-    }
-}
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
-    serde_json::from_value(call[key].clone())
-        .unwrap_or_else(|_| panic!("the trace carries the string array {key}"))
-}
-
-/// The Option<string-array> read (null OR absent → None).
-fn f_opt_str_array(call: &Value, key: &str) -> Option<Vec<String>> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            serde_json::from_value(v.clone())
-                .unwrap_or_else(|_| panic!("the trace carries the optional string array {key}")),
-        ),
-    }
-}
-
 /// The string-keyed fact map (absent key → the EMPTY map — the
 /// mirror default model).
 fn map_of<T: serde::de::DeserializeOwned>(call: &Value, key: &str) -> HashMap<String, T> {
     match call.get(key) {
         None => HashMap::new(),
-        Some(v) => serde_json::from_value(v.clone())
-            .unwrap_or_else(|_| panic!("the trace carries the fact map {key}")),
+        Some(v) => serde_json::from_value(v.clone()).expect("the trace carries the fact map"),
     }
 }
 
@@ -703,7 +658,7 @@ pub(in crate::host::equivalence) fn wire_child_ops_has_zap_entries(spec: &TraceS
         Some(v) => match v.get("zap_selectors") {
             None => Some(Vec::new()),
             Some(arr) => serde_json::from_value(arr.clone())
-                .unwrap_or_else(|_| panic!("the trace carries the zap_selectors array")),
+                .expect("the trace carries the zap_selectors array"),
         },
     };
     let zap_refs: Option<Vec<&str>> = zap_owned

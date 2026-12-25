@@ -83,7 +83,10 @@
 // --- PURE ASCII; the wire NEVER writes the literal — the port
 // --- produces it).
 
-use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_f64, f_i64, f_opt_str, f_str, f_str_array, json_f64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::little_window::chrome::{
     base_window, failure_text, is_urlbar_only, on_view_close, position_at_center,
     remember_window_size, shorten_space_name, stored, user_context_id, window_size, ScreenAvail,
@@ -106,63 +109,8 @@ fn new_legs() -> Legs {
     Rc::new(RefCell::new(Vec::new()))
 }
 
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_i64(call: &Value, key: &str) -> i64 {
-    call[key]
-        .as_i64()
-        .unwrap_or_else(|| panic!("the trace carries the i64 fact {key}"))
-}
-
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .unwrap_or_else(|| panic!("the trace carries the f64 fact {key}"))
-}
-
 fn f_f64_at(v: &Value, key: &str) -> f64 {
-    v[key]
-        .as_f64()
-        .unwrap_or_else(|| panic!("the trace carries the f64 fact {key}"))
-}
-
-/// The optional string fact (null OR absent → None — the stored
-/// slot; the xulStore getValue hop answers None on a missing key).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-                .to_string(),
-        ),
-    }
-}
-
-/// The string array fact (the shorten units — the host-side
-/// segmentation result; every entry rides as a string).
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
-    call[key]
-        .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the string array {key}"))
-        .iter()
-        .map(|v| {
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the string entry"))
-                .to_string()
-        })
-        .collect()
+    v[key].as_f64().expect("the trace carries the f64 fact")
 }
 
 /// The xulStore leg builder (the FULL forwarded argument set — the

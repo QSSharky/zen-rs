@@ -64,7 +64,10 @@
 // --- negative-index branch (idx < 0 -> None — the Rust/JS
 // --- undefined agreement) rides its own cell.
 
-use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_f64, f_i64, f_opt_u64, f_str, f_str_raw, json_f64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::common::{
     accent, boost, clear_boost, command, enter_compact_mode, leave_compact_mode, log, now, page,
     toggle_compact_mode, top_browsing_context, training_pages, ZenBoostsState,
@@ -86,74 +89,31 @@ fn new_legs() -> Legs {
     Rc::new(RefCell::new(Vec::new()))
 }
 
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_str_raw(v: &Value) -> String {
-    v.as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string entry"))
-        .to_string()
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
 fn f_u32(call: &Value, key: &str) -> u32 {
     call[key]
         .as_u64()
         .and_then(|v| u32::try_from(v).ok())
-        .unwrap_or_else(|| panic!("the trace carries the u32 fact {key}"))
+        .expect("the trace carries the u32 fact")
 }
 
 fn f_u32_raw(v: &Value) -> u32 {
     v.as_u64()
         .and_then(|x| u32::try_from(x).ok())
-        .unwrap_or_else(|| panic!("the trace carries the u32 entry"))
+        .expect("the trace carries the u32 entry")
 }
 
 fn f_i32_at(v: &Value, key: &str) -> i32 {
     v[key]
         .as_i64()
         .and_then(|x| i32::try_from(x).ok())
-        .unwrap_or_else(|| panic!("the trace carries the i32 fact {key}"))
+        .expect("the trace carries the i32 fact")
 }
 
 fn f_usize(call: &Value, key: &str) -> usize {
     call[key]
         .as_u64()
         .and_then(|x| usize::try_from(x).ok())
-        .unwrap_or_else(|| panic!("the trace carries the usize fact {key}"))
-}
-
-fn f_i64(call: &Value, key: &str) -> i64 {
-    call[key]
-        .as_i64()
-        .unwrap_or_else(|| panic!("the trace carries the i64 fact {key}"))
-}
-
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .unwrap_or_else(|| panic!("the trace carries the f64 fact {key}"))
-}
-
-/// The optional u64 handle fact (null OR absent → None — the
-/// command element / the top-context handle).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the u64 handle")),
-        ),
-    }
+        .expect("the trace carries the usize fact")
 }
 
 /// The Rust-style bool rendering for the leg strings.
@@ -291,7 +251,7 @@ pub(in crate::host::equivalence) fn wire_pgo_training_training_pages(spec: &Trac
 pub(in crate::host::equivalence) fn wire_pgo_training_page(spec: &TraceSpec) -> Verdict {
     let pages: Vec<String> = spec.call["pages"]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the pages array"))
+        .expect("the trace carries the pages array")
         .iter()
         .map(f_str_raw)
         .collect();

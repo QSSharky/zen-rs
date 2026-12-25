@@ -77,7 +77,10 @@
 //! createOption (Q3143) + the lifecycle trio (Q3140/Q3195/Q3197).
 // ================================================================
 
-use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_f64, f_opt_bool, f_opt_str, f_opt_u64, f_str,
+    f_str_array, f_u64, json_f64, merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::welcome::startup::{
     center_window_on_paint, center_window_on_screen, initialize_zen_welcome, lock_window_size,
     CenterRegistration, CenterResult, InitializeInput, InitializeResult, ScreenMetrics,
@@ -94,57 +97,20 @@ use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::rc::Rc;
 
-/// The string fact read (the panic form — the trace carries it).
-fn f_str(call: &Value, key: &str) -> String {
-    call.get(key)
-        .and_then(Value::as_str)
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
 fn f_i32(call: &Value, key: &str) -> i32 {
     call[key]
         .as_i64()
         .and_then(|v| i32::try_from(v).ok())
-        .unwrap_or_else(|| panic!("the trace carries the i32 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
+        .expect("the trace carries the i32 fact")
 }
 
 /// The u64-array fact read (the pages / children form).
 fn f_u64_array(call: &Value, key: &str) -> Vec<u64> {
     call[key]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the u64 array {key}"))
+        .expect("the trace carries the u64 array")
         .iter()
-        .map(|v| {
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace {key} array carries u64"))
-        })
-        .collect()
-}
-
-/// The string-array fact read (the ignore-list form).
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
-    call[key]
-        .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the string array {key}"))
-        .iter()
-        .map(|v| {
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace {key} array carries strings"))
-                .to_string()
-        })
+        .map(|v| v.as_u64().expect("the trace array carries u64"))
         .collect()
 }
 
@@ -340,12 +306,24 @@ pub(in crate::host::equivalence) fn wire_welcome_back(spec: &TraceSpec) -> Verdi
 /// The Q3185 skip wiring — the block-ads card skip guard (the
 /// tri-state mirror: the Null domain is the ONLY true — `undefined`
 /// and the addon both false; the cached-getter guard `:44`).
+/// The ad_blocker tri-state token (the undefined / null / addon
+/// domain — the serde mirror; the expect boundary replaces the
+/// fallback panic arm).
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum AdBlockerToken {
+    Undefined,
+    Null,
+    Addon,
+}
+
 pub(in crate::host::equivalence) fn wire_welcome_skip(spec: &TraceSpec) -> Verdict {
-    let state = match f_str(&spec.call, "ad_blocker").as_str() {
-        "undefined" => AdBlockerState::Undefined,
-        "null" => AdBlockerState::Null,
-        "addon" => AdBlockerState::Addon,
-        other => panic!("the trace ad_blocker is one of undefined/null/addon (got {other})"),
+    let token: AdBlockerToken = serde_json::from_value(spec.call["ad_blocker"].clone())
+        .expect("the trace ad_blocker is one of undefined/null/addon");
+    let state = match token {
+        AdBlockerToken::Undefined => AdBlockerState::Undefined,
+        AdBlockerToken::Null => AdBlockerState::Null,
+        AdBlockerToken::Addon => AdBlockerState::Addon,
     };
     let result = skip(state);
     let observed = legs_empty();
@@ -421,17 +399,17 @@ pub(in crate::host::equivalence) fn wire_welcome_clear_browser_elements(
     let browser = f_u64(&spec.call, "browser_handle");
     let children: Vec<(u64, String)> = spec.call["children"]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the children array"))
+        .expect("the trace carries the children array")
         .iter()
         .map(|c| {
             let handle = c
                 .get("handle")
                 .and_then(Value::as_u64)
-                .unwrap_or_else(|| panic!("the trace children carry the handle"));
+                .expect("the trace children carry the handle");
             let id = c
                 .get("id")
                 .and_then(Value::as_str)
-                .unwrap_or_else(|| panic!("the trace children carry the id"))
+                .expect("the trace children carry the id")
                 .to_string();
             (handle, id)
         })
@@ -461,7 +439,7 @@ pub(in crate::host::equivalence) fn wire_welcome_clear_browser_elements(
                     .iter()
                     .find(|(h, _)| *h == handle)
                     .map(|(_, id)| id.clone())
-                    .unwrap_or_else(|| panic!("the trace children table carries the handle"));
+                    .expect("the trace children table carries the handle");
                 l.borrow_mut()
                     .push(format!("get_element_id:{}:{}", handle, id));
                 id
@@ -501,66 +479,20 @@ fn legs_empty() -> Vec<String> {
 fn f_engine_pairs(call: &Value, key: &str) -> Vec<(u64, String)> {
     call[key]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the engine array {key}"))
+        .expect("the trace carries the engine array")
         .iter()
         .map(|pair| {
             let arr = pair
                 .as_array()
-                .unwrap_or_else(|| panic!("the trace {key} rows are [handle, name] pairs"));
-            let handle = arr[0]
-                .as_u64()
-                .unwrap_or_else(|| panic!("the trace {key} row handle is a u64"));
+                .expect("the trace rows are [handle, name] pairs");
+            let handle = arr[0].as_u64().expect("the trace row handle is a u64");
             let name = arr[1]
                 .as_str()
-                .unwrap_or_else(|| panic!("the trace {key} row name is a string"))
+                .expect("the trace row name is a string")
                 .to_string();
             (handle, name)
         })
         .collect()
-}
-
-/// The f64 fact read (the lockWindowSize / screen-metrics form).
-fn f_f64(call: &Value, key: &str) -> f64 {
-    call[key]
-        .as_f64()
-        .unwrap_or_else(|| panic!("the trace carries the f64 fact {key}"))
-}
-
-/// The Option<String> read (null OR absent -> None — the _name /
-/// l10n / text mirrors; the host supplies the facts).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
-    }
-}
-
-/// The Option<bool> read (null OR absent -> None — the checked
-/// mirror; the !!-coercion input).
-fn f_opt_bool(call: &Value, key: &str) -> Option<bool> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_bool()
-                .unwrap_or_else(|| panic!("the trace carries the optional bool {key}")),
-        ),
-    }
-}
-
-/// The Option<u64> read (null OR absent -> None — the extra
-/// mirror; the B238 u64 precedent).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
 }
 
 /// The u64-array read with the EMPTY-allowed form (the fail_on
@@ -570,12 +502,9 @@ fn f_u64_array_or_empty(call: &Value, key: &str) -> Vec<u64> {
         None | Some(Value::Null) => Vec::new(),
         Some(v) => v
             .as_array()
-            .unwrap_or_else(|| panic!("the trace carries the u64 array {key}"))
+            .expect("the trace carries the u64 array")
             .iter()
-            .map(|x| {
-                x.as_u64()
-                    .unwrap_or_else(|| panic!("the trace {key} array carries u64"))
-            })
+            .map(|x| x.as_u64().expect("the trace array carries u64"))
             .collect(),
     }
 }
@@ -604,7 +533,7 @@ fn cloned_from_value(v: &Value) -> ClonedEngine {
         original_engine: v
             .get("original_engine")
             .and_then(Value::as_u64)
-            .unwrap_or_else(|| panic!("the trace cloned object carries original_engine")),
+            .expect("the trace cloned object carries original_engine"),
     }
 }
 
@@ -705,19 +634,19 @@ fn screen_from_value(v: &Value) -> ScreenMetrics {
         avail_width: v
             .get("avail_width")
             .and_then(Value::as_f64)
-            .unwrap_or_else(|| panic!("the trace screen carries avail_width")),
+            .expect("the trace screen carries avail_width"),
         avail_height: v
             .get("avail_height")
             .and_then(Value::as_f64)
-            .unwrap_or_else(|| panic!("the trace screen carries avail_height")),
+            .expect("the trace screen carries avail_height"),
         avail_left: v
             .get("avail_left")
             .and_then(Value::as_f64)
-            .unwrap_or_else(|| panic!("the trace screen carries avail_left")),
+            .expect("the trace screen carries avail_left"),
         avail_top: v
             .get("avail_top")
             .and_then(Value::as_f64)
-            .unwrap_or_else(|| panic!("the trace screen carries avail_top")),
+            .expect("the trace screen carries avail_top"),
     }
 }
 

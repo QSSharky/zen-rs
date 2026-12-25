@@ -38,7 +38,10 @@
 // --- INSERTION order, the Rust HashMap does not).
 
 use super::spaces::field_final_delta;
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_str, f_opt_u64, f_str, f_str_raw, f_u64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::live_folders::manager_ops::{handle_event, observe};
 use crate::zen::live_folders::{
     adopt_synced_folder, apply_default_state_values, delete_folder, get_folder,
@@ -60,63 +63,18 @@ use std::sync::Arc;
 // dedups the names, the Inventory does not grow from duplicates)
 // ================================================================
 
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-/// The Option<u64> read (null OR absent → None — the handle domain).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
-}
-
-/// The Option<String> read (null OR absent → None — the l10n/label
-/// domain).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(f_str_raw(v)),
-    }
-}
-
 /// The string-array fact (null/absent → the empty vec — the
 /// dismissed domain).
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
+fn f_opt_str_array(call: &Value, key: &str) -> Vec<String> {
     match call.get(key) {
         None | Some(Value::Null) => Vec::new(),
         Some(v) => v
             .as_array()
-            .unwrap_or_else(|| panic!("the trace carries the string array {key}"))
+            .expect("the trace carries the string array")
             .iter()
             .map(f_str_raw)
             .collect(),
     }
-}
-
-fn f_str_raw(v: &Value) -> String {
-    v.as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string entry"))
-        .to_string()
 }
 
 /// The leg collector — the shared Rc<RefCell> shape (the B223+
@@ -147,7 +105,7 @@ fn build_live_folder(id: &str, spec: &Value) -> LiveFolder {
         id: id.to_string(),
         type_: spec["type"]
             .as_str()
-            .unwrap_or_else(|| panic!("the trace carries the folder type"))
+            .expect("the trace carries the folder type")
             .to_string(),
         state: LiveFolderState {
             interval: spec["interval"]
@@ -486,7 +444,9 @@ pub(in crate::host::equivalence) fn wire_zen_live_folders_delete_folder(
     spec: &TraceSpec,
 ) -> Verdict {
     let mut map = build_live_folders(&spec.call);
-    let mut dismissed: HashSet<String> = f_str_array(&spec.call, "dismissed").into_iter().collect();
+    let mut dismissed: HashSet<String> = f_opt_str_array(&spec.call, "dismissed")
+        .into_iter()
+        .collect();
     let id = f_str(&spec.call, "id");
     let delete_flag = f_bool(&spec.call, "delete_folder");
     let folder_handle = f_opt_u64(&spec.call, "folder_handle");
@@ -570,7 +530,7 @@ fn parse_save_state_seams(call: &Value) -> SaveStateSeams {
                         (
                             handle,
                             v.as_array()
-                                .unwrap_or_else(|| panic!("the tabs entries are arrays"))
+                                .expect("the tabs entries are arrays")
                                 .iter()
                                 .filter_map(|t| t.as_u64())
                                 .collect(),
@@ -582,12 +542,10 @@ fn parse_save_state_seams(call: &Value) -> SaveStateSeams {
         .unwrap_or_default();
     let attr_list: Vec<(u64, String, Option<String>)> = call["attrs"]
         .as_array()
-        .unwrap_or_else(|| panic!("the attrs fact is an array"))
+        .expect("the attrs fact is an array")
         .iter()
         .map(|entry| {
-            let arr = entry
-                .as_array()
-                .unwrap_or_else(|| panic!("the attrs entries are triples"));
+            let arr = entry.as_array().expect("the attrs entries are triples");
             (
                 arr[0].as_u64().expect("the attr entry carries the tab"),
                 f_str_raw(&arr[1]),
@@ -632,7 +590,9 @@ pub(in crate::host::equivalence) fn wire_zen_live_folders_save_state(spec: &Trac
     let soon = f_bool(&spec.call, "soon");
     let mut map = build_live_folders(&spec.call);
     let map_len = map.len();
-    let dismissed: HashSet<String> = f_str_array(&spec.call, "dismissed").into_iter().collect();
+    let dismissed: HashSet<String> = f_opt_str_array(&spec.call, "dismissed")
+        .into_iter()
+        .collect();
     let seams = parse_save_state_seams(&spec.call);
     let legs = new_legs();
     let wrote: Rc<RefCell<Option<Value>>> = Rc::new(RefCell::new(None));

@@ -31,7 +31,10 @@
 // --- recorded TRUE answer domain — base.rs:25).
 
 use super::spaces::field_final_delta;
-use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_f64_raw, f_opt_u64, f_str, f_u64, json_f64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::browser::base::Browser;
 use crate::zen::drag_and_drop::{
     clear_drag_over_visuals, clear_space_switch_timer, count_essential_columns,
@@ -51,48 +54,12 @@ use std::rc::Rc;
 // dedups the names, the Inventory does not grow from duplicates)
 // ================================================================
 
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_f64(v: &Value) -> f64 {
-    v.as_f64()
-        .unwrap_or_else(|| panic!("the trace carries the float fact"))
-}
-
-/// The Option<u64> read (null OR absent → None — the timer/element
-/// domains).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
-}
-
 /// The Option<f64> read (null OR absent → None — the first-child
 /// offsetTop domain).
 fn f_opt_f64(call: &Value, key: &str) -> Option<f64> {
     match call.get(key) {
         None | Some(Value::Null) => None,
-        Some(v) => Some(f_f64(v)),
+        Some(v) => Some(f_f64_raw(v)),
     }
 }
 
@@ -207,10 +174,10 @@ pub(in crate::host::equivalence) fn wire_zen_drag_and_drop_is_essentials_promo(
 pub(in crate::host::equivalence) fn wire_zen_drag_and_drop_greatest_overlap(
     spec: &TraceSpec,
 ) -> Verdict {
-    let p1 = f_f64(&spec.call["p1"]);
-    let s1 = f_f64(&spec.call["s1"]);
-    let p2 = f_f64(&spec.call["p2"]);
-    let s2 = f_f64(&spec.call["s2"]);
+    let p1 = f_f64_raw(&spec.call["p1"]);
+    let s1 = f_f64_raw(&spec.call["s1"]);
+    let p2 = f_f64_raw(&spec.call["p2"]);
+    let s2 = f_f64_raw(&spec.call["s2"]);
     let result = greatest_overlap(p1, s1, p2, s2);
     let legs: Vec<String> = Vec::new();
     verdict(merge_details(vec![
@@ -488,16 +455,16 @@ pub(in crate::host::equivalence) fn wire_zen_drag_and_drop_get_drag_image_offset
         .iter()
         .map(|t| t.as_u64().expect("the dragging tab handles are u64"))
         .collect();
-    let client_x = f_f64(&spec.call["client_x"]);
-    let client_y = f_f64(&spec.call["client_y"]);
+    let client_x = f_f64_raw(&spec.call["client_x"]);
+    let client_y = f_f64_raw(&spec.call["client_y"]);
     let rect_arr = spec.call["rect"]
         .as_array()
         .expect("the trace carries the rect array");
     let rect = (
-        f_f64(&rect_arr[0]),
-        f_f64(&rect_arr[1]),
-        f_f64(&rect_arr[2]),
-        f_f64(&rect_arr[3]),
+        f_f64_raw(&rect_arr[0]),
+        f_f64_raw(&rect_arr[1]),
+        f_f64_raw(&rect_arr[2]),
+        f_f64_raw(&rect_arr[3]),
     );
     let (offset_x, offset_y) = get_drag_image_offset(dragging_tabs, client_x, client_y, rect);
     let legs: Vec<String> = Vec::new();
@@ -523,7 +490,7 @@ pub(in crate::host::equivalence) fn wire_zen_drag_and_drop_count_essential_colum
         .as_array()
         .expect("the trace carries the child_offsets array")
         .iter()
-        .map(f_f64)
+        .map(f_f64_raw)
         .collect();
     let result = count_essential_columns(first_offset_top, child_offsets);
     let actual = match result {
@@ -644,8 +611,8 @@ pub(in crate::host::equivalence) fn wire_zen_drag_and_drop_make_drag_image_non_e
         drag_image_essential: f_bool(&spec.call, "drag_image_essential"),
         dragged_tab_has_essential_attr: f_bool(&spec.call, "dragged_tab_has_essential_attr"),
         fallback_tab_found: f_bool(&spec.call, "fallback_tab_found"),
-        bounds_width: f_f64(&spec.call["bounds_width"]),
-        bounds_height: f_f64(&spec.call["bounds_height"]),
+        bounds_width: f_f64_raw(&spec.call["bounds_width"]),
+        bounds_height: f_f64_raw(&spec.call["bounds_height"]),
         clones,
         original_drag_image_args_len: spec.call["original_drag_image_args_len"]
             .as_u64()

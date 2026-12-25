@@ -34,7 +34,10 @@
 // --- zen_kbs legacy_file_path precedent); the lifecycle legs record
 // --- the OPAQUE u64 mods-handle operations in the port order.
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_opt_str, f_opt_u64, f_str, f_u64, merge_details, verdict,
+    TraceSpec, Verdict,
+};
 use crate::zen::mods::lifecycle::{disable_mod, enable_mod};
 use crate::zen::mods::{
     compare_versions, compose_mod_api_url, get_stylesheet_path_for_mod, handle_disable_mods,
@@ -51,44 +54,6 @@ use std::rc::Rc;
 // b162/b163 precedent; the LOCAL-copy house pattern — the cp dedups
 // the names, the Inventory does not grow from duplicates)
 // ================================================================
-
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(f_str_raw(v)),
-    }
-}
-
-fn f_str_raw(v: &Value) -> String {
-    v.as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string entry"))
-        .to_string()
-}
-
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-/// The optional u64 fact (null OR absent → None — the lifecycle
-/// mods-handle domain: None mirrors the JS undefined/null legs).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the u64 entry {key}")),
-        ),
-    }
-}
 
 /// The leg collector — the shared Rc<RefCell> shape (the B223+
 /// seam-witness pattern).

@@ -23,17 +23,8 @@
 //! contract table; the purity/behavioral probes stay
 //! witness-only).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{compare_legs, compare_result, f_bool, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::spaces::spaces_swipe::apply_swipe_threshold;
-use serde_json::Value;
-
-/// The file-local bool reader (the host-seam answer; the house
-/// f_* pattern — a module-private DUPLICATE of the home name).
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .expect("the spaces-swipe trace carries the bool field")
-}
 
 // ================================================================
 // The threshold cell (Q2794)

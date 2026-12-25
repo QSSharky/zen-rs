@@ -202,7 +202,10 @@
 //!   hide body (an unknown status hides too).
 // ================================================================
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_opt_str, f_str, f_u64, merge_details, verdict,
+    TraceSpec, Verdict,
+};
 use crate::zen::about::{
     add_event_listener, arch, build_date, build_info, check_for_updates, copy_build_info, destroy,
     init_links, init_updater, init_version, is_rolling_version, manual_update_url,
@@ -240,42 +243,6 @@ type AboutLinkClickSlot = Rc<RefCell<Option<Box<dyn FnMut(&mut LinkClickEvent) +
 /// The parked checking-delay continuation slot (Q0415) — the
 /// type_complexity hygiene (the AboutClickSlot precedent).
 type AboutDeferredSlot = Rc<RefCell<Option<Box<dyn FnOnce(Option<u32>) + 'static>>>>;
-
-/// The string fact read (the panic form — the trace carries it).
-fn f_str(call: &Value, key: &str) -> String {
-    call.get(key)
-        .and_then(Value::as_str)
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-/// The u64 read (the panic form — the trace carries it: the pref
-/// type facts of the release-notes getter).
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-/// The Option<String> read (null OR absent -> None — the update
-/// carrier facts: the nullish guard answers BEFORE the display
-/// reads, so the none cell carries no display facts).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_str()
-                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
-                .to_string(),
-        ),
-    }
-}
 
 fn legs_empty() -> Vec<String> {
     Vec::new()

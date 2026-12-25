@@ -25,10 +25,10 @@ Unsupported (wiring-реестр ещё не покрывает порт — aut
 или «oracle») / js_origin (цитата файла оригинала) / facts (домены
 чтений; MISS-домены конвергируют с конвенцией адаптеров) / call
 (аргументы — VERBATIM литералы едут в трассе) / expected (result +
-reads / pairs / sets). Реестр — 7 портов folders-семьи + 4 порта
-spaces-семьи (INTEGRATION-30); структура: mod (dispatch + load +
-rows) + types (serde-модель) + wirings/ (швы пер-порт — один файл
-на семью: folders + spaces) + report (таблица).
+reads / pairs / sets). Реестр — ОДИН dispatch-match по полю `port`
+трассы: 1279 named-арм, один wiring-файл на семью; структура: mod
+(load + rows + ре-экспорт run_spec) + types (serde-модель) + wirings/
+(реестр + швы пер-порт + канонические f_*-ридеры) + report (таблица).
 
 Конвенция сериализации: json_f64-нормализация — целые f64 пишутся
 в INTEGER-лексической форме (браузер пишет `1`, serde_json пишет

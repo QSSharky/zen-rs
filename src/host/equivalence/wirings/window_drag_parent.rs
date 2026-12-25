@@ -25,17 +25,9 @@
 //! negative leg rides the trace only; the internal tests
 //! carry the TWO positive legs).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{compare_legs, compare_result, f_bool, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::window_drag::actors::parent::ZenWindowDragParent;
 use serde_json::Value;
-
-/// The file-local bool reader (the house f_* pattern — a
-/// module-private DUPLICATE of the home name).
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .expect("the window-drag-parent trace carries the bool field")
-}
 
 /// The file-local i32 reader (serde deserialization with the
 /// expect style — the folders / library precedent; NO cast;

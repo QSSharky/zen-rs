@@ -29,7 +29,7 @@
 //! contract table; the purity/independence probes stay
 //! witness-only).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{compare_legs, compare_result, f_opt_str, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::tokens::css_ops::{css_value, TokenValue};
 use serde_json::Value;
 
@@ -41,21 +41,6 @@ fn f_str<'v>(call: &'v Value, key: &str) -> &'v str {
     call[key]
         .as_str()
         .expect("the tokens-css-value trace carries the string field")
-}
-
-/// The file-local optional-string reader (absent or null ->
-/// None — the carrier-tag dispatch; the house f_* pattern — a
-/// module-private DUPLICATE of the home name).
-fn f_opt_str(call: &Value, key: &str) -> Option<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_str()
-                .expect("the tokens-css-value trace carries the string field")
-                .to_string(),
-        ),
-    }
 }
 
 // ================================================================

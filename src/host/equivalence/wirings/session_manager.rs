@@ -93,7 +93,10 @@
 //! ZenSessionManager.sys.mjs family rows Q2057/Q2058/Q2062-Q2065/
 //! Q2068-Q2070/Q2073/Q2074/Q2078 — later slices of this family).
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_result, f_bool, f_i64, f_opt_u64, f_str, f_str_array, f_u64,
+    merge_details, verdict, TraceSpec, Verdict,
+};
 use crate::zen::sessionstore::zen_session_manager::{
     backup_folder_path, collect_tabs_data, collect_used_tabs_from_windows, data,
     data_without_cloning, debounce_regeneration, filter_unpinned_tabs, is_better_tab_data,
@@ -114,51 +117,6 @@ use std::rc::Rc;
 // takes the unique names)
 // ================================================================
 
-fn f_u64(call: &Value, key: &str) -> u64 {
-    call[key]
-        .as_u64()
-        .unwrap_or_else(|| panic!("the trace carries the u64 fact {key}"))
-}
-
-fn f_bool(call: &Value, key: &str) -> bool {
-    call[key]
-        .as_bool()
-        .unwrap_or_else(|| panic!("the trace carries the bool fact {key}"))
-}
-
-fn f_str(call: &Value, key: &str) -> String {
-    call[key]
-        .as_str()
-        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
-        .to_string()
-}
-
-/// The Option<u64> read (null OR absent → None — the clone_constant
-/// mirror: the absent key rides the offset path).
-fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(
-            v.as_u64()
-                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
-        ),
-    }
-}
-
-fn f_str_array(call: &Value, key: &str) -> Vec<String> {
-    serde_json::from_value(call[key].clone())
-        .unwrap_or_else(|_| panic!("the trace carries the string array {key}"))
-}
-
-/// The i64 fact read (the startup-page number — the port's i64 shape;
-/// the NAME rides the existing wirings module — the cp counter takes
-/// the unique names).
-fn f_i64(call: &Value, key: &str) -> i64 {
-    call[key]
-        .as_i64()
-        .unwrap_or_else(|| panic!("the trace carries the i64 fact {key}"))
-}
-
 /// The TabDataParts carrier build (the trio's shared extraction — the
 /// b326 probe contract 32/32: the four bools are the JS truthiness of
 /// zenIsEmpty / groupId / zenSyncId / splitViewId; entry_urls mirrors
@@ -168,14 +126,14 @@ fn f_i64(call: &Value, key: &str) -> i64 {
 fn f_tab_data(value: &Value) -> TabDataParts {
     let entry_urls = value["entry_urls"]
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the entry-url array"))
+        .expect("the trace carries the entry-url array")
         .iter()
         .map(|entry| match entry {
             Value::Null => None,
             other => Some(
                 other
                     .as_str()
-                    .unwrap_or_else(|| panic!("the trace carries the entry urls as strings"))
+                    .expect("the trace carries the entry urls as strings")
                     .to_string(),
             ),
         })
@@ -197,24 +155,26 @@ fn f_tab_data(value: &Value) -> TabDataParts {
 fn f_win_data(value: &Value) -> WindowDataParts {
     let tabs = match value.get("tabs") {
         None | Some(Value::Null) => Vec::new(),
-        Some(Value::Array(arr)) => arr
+        Some(v) => v
+            .as_array()
+            .expect("the trace carries the window tabs array")
             .iter()
             .map(|tab| WindowTabParts {
                 pinned: f_bool(tab, "pinned"),
             })
             .collect(),
-        Some(_) => panic!("the trace carries the window tabs array"),
     };
     let groups = match value.get("groups") {
         None | Some(Value::Null) => None,
-        Some(Value::Array(arr)) => Some(
-            arr.iter()
+        Some(v) => Some(
+            v.as_array()
+                .expect("the trace carries the window groups array")
+                .iter()
                 .map(|group| WindowGroupParts {
                     pinned: f_bool(group, "pinned"),
                 })
                 .collect(),
         ),
-        Some(_) => panic!("the trace carries the window groups array"),
     };
     WindowDataParts { tabs, groups }
 }
@@ -257,15 +217,16 @@ fn f_collected_tab(value: &Value) -> CollectedTabParts {
 fn f_state_window(value: &Value) -> StateWindowParts {
     let tabs = match value.get("tabs") {
         None | Some(Value::Null) => None,
-        Some(Value::Array(arr)) => Some(
-            arr.iter()
+        Some(v) => Some(
+            v.as_array()
+                .expect("the trace carries the state-window tabs array")
+                .iter()
                 .map(|tab| match tab {
                     Value::Null => None,
                     other => Some(f_collected_tab(other)),
                 })
                 .collect(),
         ),
-        Some(_) => panic!("the trace carries the state-window tabs array"),
     };
     StateWindowParts {
         tabs,
@@ -279,7 +240,7 @@ fn f_state_window(value: &Value) -> StateWindowParts {
 fn f_state_windows(value: &Value) -> Vec<StateWindowParts> {
     value
         .as_array()
-        .unwrap_or_else(|| panic!("the trace carries the state-windows array"))
+        .expect("the trace carries the state-windows array")
         .iter()
         .map(f_state_window)
         .collect()
@@ -292,7 +253,7 @@ fn f_sidebar_prev(value: &Value) -> SidebarDataParts {
     SidebarDataParts {
         tabs: value["tabs"]
             .as_array()
-            .unwrap_or_else(|| panic!("the trace carries the sidebar tabs array"))
+            .expect("the trace carries the sidebar tabs array")
             .iter()
             .map(f_collected_tab)
             .collect(),
