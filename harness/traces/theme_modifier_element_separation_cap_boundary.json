@@ -1,0 +1,14 @@
+{
+    "scenario": "theme_modifier_element_separation_cap_boundary",
+    "port": "theme_modifier_element_separation",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/zenThemeModifier.js:200-202 (Q0953 -- get elementSeparation(): the BOUNDARY leg -- a value EXACTLY at the cap (12, :34) rides min(12, 12) = 12 unchanged; the boundary is the cap itself. Rust port rewritten-rust/src/zen/common/theme_modifier.rs element_separation (:41). Cell: theme_modifier_element_separation_cap_boundary -- value 12: NO seam legs (the PURE port); result 12. Witness: zen_common_element_separation_tests (edge_cap_boundary_and_over_cap + edge_constant_is_the_observed_value -- the constant 12 is the observed value).",
+    "facts": {},
+    "call": {
+        "value": 12
+    },
+    "expected": {
+        "result": 12,
+        "legs": []
+    }
+}

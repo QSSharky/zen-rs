@@ -11200,6 +11200,53 @@ standalone-строки пре-сверены grep-ом до прогона, и�
 остаток — ТРИ файла / 3 строки (пересчёт; указатель батча
 199).
 
+## Срез 172 (INTEGRATION-199): zenThemeModifier.js — theme_modifier (ОДНА wired-строка / dedicate-бин)
+
+План продолжается после b198. Лидер указателя-199 —
+zenThemeModifier Q0953 elementSeparation (:200-202, размер 3):
+порт theme_modifier.rs :41 (константа капа 12 — :34,
+kZenMaxElementSeparation; lazy-pref дефолт 8 — :22-27);
+dedicate-бин zen_common_element_separation_tests (6 тестов).
+Имя семьи — срез Zen-префикса (родословная spaces_swipe /
+window_drag_parent): zenThemeModifier -> theme_modifier.
+
+Ячейка — ЧИСТЫЙ ПОРТ: внедрённое значение едет на вход (lazy-
+pref сторона есть хост-состояние — число внедряется, не читается
+и не фабрикуется), капающееся едет обратно (Math.min(внедрённое,
+12)); wire ног не имеет. NaN-нога — witness-only: JSON не
+несёт не-конечный результат (прецедент json_f64 / format_time) —
+бин пинит JS-fidelity-ногу (Math.min(NaN, 12) = NaN; Rust
+f64::min вернул бы ДРУГОЙ операнд; порт моделирует JS-сторону
+явной is_nan-веткой). НАБЛЮДЕНИЕ записано НЕ починено (порт-
+эра, src/zen/ вне интеграционных правок): модульный док порта
+цифрует устаревший номер очереди Q0805 — та строка теперь
+ZenUIManager.mjs (onPopupHidden); очередь несёт Q0953 (прецедент
+b195).
+
+ТРИ трейса hand-written (UNDER-CAP + OVER-CAP + CAP-BOUNDARY).
+Wire — НОВЫЙ файл wirings/theme_modifier.rs (ОДНА wire-функция +
+ОДИН хелпер: f_f64 — дубль домашнего имени) + реестр 1278 ->
+1279 named-арм.
+
+Показатели: трассы 4741 -> 4744 (+3); харнес зелёный 2/2 —
+4744/4744, все ТРИ новых MATCH; witness — 6/6 (dedicate-бин);
+cp: 131.37% -> 131.41% (3489/2655 — wire уникальна, хелпер
+дубль); inventory «4150 -> 4152 occurrences (3600 unique)»;
+очередь audit: md5 bc24e034 -> d10e4062; DONE — 1469, NS —
+1364, состав прежний; остаток 1217.
+
+Батч прошёл без кодовых правок — wire выдержал ПЕРВУЮ
+компиляцию; гейты — 6/6 FAILS=0 сразу (check 120 / clippy 192
+(футер авторитетен) / eq_op 2); dup-гейт — ПОСЛЕДНЯЯ доковая
+проверка (урок b195): standalone-строки пре-сверены grep-ом до
+прогона, инцидентов ноль. Полный прогон б199: 11970 тестов,
+ноль провалов, 1432 бина (ТРИ новых трейса — сценарии, не
+функции; число бинов не изменилось).
+
+Слайс завершён: theme_modifier elementSeparation — ОДНА
+ячейка; после b199 рабочая остаточная ИСЧЕРПАНА (указатель
+батча 200 — финальный).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -14952,6 +14999,9 @@ standalone-строки пре-сверены grep-ом до прогона, и�
 | sync_ops_track_remaining_changes | sync_ops_track_remaining_changes | hand-fixture | match |
 | sync_ops_tracker_obj_handle | sync_ops_tracker_obj | hand-fixture | match |
 | sync_ops_version_constant | sync_ops_version | hand-fixture | match |
+| theme_modifier_element_separation_cap_boundary | theme_modifier_element_separation | hand-fixture | match |
+| theme_modifier_element_separation_over_cap | theme_modifier_element_separation | hand-fixture | match |
+| theme_modifier_element_separation_under_cap | theme_modifier_element_separation | hand-fixture | match |
 | toasts_clear_timer_absent_message | toasts_clear_timer | hand-fixture | match |
 | toasts_clear_timer_present_message | toasts_clear_timer | hand-fixture | match |
 | toasts_hide_empty_store_no_toast | toasts_hide | hand-fixture | match |
@@ -15944,4 +15994,4 @@ standalone-строки пре-сверены grep-ом до прогона, и�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4741; divergence 0; unsupported 0; total 4741
+summary: match 4744; divergence 0; unsupported 0; total 4744

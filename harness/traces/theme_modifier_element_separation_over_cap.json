@@ -1,0 +1,14 @@
+{
+    "scenario": "theme_modifier_element_separation_over_cap",
+    "port": "theme_modifier_element_separation",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/zenThemeModifier.js:200-202 (Q0953 -- get elementSeparation(): an OVER-cap value (20) clamps to the observed cap 12 (:34 -- kZenMaxElementSeparation = 12; the Math.min leg). The NaN leg stays WITNESS-ONLY: JSON cannot carry the non-finite result (the json_f64 / format_time precedent) -- the bin edge_nan_inf_and_negative_values pins the JS-fidelity branch (Math.min(NaN, 12) = NaN; Rust f64::min would return the OTHER operand; the port models the JS side with an explicit is_nan branch). Rust port rewritten-rust/src/zen/common/theme_modifier.rs element_separation (:41). Cell: theme_modifier_element_separation_over_cap -- value 20: NO seam legs (the PURE port); result 12. Witness: zen_common_element_separation_tests (edge_cap_boundary_and_over_cap).",
+    "facts": {},
+    "call": {
+        "value": 20
+    },
+    "expected": {
+        "result": 12,
+        "legs": []
+    }
+}

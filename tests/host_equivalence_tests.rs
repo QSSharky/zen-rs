@@ -1695,11 +1695,33 @@ fn recorded_traces_all_match() {
     // the bin IS the contract table; the nine-case reference
     // sweep stays witness-only). TOTAL 3 checks. Every scenario
     // MATCHES the pinned observable.
+    // INTEGRATION-199: the THEME MODIFIER family -- ONE wired
+    // queue row over zenThemeModifier.js (elementSeparation
+    // Q0953 :200-202 -- theme_modifier.rs :41; the dedicated
+    // witness bin zen_common_element_separation_tests, six
+    // tests). The cell is the PURE port shape: the injected
+    // value rides in (the lazy pref side is host state) and the
+    // capped value rides out (Math.min(injected, 12) -- the cap
+    // constant 12 is the observed value, :34); the wire has NO
+    // legs. The NaN leg stays WITNESS-ONLY: JSON cannot carry
+    // the non-finite result (the json_f64 / format_time
+    // precedent) -- the bin pins the JS-fidelity branch
+    // (Math.min(NaN, 12) = NaN; Rust f64::min would return the
+    // OTHER operand; the port models the JS side with an
+    // explicit is_nan branch). OBSERVATION recorded NOT fixed
+    // (port era): the port module header cites the stale queue
+    // number Q0805 -- that row now belongs to ZenUIManager.mjs
+    // (onPopupHidden); the queue carries Q0953 (the b195
+    // stale-citation precedent). THREE traces hand-written
+    // (UNDER-CAP + OVER-CAP + CAP-BOUNDARY); witness -- the
+    // dedicated bin (6 tests -- the bin IS the contract table;
+    // the NaN/Inf/negative edge stays witness-only). TOTAL 3
+    // checks. Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4741,
-        "the recorded slice covers four thousand seven hundred forty-one scenarios"
+        4744,
+        "the recorded slice covers four thousand seven hundred forty-four scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1722,7 +1744,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4741; divergence 0; unsupported 0; total 4741"),
+        report.contains("summary: match 4744; divergence 0; unsupported 0; total 4744"),
         "the summary counts: {report}"
     );
     for spec in &specs {

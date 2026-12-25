@@ -1,0 +1,14 @@
+{
+    "scenario": "theme_modifier_element_separation_under_cap",
+    "port": "theme_modifier_element_separation",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/zenThemeModifier.js:200-202 (Q0953 -- get elementSeparation(): Math.min(lazy.elementSeparation, kZenMaxElementSeparation); the cap constant 12 rides at :34 -- kZenMaxElementSeparation = 12; the lazy pref default 8 (:22-27 -- XPCOMUtils.defineLazyPreferenceGetter, zen.theme.content-element-separation) sits UNDER the cap and passes through. OBSERVATION recorded NOT fixed (port era -- src/zen/ is outside the integration edits): the port module header cites the stale queue number Q0805 -- that row now belongs to ZenUIManager.mjs (onPopupHidden); the queue carries Q0953 (the b195 stale-citation precedent). Rust port rewritten-rust/src/zen/common/theme_modifier.rs element_separation (:41). Cell: theme_modifier_element_separation_under_cap -- value 8: NO seam legs (the PURE port); result 8. Witness: zen_common_element_separation_tests (unit_default_and_under_cap_values_pass_through).",
+    "facts": {},
+    "call": {
+        "value": 8
+    },
+    "expected": {
+        "result": 8,
+        "legs": []
+    }
+}

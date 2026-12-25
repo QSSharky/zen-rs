@@ -58,6 +58,7 @@ mod startup_delegates;
 mod sync;
 mod sync_applier;
 mod sync_ops;
+mod theme_modifier;
 mod toasts;
 mod tokens;
 mod ui_component;
@@ -636,6 +637,7 @@ pub(super) use sync_ops::{
     wire_sync_ops_set_ignore_all, wire_sync_ops_store_obj, wire_sync_ops_sync_priority,
     wire_sync_ops_track_remaining_changes, wire_sync_ops_tracker_obj, wire_sync_ops_version,
 };
+pub(super) use theme_modifier::wire_theme_modifier_element_separation;
 pub(super) use toasts::{
     wire_toasts_clear_timer, wire_toasts_hide, wire_toasts_schedule_hide,
     wire_toasts_toast_container,
