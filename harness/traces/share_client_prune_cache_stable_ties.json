@@ -1,0 +1,20 @@
+{
+    "scenario": "share_client_prune_cache_stable_ties",
+    "port": "share_client_prune_cache",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:262-275 (Q2299 -- #pruneCache: QUIRK recorded NOT fixed: the JS Array.sort is STABLE -- equal createdAt keep the INSERTION order; the Rust sort_by is stable (probe P9). Rust port rewritten-rust/src/zen/share/client_ops.rs prune_cache (:97). Cell: share_client_prune_cache_stable_ties -- first(7) / second(7) keep the order first / second; legs EMPTY. Witness: zen_share_client_prune_cache_tests (P9).",
+    "facts": {},
+    "call": {
+        "rows": [
+            {"key": "first", "created_at": 7.0, "expires_at": null},
+            {"key": "second", "created_at": 7.0, "expires_at": null}
+        ],
+        "now_ms": 0.0
+    },
+    "expected": {
+        "result": {
+            "keys": ["first", "second"]
+        },
+        "legs": []
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "scenario": "share_client_auth_headers_empty_string_falsy",
+    "port": "share_client_auth_headers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:71-78 (Q2290 -- #authHeaders: QUIRK (recorded NOT fixed): the JS truthiness treats the EMPTY string as FALSY -- Some(\"\") takes the api leg (:77); the port mirrors it with the is_empty guard leg (probe A2). Rust port rewritten-rust/src/zen/share/client_ops.rs auth_headers (:39). Cell: share_client_auth_headers_empty_string_falsy -- the empty secret answers the x-api-key header with the api value; legs EMPTY. Witness: zen_share_client_auth_headers_tests (A2).",
+    "facts": {},
+    "call": {
+        "secret_key": "",
+        "api_key": "api-1"
+    },
+    "expected": {
+        "result": {
+            "header": "x-api-key",
+            "value": "api-1"
+        },
+        "legs": []
+    }
+}

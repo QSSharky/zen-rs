@@ -1,0 +1,21 @@
+{
+    "scenario": "share_client_prune_cache_in_place_sorted",
+    "port": "share_client_prune_cache",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:262-275 (Q2299 -- #pruneCache: the delete-all + re-insert leg (:269-274) -- the final record order is the SORTED survivors, NOT the insertion order). Rust port rewritten-rust/src/zen/share/client_ops.rs prune_cache (:97 -- *shares = survivors). Cell: share_client_prune_cache_in_place_sorted -- z(1) / m(9) / a(5) re-insert as m / a / z; legs EMPTY. Witness: zen_share_client_prune_cache_tests (P8).",
+    "facts": {},
+    "call": {
+        "rows": [
+            {"key": "z", "created_at": 1.0, "expires_at": null},
+            {"key": "m", "created_at": 9.0, "expires_at": null},
+            {"key": "a", "created_at": 5.0, "expires_at": null}
+        ],
+        "now_ms": 0.0
+    },
+    "expected": {
+        "result": {
+            "keys": ["m", "a", "z"]
+        },
+        "legs": []
+    }
+}

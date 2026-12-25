@@ -1,0 +1,21 @@
+{
+    "scenario": "share_client_prune_cache_seam_once_per_truthy",
+    "port": "share_client_prune_cache",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:262-275 (Q2299 -- #pruneCache: the seam runs ONCE per truthy expiresAt -- the falsy entry never parses (probe P11). Rust port rewritten-rust/src/zen/share/client_ops.rs prune_cache (:97). Cell: share_client_prune_cache_seam_once_per_truthy -- a(\"150\") / b(\"\") / c(\"250\") at now 100: legs parse:150 / parse:250 (TWO calls -- b stays seam-free); the survivors ride c / b / a (c 250 > 100 keeps, a 150 > 100 keeps, b falsy keeps; the createdAt DESC order c(3) / b(2) / a(1)). Witness: zen_share_client_prune_cache_tests (P11).",
+    "facts": {},
+    "call": {
+        "rows": [
+            {"key": "a", "created_at": 1.0, "expires_at": "150"},
+            {"key": "b", "created_at": 2.0, "expires_at": ""},
+            {"key": "c", "created_at": 3.0, "expires_at": "250"}
+        ],
+        "now_ms": 100.0
+    },
+    "expected": {
+        "result": {
+            "keys": ["c", "b", "a"]
+        },
+        "legs": ["parse:150", "parse:250"]
+    }
+}

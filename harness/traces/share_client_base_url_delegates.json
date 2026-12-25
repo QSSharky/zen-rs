@@ -1,0 +1,14 @@
+{
+    "scenario": "share_client_base_url_delegates",
+    "port": "share_client_base_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:67-69 (Q2289 -- get #baseUrl: the PURE delegation -- return lazy.gBaseUrl (:68). The getter reads the host pref value; the defineLazyPreferenceGetter plumbing (:17-24 -- the trim + trailing-slash normalization) is HOST-side infrastructure, NOT this row). Rust port rewritten-rust/src/zen/share/lib.rs base_url (:36 -- the impl FnOnce closure carrier). Cell: share_client_base_url_delegates -- the fixture URL rides the closure VERBATIM and comes back unchanged; legs EMPTY (the row body has NO seam call). Witness: NO bin -- the size-3 pure delegation (the b153 precedent).",
+    "facts": {},
+    "call": {
+        "base_url": "https://zen.example.com/share"
+    },
+    "expected": {
+        "result": "https://zen.example.com/share",
+        "legs": []
+    }
+}

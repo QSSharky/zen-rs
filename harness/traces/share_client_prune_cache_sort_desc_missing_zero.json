@@ -1,0 +1,22 @@
+{
+    "scenario": "share_client_prune_cache_sort_desc_missing_zero",
+    "port": "share_client_prune_cache",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:262-275 (Q2299 -- #pruneCache: the sort leg (:268 -- (b.createdAt ?? 0) - (a.createdAt ?? 0)): createdAt DESC with the MISSING value as 0; the fresh(99) / mid(10) / old(1) / no_date(0) order). Rust port rewritten-rust/src/zen/share/client_ops.rs prune_cache (:97 -- the stable sort_by comparator). Cell: share_client_prune_cache_sort_desc_missing_zero -- the keys ride fresh / mid / old / no_date; legs EMPTY (no expiry). Witness: zen_share_client_prune_cache_tests (P6).",
+    "facts": {},
+    "call": {
+        "rows": [
+            {"key": "mid", "created_at": 10.0, "expires_at": null},
+            {"key": "old", "created_at": 1.0, "expires_at": null},
+            {"key": "no_date", "created_at": null, "expires_at": null},
+            {"key": "fresh", "created_at": 99.0, "expires_at": null}
+        ],
+        "now_ms": 0.0
+    },
+    "expected": {
+        "result": {
+            "keys": ["fresh", "mid", "old", "no_date"]
+        },
+        "legs": []
+    }
+}

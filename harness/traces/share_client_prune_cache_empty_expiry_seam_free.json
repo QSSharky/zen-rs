@@ -1,0 +1,19 @@
+{
+    "scenario": "share_client_prune_cache_empty_expiry_seam_free",
+    "port": "share_client_prune_cache",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:262-275 (Q2299 -- #pruneCache: QUIRK (recorded NOT fixed): the falsy expiresAt -- the EMPTY string \"\" is KEPT and the parse seam NEVER runs (the JS !entry.expiresAt truthiness leg; probe P4). Rust port rewritten-rust/src/zen/share/client_ops.rs prune_cache (:97). Cell: share_client_prune_cache_empty_expiry_seam_free -- the entry e with expiresAt \"\" survives; legs EMPTY (the zero seam calls are the witness). Witness: zen_share_client_prune_cache_tests (P4).",
+    "facts": {},
+    "call": {
+        "rows": [
+            {"key": "e", "created_at": 1.0, "expires_at": ""}
+        ],
+        "now_ms": 100.0
+    },
+    "expected": {
+        "result": {
+            "keys": ["e"]
+        },
+        "legs": []
+    }
+}

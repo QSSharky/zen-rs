@@ -1482,11 +1482,31 @@ fn recorded_traces_all_match() {
     // stay witness-only; schedule_hide has NO bin -- the size-4
     // seam chain, the b153 precedent). TOTAL 11 checks. Every
     // scenario MATCHES the pinned observable.
+    // INTEGRATION-190: the SHARE-CLIENT family -- THREE queue
+    // rows over ZenShareClient.sys.mjs (baseUrl Q2289 :67-69 +
+    // authHeaders Q2290 :71-78 + pruneCache Q2299 :262-275 --
+    // lib.rs :36 + client_ops.rs :39/:97; B359). The getter row
+    // is the PURE delegation (the fixture URL rides the closure
+    // carrier -- the lazy.gBaseUrl pref plumbing is host-side,
+    // NOT the row); NO bin -- the b153 precedent. The auth row:
+    // the TRUTHY secret leg answers x-secret-key ALONE vs the api
+    // leg; QUIRK recorded NOT fixed -- the EMPTY string is falsy
+    // (the api leg) and "0" is TRUTHY (the secret leg). The
+    // prune row: the falsy expiresAt (None / "") keeps seam-free;
+    // a string runs the parse seam with the STRICT > now (equal
+    // DROPS; None = NaN drops); the createdAt DESC sort (missing
+    // as 0, stable); the delete-all + re-insert capped at
+    // MAX_CACHE_ENTRIES = 200 (VERBATIM). FIFTEEN traces
+    // hand-written (ONE getter + FOUR auth + TEN prune); witness
+    // -- the TWO family bins (19 tests -- the bins ARE the
+    // contract table; the purity probes stay witness-only).
+    // TOTAL 15 checks. Every scenario MATCHES the pinned
+    // observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4671,
-        "the recorded slice covers four thousand six hundred seventy-one scenarios"
+        4686,
+        "the recorded slice covers four thousand six hundred eighty-six scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1509,7 +1529,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4671; divergence 0; unsupported 0; total 4671"),
+        report.contains("summary: match 4686; divergence 0; unsupported 0; total 4686"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,17 @@
+{
+    "scenario": "share_client_prune_cache_empty_record",
+    "port": "share_client_prune_cache",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:262-275 (Q2299 -- #pruneCache: the empty record -- nothing rides (probe P10). Rust port rewritten-rust/src/zen/share/client_ops.rs prune_cache (:97). Cell: share_client_prune_cache_empty_record -- the empty input yields the empty output; legs EMPTY. Witness: zen_share_client_prune_cache_tests (P10).",
+    "facts": {},
+    "call": {
+        "rows": [],
+        "now_ms": 0.0
+    },
+    "expected": {
+        "result": {
+            "keys": []
+        },
+        "legs": []
+    }
+}

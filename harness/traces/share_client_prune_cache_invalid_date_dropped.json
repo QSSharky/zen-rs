@@ -1,0 +1,20 @@
+{
+    "scenario": "share_client_prune_cache_invalid_date_dropped",
+    "port": "share_client_prune_cache",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:262-275 (Q2299 -- #pruneCache: the seam answer None = NaN/invalid -- the filter DROPS it because NaN > now is false (probe P5; the JS Date.parse invalid leg). Rust port rewritten-rust/src/zen/share/client_ops.rs prune_cache (:97 -- the parse_expires host closure; the wire stands in with the f64 parse -- the probe convention). Cell: share_client_prune_cache_invalid_date_dropped -- legs parse:not-a-date / parse:150 (the seam runs for BOTH truthy strings); bad drops, good (150 > 100) survives. Witness: zen_share_client_prune_cache_tests (P5).",
+    "facts": {},
+    "call": {
+        "rows": [
+            {"key": "bad", "created_at": 1.0, "expires_at": "not-a-date"},
+            {"key": "good", "created_at": 2.0, "expires_at": "150"}
+        ],
+        "now_ms": 100.0
+    },
+    "expected": {
+        "result": {
+            "keys": ["good"]
+        },
+        "legs": ["parse:not-a-date", "parse:150"]
+    }
+}

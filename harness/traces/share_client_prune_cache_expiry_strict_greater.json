@@ -1,0 +1,21 @@
+{
+    "scenario": "share_client_prune_cache_expiry_strict_greater",
+    "port": "share_client_prune_cache",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/share/ZenShareClient.sys.mjs:262-275 (Q2299 -- #pruneCache: the filter leg (:266 -- the STRICT > now): live(\"200\") > 100 KEEPS; dead(\"50\") < 100 DROPS; eq(\"100\") == 100 DROPS. QUIRK (recorded NOT fixed): the strict inequality -- an equal expiresAt is NOT kept alive (probes P2/P3). Rust port rewritten-rust/src/zen/share/client_ops.rs prune_cache (:97). Cell: share_client_prune_cache_expiry_strict_greater -- legs parse:200 / parse:50 / parse:100 (the seam runs ONCE per truthy expiresAt, input order); only live survives. Witness: zen_share_client_prune_cache_tests (P2/P3).",
+    "facts": {},
+    "call": {
+        "rows": [
+            {"key": "live", "created_at": 1.0, "expires_at": "200"},
+            {"key": "dead", "created_at": 2.0, "expires_at": "50"},
+            {"key": "eq", "created_at": 3.0, "expires_at": "100"}
+        ],
+        "now_ms": 100.0
+    },
+    "expected": {
+        "result": {
+            "keys": ["live"]
+        },
+        "legs": ["parse:200", "parse:50", "parse:100"]
+    }
+}

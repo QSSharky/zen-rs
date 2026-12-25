@@ -10714,6 +10714,72 @@ b188 применено с опозданием: метрики сверяютс
 Слайс подведён — ЧЕТЫРЕ порта в ОДИННАДЦАТИ ячейках; каталог
 остатка (14 файлов / ~30 строк) — указатель батча 190.
 
+## Срез 163 (INTEGRATION-190): ZenShareClient.sys.mjs — share_client (ТРИ queue-строки)
+
+План продолжается после b189: остаток 14 файлов / ~30 строк.
+Ранжирование кандидатов — по покрытию бинами и риску строки
+без бина: window-drag child (ПЯТЬ строк / ДВА бина) отклонён —
+handleEvent (размер 23, крупнейшая строка семейства) БЕЗ бина;
+share-client выбран — ДВА бина из ТРЁХ строк, строка без бина
+минимальна (baseUrl, размер 3 — чистая делегация, сильнейший
+прецедент b153). Строки: baseUrl Q2289 (:67-69, размер 3) +
+authHeaders Q2290 (:71-78, размер 8) + pruneCache Q2299
+(:262-275, размер 14) — lib.rs :36 + client_ops.rs :39/:97
+(клиентские юниты nsZenShareClient, B359).
+
+GETTER-строка — ЧИСТАЯ делегация: return lazy.gBaseUrl (:68);
+плейминг defineLazyPreferenceGetter (:17-24 — trim +
+trailing-slash) host-side, НЕ строка. AUTH-строка: TRUTHY
+secret-нога (:74-76 — x-secret-key в одиночку; проза :72-73 —
+secret authorizes alone, both keys NEVER sent) против api-ноги
+(:77 — AppConstants.MOZ_MOZILLA_API_KEY VERBATIM). QUIRK
+(записан, НЕ починен): JS truthiness — ПУСТАЯ строка falsy
+(api-нога), строка «0» TRUTHY (secret-нога) — A2/A8. PRUNE-
+строка: falsy expiresAt (None / "") держит шов БЕЗ запуска —
+строка запускает parse-шов под STRICT greater-than (равное
+DROPS; None = NaN drops); сортировка createdAt DESC (пропуск
+как 0, стабильная); delete-all + re-insert с потолком
+MAX_CACHE_ENTRIES = 200 (VERBATIM :36 — локальная константа
+порта, client_ops.rs :71). Parse-шов — stand-in для host
+Date.parse через f64 parse (конвенция проб).
+
+ПЯТНАДЦАТЬ трейсов hand-written (ОДИН getter + ЧЕТЫРЕ auth +
+ДЕСЯТЬ prune); ноги: parse:<s> (счёт вызовов шва — P11).
+Wire — НОВЫЙ файл wirings/share_client.rs (ТРИ wire-функции +
+ШЕСТЬ хелперов: f_share_rows / render_keys — НОВЫЕ уникальные
+имена; f_str / f_opt_str / f_f64 / f_opt_f64 — дубли
+домашних имён (f_opt_f64 — прецеденты compact_mode /
+zen_drag_and_drop)); реестр 1259 -> 1262 named-арм.
+
+Метрики: трассы 4671 -> 4686 (+15); реестр 1259 -> 1262;
+cp 130.58% -> 130.77% (3472/2655 — ТРИ wire + ДВА хелпера
+уникальны; ЧЕТЫРЕ хелпера — дубли); inventory «4109 -> 4118
+occurrences (3583 unique)»; очередь регенерирована audit:
+md5 67e71c3e -> ad8a979c; DONE 1469 / NS 1364 — движений
+НЕТ; остаток 1217 на месте.
+
+Инцидент ОДИН: quick поймал clippy-дрейф с первой же попытки
+(202 против 192) — строка модульного док-блока
+wirings/share_client.rs начиналась с «> » (STRICT greater-
+than) — markdown трактует строку как цитату, последующие
+ДЕСЯТЬ строк получают doc_lazy_continuation; формулировка
+переписана (STRICT greater-than rule), clippy возвращён к
+192 — quick закрыт. Ложная надежда уникальности: f_opt_f64
+считался НОВЫМ именем — уже жил в compact_mode /
+zen_drag_and_drop (домашний дубликат, пометка в коде
+исправлена).
+
+Харнес 2/2 (4686/4686) — все 15 новых MATCH; witness 19/19
+(ДВА бина); dup — запуск ПОСЛЕ докума отдельной командой:
+предупреждающая сверка формулировок сработала — прогон дал
+0; полный сьёт — совпадает с b189: 11970
+тестов / 0 провалов при 1432 бинах (ПЯТНАДЦАТЬ новых файлов
+трейсов суть данные — сценарии, НЕ функции; набор тест-бинов
+не пополнился).
+
+Слайс подведён — ТРИ порта в ПЯТНАДЦАТИ ячейках; каталог
+остатка (13 файлов / ~27 строк) — указатель батча 191.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -13313,6 +13379,21 @@ b188 применено с опозданием: метрики сверяютс
 | settings_words_runs_leading_trailing | settings_words | hand-fixture | match |
 | settings_words_ws_only | settings_words | hand-fixture | match |
 | settings_words_zwsp_glues | settings_words | hand-fixture | match |
+| share_client_auth_headers_empty_string_falsy | share_client_auth_headers | hand-fixture | match |
+| share_client_auth_headers_null_secret_api_passthrough | share_client_auth_headers | hand-fixture | match |
+| share_client_auth_headers_secret_leg | share_client_auth_headers | hand-fixture | match |
+| share_client_auth_headers_zero_string_truthy | share_client_auth_headers | hand-fixture | match |
+| share_client_base_url_delegates | share_client_base_url | hand-fixture | match |
+| share_client_prune_cache_cap_two_hundred | share_client_prune_cache | hand-fixture | match |
+| share_client_prune_cache_empty_expiry_seam_free | share_client_prune_cache | hand-fixture | match |
+| share_client_prune_cache_empty_record | share_client_prune_cache | hand-fixture | match |
+| share_client_prune_cache_expiry_strict_greater | share_client_prune_cache | hand-fixture | match |
+| share_client_prune_cache_in_place_sorted | share_client_prune_cache | hand-fixture | match |
+| share_client_prune_cache_invalid_date_dropped | share_client_prune_cache | hand-fixture | match |
+| share_client_prune_cache_no_expiry_keeps_all | share_client_prune_cache | hand-fixture | match |
+| share_client_prune_cache_seam_once_per_truthy | share_client_prune_cache | hand-fixture | match |
+| share_client_prune_cache_sort_desc_missing_zero | share_client_prune_cache | hand-fixture | match |
+| share_client_prune_cache_stable_ties | share_client_prune_cache | hand-fixture | match |
 | share_dialog_boost_data_empty_name | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_data_full | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_info_normal | share_dialog_on_boost_info_button_pressed | hand-fixture | match |
@@ -15388,4 +15469,4 @@ b188 применено с опозданием: метрики сверяютс
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4671; divergence 0; unsupported 0; total 4671
+summary: match 4686; divergence 0; unsupported 0; total 4686

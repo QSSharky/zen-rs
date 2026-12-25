@@ -43,6 +43,7 @@ mod selector_ops;
 mod session_manager;
 mod settings_primitives;
 mod settings_shortcuts;
+mod share_client;
 mod share_dialog;
 mod share_manager;
 mod space_creation;
@@ -442,6 +443,9 @@ pub(super) use settings_shortcuts::{
     wire_settings_shortcuts_keys, wire_settings_shortcuts_open_extension,
     wire_settings_shortcuts_refresh_row, wire_settings_shortcuts_remove,
     wire_settings_shortcuts_reset, wire_settings_shortcuts_window,
+};
+pub(super) use share_client::{
+    wire_share_client_auth_headers, wire_share_client_base_url, wire_share_client_prune_cache,
 };
 pub(super) use share_dialog::{
     wire_share_dialog_add_event_listener, wire_share_dialog_boost_data,
