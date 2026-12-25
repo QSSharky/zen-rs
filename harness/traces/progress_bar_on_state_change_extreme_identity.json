@@ -1,0 +1,19 @@
+{
+    "scenario": "progress_bar_on_state_change_extreme_identity",
+    "port": "progress_bar_on_state_change",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenProgressBar.sys.mjs:20-22 (Q0931 -- onStateChange: the carrier is an OPAQUE web-progress object -- the unit performs NO arithmetic and NO inspection on it; the extreme u64 identity tag rides the leg verbatim (the bin matrix: 0 / 1 / u64::MAX-1 / u64::MAX all pass untouched). Rust port rewritten-rust/src/zen/common/progress_bar.rs on_state_change (:39 -- the WebProgress identity tag is a model-level reference identity, not an observed member). Cell: progress_bar_on_state_change_extreme_identity -- identity u64::MAX (the domain top edge): ONE leg pb:check-browser-progress:18446744073709551615; result {\"fired\": 1, \"received\": 18446744073709551615}. Witness: zen_common_on_state_change_tests (edge_extreme_identity_tags).",
+    "facts": {},
+    "call": {
+        "identity": 18446744073709551615
+    },
+    "expected": {
+        "result": {
+            "fired": 1,
+            "received": 18446744073709551615
+        },
+        "legs": [
+            "pb:check-browser-progress:18446744073709551615"
+        ]
+    }
+}

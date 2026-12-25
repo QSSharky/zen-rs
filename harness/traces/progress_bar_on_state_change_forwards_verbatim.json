@@ -1,0 +1,19 @@
+{
+    "scenario": "progress_bar_on_state_change_forwards_verbatim",
+    "port": "progress_bar_on_state_change",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenProgressBar.sys.mjs:20-22 (Q0931 -- onStateChange: the sole statement is the single delegation this.#checkBrowserProgress(aWebProgress) (:21) -- the argument is forwarded AS-IS, VERBATIM; the un-awaited fire-and-forget shape (the checker is async -- it awaits #promise -- its completion is host-side, recorded). Rust port rewritten-rust/src/zen/common/progress_bar.rs on_state_change (:39). Cell: progress_bar_on_state_change_forwards_verbatim -- identity 7: ONE leg pb:check-browser-progress:7 carrying the carrier verbatim; result {\"fired\": 1, \"received\": 7}. Witness: zen_common_on_state_change_tests (unit_forwards_the_injected_progress_to_the_checker).",
+    "facts": {},
+    "call": {
+        "identity": 7
+    },
+    "expected": {
+        "result": {
+            "fired": 1,
+            "received": 7
+        },
+        "legs": [
+            "pb:check-browser-progress:7"
+        ]
+    }
+}

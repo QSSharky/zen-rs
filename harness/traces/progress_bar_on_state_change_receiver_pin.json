@@ -1,0 +1,19 @@
+{
+    "scenario": "progress_bar_on_state_change_receiver_pin",
+    "port": "progress_bar_on_state_change",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenProgressBar.sys.mjs:20-22 (Q0931 -- onStateChange: the receiver selection pin -- each call's target follows ITS OWN argument, never another carrier and never a fixed one; the bin runs two carriers (identity 1 then identity 2) and both routes resolve per-argument. Rust port rewritten-rust/src/zen/common/progress_bar.rs on_state_change (:39). Cell: progress_bar_on_state_change_receiver_pin -- identity 2 (the second carrier of the witness pair): ONE leg pb:check-browser-progress:2; result {\"fired\": 1, \"received\": 2}. Witness: zen_common_on_state_change_tests (receiver_and_call_pin).",
+    "facts": {},
+    "call": {
+        "identity": 2
+    },
+    "expected": {
+        "result": {
+            "fired": 1,
+            "received": 2
+        },
+        "legs": [
+            "pb:check-browser-progress:2"
+        ]
+    }
+}

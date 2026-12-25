@@ -10952,6 +10952,61 @@ eabc06bf; DONE 1469 / NS 1364 — состав прежний; остаток 12
 Слайс завершён: essentials promo — ЧЕТЫРЕ порта, ТРИНАДЦАТЬ
 ячеек; остаток — 10 файлов / ~14 строк (указатель батча 194).
 
+## Срез 167 (INTEGRATION-194): ZenProgressBar.sys.mjs — progress_bar (ДВЕ DONE-строки / ДВЕ dedicate-бина)
+
+План продолжается после b193: каталог остатка — 10 файлов /
+~14 строк. Выбор семьи — progress bar: ДВЕ строки, каждая со
+своим dedicate-бином (6 + 6 = 12 тестов): onStateChange Q0931
+(:20-22) + onLocationChange Q0932 (:24-26) — progress_bar.rs
+:39/:45 (юниты архива B005-B027).
+
+Обе ячейки — форма ЧИСТОЙ ДЕЛЕГАЦИИ: тело юнита есть
+единственный вызов this.#checkBrowserProgress(...) — носитель
+(непрозрачный web-progress объект, model-level identity tag)
+едет к шву VERBATIM, вызов ровно ОДИН раз на invocation, юнит
+ничего не возвращает (форма fire-and-forget без ожидания —
+async-завершение чекера остаётся host-side, записано).
+Свидетельская пара пинит выбор receiver по аргументу (каждый
+вызов следует СВОЕМУ аргументу); крайние теги пинят
+неприкосновенный passthrough на границах u64-домена (state-
+ячейка несёт u64::MAX, location-ячейка — нижнюю границу 0).
+
+Заметки записаны, НЕ починены: (1) QUIRK — имена параметров у
+соседей различаются (aWebProgress против webProgress) — имена
+в runtime не доходят, обе юнита чистый passthrough; (2)
+наблюдение — module-шапка порта цитирует устаревшие номера
+очереди (Q0785/Q0786/Q0789 — эти строки теперь принадлежат
+ZenUIManager.mjs), function-level доки и очередь несут
+Q0931/Q0932 (src/zen/ вне интеграционных правок).
+
+ШЕСТЬ трейсов hand-written (ТРИ state + ТРИ location; нога
+pb:check-browser-progress:<identity> — одна на ячейку). Wire —
+НОВЫЙ файл wirings/progress_bar.rs (ДВЕ wire-функции + ОДИН
+хелпер f_u64 — дубль домашнего имени); реестр
+1272 -> 1274 named-арм.
+
+Показатели: трассы 4721 -> 4727 (+6); реестр 1274; харнес 2/2
+(4727/4727 — все ШЕСТЬ новых MATCH); witness 12/12 (ДВА бина:
+6+6); cp 131.15% -> 131.22% (3484/2655 — ДВЕ wire уникальны;
+хелпер — дубль); inventory «4137 -> 4140 occurrences (3595
+unique)»; очередь регенерирована audit: md5 eabc06bf ->
+f62a2c5e; DONE 1469 / NS 1364 — состав прежний; остаток 1217.
+
+Кодовых правок в батче не было вовсе: quick и обе проверочные
+сетки сошлись сразу (check 120 / clippy 192 (футер авторитетен)
+/ eq_op 2; урок b192 про блочные маркеры док-блоков по-прежнему
+держит письмо). ИНЦИДЕНТ ОДИН — доковый, не кодовый: dup-гейт
+ПЕРВЫЙ прогон после докума дал 1 коллизию (md-line точное
+совпадение): перенос строки оставил standalone «named-арм.» —
+таковая уже стояла в Срезе эпохи b186 (строка 10548). Правка —
+только перенос строк (числа реестра встали в одну строку); dup
+ВТОРОЙ прогон 0. Полный сьёт — числа те же, что у b193: 11970
+тестов / 0 провалов при 1432 бинах (трейсы суть данные —
+сценарии, НЕ функции; бинов не прибавилось).
+
+Слайс завершён: progress bar — ДВЕ ячейки; остаток — ДЕВЯТЬ
+файлов / ~12 строк (указатель батча 195).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -12778,6 +12833,12 @@ eabc06bf; DONE 1469 / NS 1364 — состав прежний; остаток 12
 | profile_migrators_brand_image_literal | profile_migrators_brand_image | hand-fixture | match |
 | profile_migrators_display_name_l10n_id_literal | profile_migrators_display_name_l10n_id | hand-fixture | match |
 | profile_migrators_key_literal | profile_migrators_key | hand-fixture | match |
+| progress_bar_on_location_change_extreme_identity | progress_bar_on_location_change | hand-fixture | match |
+| progress_bar_on_location_change_forwards_verbatim | progress_bar_on_location_change | hand-fixture | match |
+| progress_bar_on_location_change_receiver_pin | progress_bar_on_location_change | hand-fixture | match |
+| progress_bar_on_state_change_extreme_identity | progress_bar_on_state_change | hand-fixture | match |
+| progress_bar_on_state_change_forwards_verbatim | progress_bar_on_state_change | hand-fixture | match |
+| progress_bar_on_state_change_receiver_pin | progress_bar_on_state_change | hand-fixture | match |
 | routing_add_route_for_selected_empty_selection | routing_add_route_for_selected | hand-fixture | match |
 | routing_add_route_for_selected_metachar_passthrough | routing_add_route_for_selected | hand-fixture | match |
 | routing_add_route_for_selected_single_tab | routing_add_route_for_selected | hand-fixture | match |
@@ -15676,4 +15737,4 @@ eabc06bf; DONE 1469 / NS 1364 — состав прежний; остаток 12
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4721; divergence 0; unsupported 0; total 4721
+summary: match 4727; divergence 0; unsupported 0; total 4727

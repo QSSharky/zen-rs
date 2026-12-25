@@ -37,6 +37,7 @@ mod parent_ops;
 mod pgo_training;
 mod pinned_tab_manager;
 mod profile_migrators;
+mod progress_bar;
 mod routing;
 mod rss_provider;
 mod search;
@@ -389,6 +390,9 @@ pub(super) use pinned_tab_manager::{
 pub(super) use profile_migrators::{
     wire_profile_migrators_brand_image, wire_profile_migrators_display_name_l10n_id,
     wire_profile_migrators_key,
+};
+pub(super) use progress_bar::{
+    wire_progress_bar_on_location_change, wire_progress_bar_on_state_change,
 };
 pub(super) use routing::{
     wire_routing_add_route_for_selected, wire_routing_get_empty_route, wire_routing_get_route,

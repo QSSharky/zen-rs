@@ -361,7 +361,8 @@ use wirings::{
     wire_pinned_tab_manager_on_tab_icon_changed, wire_pinned_tab_manager_on_tab_label_changed,
     wire_pinned_tab_manager_remove_tab_containers_dragover_class,
     wire_pinned_tab_manager_reset_pin_changed_url, wire_profile_migrators_brand_image,
-    wire_profile_migrators_display_name_l10n_id, wire_profile_migrators_key, wire_recalculate_dots,
+    wire_profile_migrators_display_name_l10n_id, wire_profile_migrators_key,
+    wire_progress_bar_on_location_change, wire_progress_bar_on_state_change, wire_recalculate_dots,
     wire_reset_custom_color_list, wire_resolve_system_accent_color, wire_rgb_to_oklab,
     wire_routing_add_route_for_selected, wire_routing_get_empty_route, wire_routing_get_route,
     wire_routing_is_displaying_workspace, wire_routing_is_route_matching,
@@ -2300,6 +2301,8 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "essentials_promo_connected_callback" => wire_essentials_promo_connected_callback(spec),
         "essentials_promo_remove" => wire_essentials_promo_remove(spec),
         "essentials_promo_create" => wire_essentials_promo_create(spec),
+        "progress_bar_on_state_change" => wire_progress_bar_on_state_change(spec),
+        "progress_bar_on_location_change" => wire_progress_bar_on_location_change(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

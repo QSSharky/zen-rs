@@ -1,0 +1,19 @@
+{
+    "scenario": "progress_bar_on_location_change_extreme_identity",
+    "port": "progress_bar_on_location_change",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenProgressBar.sys.mjs:24-26 (Q0932 -- onLocationChange: the carrier is OPAQUE -- no arithmetic, no inspection; the bin matrix bottom edge (identity 0) passes untouched. Rust port rewritten-rust/src/zen/common/progress_bar.rs on_location_change (:45 -- the WebProgress identity tag is a model-level reference identity, not an observed member). Cell: progress_bar_on_location_change_extreme_identity -- identity 0 (the domain bottom edge, the mirror of the state cell's u64::MAX): ONE leg pb:check-browser-progress:0; result {\"fired\": 1, \"received\": 0}. Witness: zen_common_on_location_change_tests (edge_extreme_identity_tags).",
+    "facts": {},
+    "call": {
+        "identity": 0
+    },
+    "expected": {
+        "result": {
+            "fired": 1,
+            "received": 0
+        },
+        "legs": [
+            "pb:check-browser-progress:0"
+        ]
+    }
+}

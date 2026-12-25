@@ -1584,11 +1584,38 @@ fn recorded_traces_all_match() {
     // tests -- the bins ARE the contract table; the
     // purity/matrix/security probes stay witness-only). TOTAL
     // 13 checks. Every scenario MATCHES the pinned observable.
+    // INTEGRATION-194: the PROGRESS-BAR family -- TWO DONE
+    // queue rows over ZenProgressBar.sys.mjs (onStateChange
+    // Q0931 :20-22 + onLocationChange Q0932 :24-26 --
+    // progress_bar.rs :39/:45). BOTH cells are the PURE
+    // DELEGATION shape: the unit body is the single call
+    // this.#checkBrowserProgress(...) -- the carrier (the
+    // opaque web-progress object, model-level identity tag)
+    // rides to the seam VERBATIM, the call fires EXACTLY once
+    // per invocation, the unit returns nothing (the
+    // un-awaited fire-and-forget shape -- the checker's async
+    // completion is host-side, recorded). The witness pair
+    // pins the receiver selection per-argument; the extreme
+    // tags pin the untouched passthrough over the u64 domain
+    // edges (the state cell rides u64::MAX, the location cell
+    // the bottom edge 0). QUIRK recorded NOT fixed: the
+    // parameter NAME differs between the sibling units
+    // (aWebProgress vs webProgress) -- the naming never
+    // reaches runtime. Observation recorded NOT fixed: the
+    // port's module header cites stale queue numbers
+    // (Q0785/Q0786/Q0789 -- those rows now belong to
+    // ZenUIManager.mjs); the function-level docs and the
+    // queue carry Q0931/Q0932 (src/zen/ is outside the
+    // integration edits). SIX traces hand-written (THREE
+    // state + THREE location); witness -- the TWO family bins
+    // (12 tests -- the bins ARE the contract table; the
+    // purity/matrix/security probes stay witness-only). TOTAL
+    // 6 checks. Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4721,
-        "the recorded slice covers four thousand seven hundred twenty-one scenarios"
+        4727,
+        "the recorded slice covers four thousand seven hundred twenty-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1611,7 +1638,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4721; divergence 0; unsupported 0; total 4721"),
+        report.contains("summary: match 4727; divergence 0; unsupported 0; total 4727"),
         "the summary counts: {report}"
     );
     for spec in &specs {

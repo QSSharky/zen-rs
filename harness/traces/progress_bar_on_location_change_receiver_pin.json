@@ -1,0 +1,19 @@
+{
+    "scenario": "progress_bar_on_location_change_receiver_pin",
+    "port": "progress_bar_on_location_change",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenProgressBar.sys.mjs:24-26 (Q0932 -- onLocationChange: the receiver selection pin -- each call's target follows ITS OWN argument; the bin pair runs carriers 1 then 2, both routes resolve per-argument; the sibling on_TabSelect (:28-32) feeds this unit from gBrowser.getBrowserForTab -- host-side, recorded). Rust port rewritten-rust/src/zen/common/progress_bar.rs on_location_change (:45). Cell: progress_bar_on_location_change_receiver_pin -- identity 3 (a fresh carrier -- the pin that the route never reuses a fixed one): ONE leg pb:check-browser-progress:3; result {\"fired\": 1, \"received\": 3}. Witness: zen_common_on_location_change_tests (receiver_and_call_pin).",
+    "facts": {},
+    "call": {
+        "identity": 3
+    },
+    "expected": {
+        "result": {
+            "fired": 1,
+            "received": 3
+        },
+        "legs": [
+            "pb:check-browser-progress:3"
+        ]
+    }
+}
