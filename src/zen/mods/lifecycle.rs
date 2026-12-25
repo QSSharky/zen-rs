@@ -149,3 +149,268 @@ pub fn is_mod_installed(
     // JS: return Boolean(mods?.[modId]); — the truthiness mirror.
     read_mod_entry(mods, mod_id).is_some()
 }
+
+// --- B202: the mod-data lifecycle quartet #2 (:428/:580/:629/:661) ---
+//
+// Module note (B202): the B242 DEFERRED list continuation
+// (QUESTIONS #37) — the SAME family module: all four canonical
+// names are ALREADY carried by the scaffold mock methods inside
+// `impl ZenMods` (lib.rs — the B242 per-file collision lesson,
+// the B242 note (4) prescribes the family module for exactly
+// these heads). The twins rule: remove_mod joins enable_mod /
+// disable_mod — marketplace.rs carries the flat name (Q0009
+// zen-settings.js:167, the B061 era) — NOT re-exported at the
+// mods level, the canonical path zen::mods::lifecycle::remove_mod;
+// get_mods / trigger_mods_update / check_for_mod_changes carry NO
+// twin — flat-exported (the is_mod_installed / update_mods
+// precedent).
+
+// The corrupted-file toast id — VERBATIM («zen-themes-corrupted»).
+const CORRUPTED_TOAST_ID: &str = "zen-themes-corrupted";
+
+// The toast timeout — VERBATIM ms (8000).
+const CORRUPTED_TOAST_TIMEOUT_MS: u64 = 8000;
+
+// --- Q2024: getMods (ZenMods.mjs:428) ---
+
+/// The readJSON answer — the JS-level verdict the port's validity
+/// gate needs (the port CANNOT inspect an OPAQUE handle — the
+/// verdict rides the seam): Threw (the promise rejection — `mods`
+/// keeps the initial {}), Null (resolved to null — the validity
+/// throw), NonObject (resolved to a non-object — the validity
+/// throw; the invalid value's handle rides), Object (resolved to
+/// an object — the map handle).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ModsRead {
+    /// JS: IOUtils.readJSON rejected — `mods` keeps its initial {}.
+    Threw,
+    /// JS: resolved to null — `mods === null` throws.
+    Null,
+    /// JS: resolved to a non-object — `typeof mods !== "object"`
+    /// throws; the invalid value's handle rides.
+    NonObject(u64),
+    /// JS: resolved to an object — the valid map handle.
+    Object(u64),
+}
+
+/// The getMods answer — the JS value shape at the RETURN point:
+/// Empty (the `{}` literal — the absent-file creation OR the
+/// post-catch return when the read threw), Null (the null-resolve
+/// validity path), Invalid (the non-object validity path — the
+/// handle rides), Map (the valid map — the handle rides).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ModsAnswer {
+    /// JS: `{}` — the empty object.
+    Empty,
+    /// JS: null.
+    Null,
+    /// JS: the invalid non-object value — its handle rides.
+    Invalid(u64),
+    /// JS: the valid map — its handle rides.
+    Map(u64),
+}
+
+/// Clean-room port: the mods-map reader (`getMods()`,
+/// `src/zen/mods/ZenMods.mjs:428-455`, Q2024 — size 28): the
+/// file-absent guard (`exists` — the FIRST guard sits OUTSIDE any
+/// try — a rejection rejects the whole promise host-side, NO port
+/// leg); the absent leg writes the EMPTY object literal and
+/// returns it; the read leg — the validity gate (`mods === null ||
+/// typeof mods !== "object"` — the verdict rides the ModsRead
+/// seam; the thrown Error("Mods data file is invalid") NEVER
+/// surfaces — the BARE catch swallows it); the catch leg (the
+/// reset-write + the toast — the chain
+/// Services.wm.getMostRecentWindow("navigator:browser").
+/// gZenUIManager.showToast is HOST-SIDE, the id + timeout ride
+/// port-owned VERBATIM). THE RETURN QUIRK VERTICAL: the throw
+/// paths return what `mods` HOLDS at the catch — Threw keeps the
+/// initial {} (the assignment never ran — Empty), Null returns
+/// null (the reassignment DID run — NOT {}), NonObject returns
+/// the invalid value verbatim. Legs: 2 (absent — exists +
+/// write_empty) / 2 (valid — exists + read) / 4 (the three throw
+/// paths — exists + read + write_empty + toast) (probe
+/// b202_probe.js P1 witnesses).
+#[must_use]
+pub fn get_mods(
+    data_file: &str,
+    exists: impl FnOnce(&str) -> bool,
+    read_json: impl FnOnce(&str) -> ModsRead,
+    write_json_empty: impl FnOnce(&str),
+    show_toast: impl FnOnce(&str, u64),
+) -> ModsAnswer {
+    // JS: if (!(await IOUtils.exists(this.modsDataFile))) {
+    if !exists(data_file) {
+        // JS: await IOUtils.writeJSON(this.modsDataFile, {}); —
+        // the empty-object literal; the port owns the WRITE
+        // INTENT, the host owns the JSON.
+        write_json_empty(data_file);
+        // JS: return {};
+        return ModsAnswer::Empty;
+    }
+    // JS: let mods = {}; — the initial value the QUIRK vertical
+    // below turns on; JS: try { mods = await IOUtils.readJSON
+    // (this.modsDataFile); if (mods === null || typeof mods !==
+    // "object") { throw new Error("Mods data file is invalid"); }
+    // } catch { ... } — the verdict mapping:
+    match read_json(data_file) {
+        // JS: the valid object — NO throw, NO catch; return mods.
+        ModsRead::Object(handle) => ModsAnswer::Map(handle),
+        // JS: the rejection — mods KEEPS the initial {}; the
+        // catch fires: the reset-write + the toast; return {}.
+        ModsRead::Threw => {
+            write_json_empty(data_file);
+            show_toast(CORRUPTED_TOAST_ID, CORRUPTED_TOAST_TIMEOUT_MS);
+            ModsAnswer::Empty
+        }
+        // JS: null — the validity throw — the catch; mods HOLDS
+        // null: the QUIRK — the error path returns null, NOT {}.
+        ModsRead::Null => {
+            write_json_empty(data_file);
+            show_toast(CORRUPTED_TOAST_ID, CORRUPTED_TOAST_TIMEOUT_MS);
+            ModsAnswer::Null
+        }
+        // JS: a non-object — the validity throw — the catch; mods
+        // HOLDS the invalid value: the QUIRK — returned verbatim.
+        ModsRead::NonObject(handle) => {
+            write_json_empty(data_file);
+            show_toast(CORRUPTED_TOAST_ID, CORRUPTED_TOAST_TIMEOUT_MS);
+            ModsAnswer::Invalid(handle)
+        }
+    }
+}
+
+// --- Q2032: removeMod (ZenMods.mjs:580) ---
+
+/// Clean-room port: the mod remover (`removeMod(modId,
+/// triggerUpdate = true)`, `src/zen/mods/ZenMods.mjs:580-596`,
+/// Q2032 — size 17): the mod-folder computation rides as the
+/// PLAIN argument (getModFolder Q2023 — the PRIVATE scaffold
+/// method, B165: RECORDED not wired; the get_stylesheet_path_for_mod
+/// mod_folder precedent); the console.warn leg VERBATIM «[ZenMods]:
+/// Removing mod ${modPath}»; the IOUtils.remove leg — the options
+/// literal {recursive: true, ignoreAbsent: true} is HOST-WIRING
+/// detail (the boosts makeDirectory precedent); then getMods →
+/// delete → writeJSON (the B242 leg shapes); the conditional
+/// trigger tail — the JS default parameter `= true` fires ONLY on
+/// undefined (None mirrors it → TRUE; Some rides verbatim — QUIRK:
+/// a null argument would be falsy WITHOUT the default — the
+/// Option shape cannot express null, recorded); triggerModsUpdate
+/// rides the seam (Q2036 — ported THIS batch; the seam keeps the
+/// B242 host-wiring boundary). Legs: 6 (trigger on) / 5 (off)
+/// (probe b202_probe.js P2 witnesses).
+#[allow(clippy::too_many_arguments)]
+pub fn remove_mod(
+    mod_id: &str,
+    mod_path: &str,
+    data_file: &str,
+    trigger_update: Option<bool>,
+    log_warn: impl FnOnce(&str),
+    remove_path: impl FnOnce(&str),
+    get_mods: impl FnOnce() -> u64,
+    delete_mod: impl FnOnce(u64, &str),
+    write_json: impl FnOnce(&str, u64),
+    trigger_mods_update: impl FnOnce(),
+) {
+    // JS: const modPath = this.getModFolder(modId); — the folder
+    // computation is host-side (Q2023 RECORDED); it rides the
+    // PLAIN argument.
+    // JS: console.warn(`[ZenMods]: Removing mod ${modPath}`);
+    log_warn(&format!("[ZenMods]: Removing mod {}", mod_path));
+    // JS: await IOUtils.remove(modPath, { recursive: true,
+    //     ignoreAbsent: true }); — the options literal host-side.
+    remove_path(mod_path);
+    // JS: const mods = await this.getMods();
+    let mods = get_mods();
+    // JS: delete mods[modId];
+    delete_mod(mods, mod_id);
+    // JS: await IOUtils.writeJSON(this.modsDataFile, mods);
+    write_json(data_file, mods);
+    // JS: if (triggerUpdate) { this.triggerModsUpdate(); } — the
+    // default parameter: None (undefined) → TRUE.
+    if trigger_update.unwrap_or(true) {
+        trigger_mods_update();
+    }
+}
+
+// --- Q2036: triggerModsUpdate (ZenMods.mjs:629) ---
+
+/// Clean-room port: the update-pref toggler (`triggerModsUpdate()`,
+/// `src/zen/mods/ZenMods.mjs:629-634`, Q2036 — size 6): ONE
+/// toggle hop — `Services.prefs.setBoolPref(this.updatePref,
+/// !Services.prefs.getBoolPref(this.updatePref))`; the JS argument
+/// evaluation runs getBoolPref BEFORE setBoolPref (the order
+/// pinned); Services is a bare chrome global (FFI-side — the kbs
+/// conflictsEnabled precedent); the key rides as the PLAIN
+/// argument (the updatePref member read — the B242 data_file
+/// precedent; the update_pref() port Q2020 is the host-side
+/// supply). Legs: 2 (get → set) (probe b202_probe.js P3
+/// witnesses).
+pub fn trigger_mods_update(
+    pref_key: &str,
+    set_bool_pref: impl FnOnce(&str, bool),
+    get_bool_pref: impl FnOnce(&str) -> bool,
+) {
+    // JS: !Services.prefs.getBoolPref(this.updatePref) — the
+    // second argument evaluates FIRST.
+    let current = get_bool_pref(pref_key);
+    // JS: Services.prefs.setBoolPref(this.updatePref, ...);
+    set_bool_pref(pref_key, !current);
+}
+
+// --- Q2038: checkForModChanges (ZenMods.mjs:661) ---
+
+/// Clean-room port: the changes sweeper (`checkForModChanges()`,
+/// `src/zen/mods/ZenMods.mjs:661-679`, Q2038 — size 19): getMods →
+/// the Object.entries walk (the insertion order rides the seam's
+/// ordered slice — the kbs Object.entries precedent; the entry
+/// value Option mirrors a FALSY entry — null — the is_mod_installed
+/// doc witnesses); the per-entry try/catch — the falsy guard
+/// continues WITHOUT legs; the getModFolder computation per-entry
+/// rides the seam (Q2023 RECORDED); the exists leg — Err carries
+/// the stringified thrown value (the welcome_ops seam contract);
+/// QUIRK: installMod NEVER throws (its FULL internal try/catch —
+/// Q2037 DEFERRED, the unported-covering seam) — the only throw
+/// source is the exists leg; the catch logs «[ZenMods]: Error
+/// checking for mod changes» + the detail; the trigger tail fires
+/// UNCONDITIONALLY after the loop. Legs: 3 (empty entries —
+/// get_mods + entries + trigger) / 5 (one present entry) / 6 (one
+/// absent entry — install) / 6 (one throwing entry — error)
+/// (probe b202_probe.js P4 witnesses).
+pub fn check_for_mod_changes(
+    get_mods: impl FnOnce() -> u64,
+    entries: impl FnOnce(u64) -> Vec<(String, Option<u64>)>,
+    mut get_mod_folder: impl FnMut(&str) -> String,
+    mut exists: impl FnMut(&str) -> Result<bool, String>,
+    mut install_mod: impl FnMut(u64),
+    mut log_error: impl FnMut(&str, String),
+    trigger_mods_update: impl FnOnce(),
+) {
+    // JS: const mods = await this.getMods();
+    let mods = get_mods();
+    // JS: for (const [modId, mod] of Object.entries(mods)) { —
+    // the seam delivers the ORDERED slice (insertion order); the
+    // JS `mod` binding rides `mod_entry` (keyword escape).
+    for (mod_id, mod_entry) in entries(mods) {
+        // JS: try { if (!mod) { continue; } — the falsy guard;
+        // the continue skips the entry WITHOUT legs.
+        let Some(mod_handle) = mod_entry else {
+            continue;
+        };
+        // JS: if (!(await IOUtils.exists(this.getModFolder(modId)))) {
+        //     await this.installMod(mod); }
+        // } catch (e) { console.error(template, e); } — the seam
+        // contract: Err = the stringified thrown value.
+        match exists(&get_mod_folder(&mod_id)) {
+            // JS: exists — the installed mod; NO install leg.
+            Ok(true) => {}
+            // JS: absent — the installer leg (NEVER throws — its
+            // internal catch owns every failure).
+            Ok(false) => install_mod(mod_handle),
+            // JS: the throw — the catch arm; the VERBATIM
+            // template + the detail ride the log leg.
+            Err(detail) => log_error("[ZenMods]: Error checking for mod changes", detail),
+        }
+    }
+    // JS: this.triggerModsUpdate(); — UNCONDITIONAL after the loop.
+    trigger_mods_update();
+}

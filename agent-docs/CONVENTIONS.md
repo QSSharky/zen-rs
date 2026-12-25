@@ -158,6 +158,7 @@
 | Q0580 | fragment | handle_page_change | selector_ops.rs | см. SKIP-реестр (fragment) |
 | Q0634 | loadTexture | dissolve (Q0639) | zap_dissolve.rs | порт Q0634 |
 | Q2949 | invalidate (шов «invalidate: impl FnOnce()») | observe | tracker_ops.rs | порт invalidate — строка canonical-name-collision (B060-страж; голова Q2497 DONE) |
+| Q2037 | installMod (шов «install_mod: impl FnMut(u64)» — NEVER-THROWS квирк: полный внутренний try/catch :636-657 владеет ВСЕМИ сбоями; единственный источник броска в try check_for_mod_changes — нога exists) | check_for_mod_changes | lifecycle.rs | порт Q2037 (s=24 medium — кандидат следующего батча; B242 DEFERRED-список) |
 
 Закрытые (хроника):
 
@@ -350,7 +351,7 @@ CLAUDE.md «OpenCode Скиллы») и в начале соответствую
   compare-progress / verify-all). Уже проектный — доступен в repo-контексте.
 - `thermo-nuclear-code-quality-review` (глобальный, `~/.agents/skills/`) —
   строгое quality-ревью интеграционного кода: «code judo»-перестройки (удалить
-  сложность, а не переставить), анти-спaghetti, чистота типов/границ, порог
+  сложность, а не переставить), анти-спагетти, чистота типов/границ, порог
   1k строк. ЗАГРУЖАТЬ И ПРИМЕНЯТЬ ПОСТОЯННО: интеграционная фаза (`src/host/`,
   харнес слоя 4, `scripts/`) — на границах слоёв и на значимых изменениях
   (решение пользователя 2026-12-21). ЗАПРЕЩЕНО применять к портированному
