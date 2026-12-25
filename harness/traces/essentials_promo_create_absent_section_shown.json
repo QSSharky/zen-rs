@@ -1,0 +1,22 @@
+{
+    "scenario": "essentials_promo_create_absent_section_shown",
+    "port": "essentials_promo_create",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:50-68 (Q2985 -- createZenEssentialsPromo: the SHORT-CIRCUIT guard \"!section || section.essentialsPromo\" (:55) -- the ABSENT section returns \"shown\" (:56) and the essentialsPromo read NEVER runs (the || order pin -- probe E3); no children read, no create, no update. Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs create_zen_essentials_promo (:157 -- B167). Cell: essentials_promo_create_absent_section_shown -- container 5, section null: ONE leg (the section fetch); result outcome \"shown\". Witness: zen_tabs_create_zen_essentials_promo_tests (unit_absent_section_shown; probe E3 + E10 zero-update pin).",
+    "facts": {},
+    "call": {
+        "container": 5,
+        "current": 77,
+        "section": null,
+        "promo": null,
+        "children": 0
+    },
+    "expected": {
+        "result": {
+            "outcome": "shown"
+        },
+        "legs": [
+            "ws:get-essentials-section:5"
+        ]
+    }
+}

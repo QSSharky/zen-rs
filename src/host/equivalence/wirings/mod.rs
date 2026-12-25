@@ -21,6 +21,7 @@ mod compact_mode;
 mod content_handler_child;
 mod download_animation;
 mod emoji_ops;
+mod essentials_promo;
 mod folders;
 mod github_provider;
 mod glance;
@@ -188,6 +189,10 @@ pub(super) use download_animation::{
 pub(super) use emoji_ops::{
     wire_clear_emojis, wire_emoji_list, wire_get_svgurl, wire_search_input, wire_select_emoji,
     wire_set_allow_none, wire_svg_list,
+};
+pub(super) use essentials_promo::{
+    wire_essentials_promo_connected_callback, wire_essentials_promo_create,
+    wire_essentials_promo_remove, wire_essentials_promo_update_pinned_height,
 };
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,

@@ -1,0 +1,21 @@
+{
+    "scenario": "essentials_promo_connected_callback_field_guard_early_return",
+    "port": "essentials_promo_connected_callback",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:22-30 (Q2983 -- connectedCallback: the private-field guard TRUE (delay FALSE) fires the guard INDEPENDENTLY -- the || right operand alone suffices (:23); the effects never happen, the returned field value is the INPUT UNCHANGED (TRUE). Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs connected_callback (:51 -- B167). Cell: essentials_promo_connected_callback_field_guard_early_return -- element 41, delay FALSE, field TRUE: one leg (the delay hop evaluates first -- the short-circuit winner is the right operand); result has_connected true. Witness: zen_tabs_connected_callback_tests (unit_has_connected_guard_early_return; probe K2).",
+    "facts": {},
+    "call": {
+        "element": 41,
+        "has_connected": true,
+        "delay_answer": false,
+        "fragment": 66
+    },
+    "expected": {
+        "result": {
+            "has_connected": true
+        },
+        "legs": [
+            "el:delay-connected-callback:41"
+        ]
+    }
+}

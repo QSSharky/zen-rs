@@ -1,0 +1,30 @@
+{
+    "scenario": "essentials_promo_create_default_container_created",
+    "port": "essentials_promo_create",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:50-68 (Q2985 -- createZenEssentialsPromo: the default parameter \"container = undefined\" (:50) -- the ABSENT container fires gZenWorkspaces.getCurrentSpaceContainerId() (:51-53) and its answer feeds the section fetch; the CREATED path: getEssentialsSection -> the promo read (absent) -> the children read (zero) -> createXULElement(TAG_NAME -- the module const :5, VERBATIM \"zen-essentials-promo\") -> appendChild -> set essentialsPromo -> the \"void section.offsetHeight\" FORCED-REFLOW bare read (the value DISCARDED -- B162 precedent) -> updatePinnedHeight() FAMILY COMPOSE -> \"created\". Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs create_zen_essentials_promo (:157 -- B167). Cell: essentials_promo_create_default_container_created -- container null, current 77, section 55, promo null, children 0: NINE legs in order (the element answer 88 + the reflow answer 100 ride the wire fixtures, mirroring the bin); result outcome \"created\". Witness: zen_tabs_create_zen_essentials_promo_tests (unit_default_container_read; probes E1 + E6/E7 + E8/E9).",
+    "facts": {},
+    "call": {
+        "container": null,
+        "current": 77,
+        "section": 55,
+        "promo": null,
+        "children": 0
+    },
+    "expected": {
+        "result": {
+            "outcome": "created"
+        },
+        "legs": [
+            "ws:get-current-space-container-id",
+            "ws:get-essentials-section:77",
+            "sec:read-essentials-promo:55",
+            "sec:read-children-length:55",
+            "doc:create-xule-element:zen-essentials-promo",
+            "sec:append-child:55:88",
+            "sec:set-essentials-promo:55:88",
+            "sec:offset-height-read:55",
+            "ws:update-tabs-containers"
+        ]
+    }
+}

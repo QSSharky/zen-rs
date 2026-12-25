@@ -1556,11 +1556,39 @@ fn recorded_traces_all_match() {
     // bins (20 tests -- the bins ARE the contract table; the
     // purity/reference probes stay witness-only). TOTAL 11
     // checks. Every scenario MATCHES the pinned observable.
+    // INTEGRATION-193: the ESSENTIALS-PROMO family -- FOUR
+    // DONE queue rows over ZenEssentialsPromo.mjs (updatePinnedHeight
+    // Q2982 :9-11 + connectedCallback Q2983 :22-30 + remove
+    // Q2984 :32-39 + createZenEssentialsPromo Q2985 :50-68 --
+    // essentials_promo.rs :22/:51/:96/:157, the B166/B167
+    // ports). The UPDATE cell: the ZERO-ARG pure delegation --
+    // the seam receives NOTHING, the call-count rides the
+    // result (U1/U2). The CALLBACK cell: the DOUBLE guard (the
+    // delay answer OR the private field -- the || left operand
+    // ALWAYS evaluates, the guard path leaves the field
+    // UNCHANGED); the full path rides the VERBATIM class
+    // literal "zen-drop-target". The REMOVE cell: the parent
+    // TRUTHY guard (the delete receives the SECTION handle,
+    // never the element); the unconditional tail fires the
+    // FAMILY COMPOSE exactly once per removal. The CREATE
+    // cell: the default-container read fires ONLY on the
+    // absent path; the SHORT-CIRCUIT shown guard; the children
+    // guard returns the JS FALSE value (the MIXED return --
+    // QUIRK recorded NOT fixed: the JSDoc says «exists» while
+    // the CODE says «shown»); the created tail carries the
+    // VERBATIM TAG_NAME "zen-essentials-promo" and the void
+    // offsetHeight FORCED-REFLOW read; the update fires ZERO
+    // times on every guard path (E10). THIRTEEN traces
+    // hand-written (ONE update + FOUR callback + THREE remove
+    // + FIVE create); witness -- the FOUR family bins (36
+    // tests -- the bins ARE the contract table; the
+    // purity/matrix/security probes stay witness-only). TOTAL
+    // 13 checks. Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4708,
-        "the recorded slice covers four thousand seven hundred eight scenarios"
+        4721,
+        "the recorded slice covers four thousand seven hundred twenty-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1583,7 +1611,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4708; divergence 0; unsupported 0; total 4708"),
+        report.contains("summary: match 4721; divergence 0; unsupported 0; total 4721"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -10899,6 +10899,59 @@ markdown) — правило урока b190 («> ») РАСШИРЕНО на li
 ТРИ строки; каталог остатка (11 файлов / ~18 строк) —
 указатель батча 193.
 
+## Срез 166 (INTEGRATION-193): ZenEssentialsPromo.mjs — essentials_promo (ЧЕТЫРЕ DONE-строки / ЧЕТЫРЕ dedicate-бина)
+
+План продолжается после b192: каталог остатка — 11 файлов /
+~18 строк. Выбор семьи — essentials promo: ЧЕТЫРЕ строки,
+каждая со своим dedicate-бином (7 + 9 + 8 + 12 = 36 тестов):
+updatePinnedHeight Q2982 (:9-11) + connectedCallback Q2983
+(:22-30) + remove Q2984 (:32-39) + createZenEssentialsPromo
+Q2985 (:50-68) — essentials_promo.rs :22/:51/:96/:157 (порты
+B166/B167; бины лежат под zen_tabs_* именами).
+
+UPDATE-ячейка: ZERO-ARG чистая делегация — шов не получает
+ничего (U2), call-count едет в результат. CALLBACK-ячейка:
+DOUBLE guard (delay-ответ ИЛИ приватное поле — левый операнд
+|| вычисляется ВСЕГДА; guard-путь оставляет поле НЕИЗМЕНННЫМ —
+результат есть вход); полный путь едет VERBATIM-литералом
+"zen-drop-target". REMOVE-ячейка: parent TRUTHY guard (delete
+получает SECTION-носитель, никогда не элемент);
+безусловный хвост запускает FAMILY COMPOSE ровно один раз на
+removal (R4). CREATE-ячейка: default-container-чтение
+только на absent-пути (E1/E2); SHORT-CIRCUIT shown-guard
+(absent-секция промо не читает — E3); promo-exists-guard
+(E4); children-guard возвращает JS FALSE-значение — MIXED
+RETURN (E5; QUIRK записан НЕ починен: JSDoc говорит «exists»,
+КОД возвращает «shown»); created-хвост несёт VERBATIM
+TAG_NAME "zen-essentials-promo" (E6/E7) и void offsetHeight
+FORCED-REFLOW чтение (значение отброшено — прецедент B162);
+update на guard-путях — ноль раз (E10).
+
+ТРИНАДЦАТЬ трейсов hand-written (ОДИН update + ЧЕТЫРЕ
+callback + ТРИ remove + ПЯТЬ create; ноги: el:*/sec:*/ws:*/
+doc:* теги — модель лога бинов). Wire — НОВЫЙ файл
+wirings/essentials_promo.rs (ЧЕТЫРЕ wire-функции + ТРИ
+хелпера: f_u64 / f_bool / f_opt_u64 — ВСЕ дубли домашних
+имён); реестр 1268 -> 1272 named-арм.
+
+Метрики: трассы 4708 -> 4721 (+13); реестр 1268 -> 1272; cp
+131.00% -> 131.15% (3482/2655 — ЧЕТЫРЕ wire уникальны; ТРИ
+хелпера — дубли); inventory «4130 -> 4137 occurrences (3593
+unique)»; очередь регенерирована audit: md5 12dde86c ->
+eabc06bf; DONE 1469 / NS 1364 — состав прежний; остаток 1217.
+
+Инцидентов НОЛЬ — батч прошёл без единой правки кода: quick
+чист сразу (check 120 / clippy 192 (футер авторитетен) / eq_op
+2 — урок b192 про блочные маркеры док-блоков применён на
+письме); харнес 2/2 (4721/4721 — все 13 новых MATCH); witness
+36/36 (ЧЕТЫРЕ бина: 7+9+8+12); dup-гейт — отдельный прогон
+после докума; полный сьёт — без изменений к b192: 11970
+тестов / 0 провалов при 1432 бинах (трейсы суть данные —
+сценарии, НЕ функции; бинов не прибавилось).
+
+Слайс завершён: essentials promo — ЧЕТЫРЕ порта, ТРИНАДЦАТЬ
+ячеек; остаток — 10 файлов / ~14 строк (указатель батча 194).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -11667,6 +11720,19 @@ markdown) — правило урока b190 («> ») РАСШИРЕНО на li
 | emoji_list_absent | emoji_list | hand-fixture | match |
 | emoji_list_present | emoji_list | hand-fixture | match |
 | emoji_list_zero | emoji_list | hand-fixture | match |
+| essentials_promo_connected_callback_both_guards_short_circuit | essentials_promo_connected_callback | hand-fixture | match |
+| essentials_promo_connected_callback_delay_guard_early_return | essentials_promo_connected_callback | hand-fixture | match |
+| essentials_promo_connected_callback_field_guard_early_return | essentials_promo_connected_callback | hand-fixture | match |
+| essentials_promo_connected_callback_full_path_sequence | essentials_promo_connected_callback | hand-fixture | match |
+| essentials_promo_create_absent_section_shown | essentials_promo_create | hand-fixture | match |
+| essentials_promo_create_default_container_created | essentials_promo_create | hand-fixture | match |
+| essentials_promo_create_not_empty_returns_false | essentials_promo_create | hand-fixture | match |
+| essentials_promo_create_present_container_skips_default_read | essentials_promo_create | hand-fixture | match |
+| essentials_promo_create_promo_exists_shown | essentials_promo_create | hand-fixture | match |
+| essentials_promo_remove_extreme_element_handle | essentials_promo_remove | hand-fixture | match |
+| essentials_promo_remove_parent_absent_skips_delete_only | essentials_promo_remove | hand-fixture | match |
+| essentials_promo_remove_parent_present_full_sequence | essentials_promo_remove | hand-fixture | match |
+| essentials_promo_update_pinned_height_fires_once | essentials_promo_update_pinned_height | hand-fixture | match |
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
 | folders_can_drop_absent_target_quirk | can_drop_element | oracle | match |
 | folders_can_drop_folder_allow | can_drop_element | oracle | match |
@@ -15610,4 +15676,4 @@ markdown) — правило урока b190 («> ») РАСШИРЕНО на li
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4708; divergence 0; unsupported 0; total 4708
+summary: match 4721; divergence 0; unsupported 0; total 4721

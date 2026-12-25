@@ -1,0 +1,16 @@
+{
+    "scenario": "essentials_promo_update_pinned_height_fires_once",
+    "port": "essentials_promo_update_pinned_height",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:9-11 (Q2982 -- updatePinnedHeight: the ZERO-ARG pure delegation -- the body is the single argument-less call gZenWorkspaces.updateTabsContainers(); the seam receives NOTHING (probe U2) and the function returns undefined; the gZenWorkspaces global is host state -- the delegation travels as the injected handle. Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs update_pinned_height (:22 -- B166). Cell: essentials_promo_update_pinned_height_fires_once -- ONE port call -> EXACTLY ONE seam invocation (the call-count pin; the empty call shape -- the port has no data surface); leg ws:update-tabs-containers; result {\"fired\": 1}. Witness: zen_tabs_update_pinned_height_tests (unit_seam_called_exactly_once; probe b166_probe.js U1).",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": {
+            "fired": 1
+        },
+        "legs": [
+            "ws:update-tabs-containers"
+        ]
+    }
+}

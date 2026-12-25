@@ -1,0 +1,29 @@
+{
+    "scenario": "essentials_promo_create_present_container_skips_default_read",
+    "port": "essentials_promo_create",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:50-68 (Q2985 -- createZenEssentialsPromo: the PRESENT container (Some(5)) skips the default read ENTIRELY (:51 -- the if-guard); the section fetch receives the given container VERBATIM (getEssentialsSection(5)). Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs create_zen_essentials_promo (:157 -- B167). Cell: essentials_promo_create_present_container_skips_default_read -- container 5, current 77 (adversarial -- it must NOT surface), section 55, promo null, children 0: EIGHT legs (NO default-read leg; the created tail); result outcome \"created\". Witness: zen_tabs_create_zen_essentials_promo_tests (unit_present_container_skips_default_read; probe E2).",
+    "facts": {},
+    "call": {
+        "container": 5,
+        "current": 77,
+        "section": 55,
+        "promo": null,
+        "children": 0
+    },
+    "expected": {
+        "result": {
+            "outcome": "created"
+        },
+        "legs": [
+            "ws:get-essentials-section:5",
+            "sec:read-essentials-promo:55",
+            "sec:read-children-length:55",
+            "doc:create-xule-element:zen-essentials-promo",
+            "sec:append-child:55:88",
+            "sec:set-essentials-promo:55:88",
+            "sec:offset-height-read:55",
+            "ws:update-tabs-containers"
+        ]
+    }
+}

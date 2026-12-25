@@ -1,0 +1,21 @@
+{
+    "scenario": "essentials_promo_connected_callback_both_guards_short_circuit",
+    "port": "essentials_promo_connected_callback",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:22-30 (Q2983 -- connectedCallback: BOTH guards TRUE -- the guard path with ONE log entry: the || left operand (the delay hop) ALWAYS evaluates, the right operand is the short-circuit winner (:23); the returned field value stays the INPUT (TRUE). Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs connected_callback (:51 -- B167). Cell: essentials_promo_connected_callback_both_guards_short_circuit -- element 41, delay TRUE, field TRUE: one leg (the delay hop fires EXACTLY once); result has_connected true. Witness: zen_tabs_connected_callback_tests (unit_both_guards_and_short_circuit; probe K6).",
+    "facts": {},
+    "call": {
+        "element": 41,
+        "has_connected": true,
+        "delay_answer": true,
+        "fragment": 66
+    },
+    "expected": {
+        "result": {
+            "has_connected": true
+        },
+        "legs": [
+            "el:delay-connected-callback:41"
+        ]
+    }
+}

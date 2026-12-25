@@ -1,0 +1,21 @@
+{
+    "scenario": "essentials_promo_connected_callback_delay_guard_early_return",
+    "port": "essentials_promo_connected_callback",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:22-30 (Q2983 -- connectedCallback: the DOUBLE guard \"this.delayConnectedCallback() || this.#hasConnected\" (:23) -- the delay answer TRUE fires the guard ALONE (the || left operand): ZERO effects -- no fragment read, no appendChild, no classList.add; the returned private-field value stays the INPUT (the guard path leaves #hasConnected UNCHANGED -- FALSE). Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs connected_callback (:51 -- B167). Cell: essentials_promo_connected_callback_delay_guard_early_return -- element 41, delay TRUE, field FALSE: one leg (the delay hop -- the left operand ALWAYS evaluates); result has_connected false. Witness: zen_tabs_connected_callback_tests (unit_delay_guard_early_return; probe b167_probe.js K1).",
+    "facts": {},
+    "call": {
+        "element": 41,
+        "has_connected": false,
+        "delay_answer": true,
+        "fragment": 66
+    },
+    "expected": {
+        "result": {
+            "has_connected": false
+        },
+        "legs": [
+            "el:delay-connected-callback:41"
+        ]
+    }
+}

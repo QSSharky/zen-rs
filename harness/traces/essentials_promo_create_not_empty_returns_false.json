@@ -1,0 +1,24 @@
+{
+    "scenario": "essentials_promo_create_not_empty_returns_false",
+    "port": "essentials_promo_create",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:50-68 (Q2985 -- createZenEssentialsPromo: the MIXED-RETURN pin -- the section NOT EMPTY (section.children.length truthy, :58) returns the JS \"false\" VALUE (:59 -- the boolean, NOT the \"shown\" string and NOT \"created\"; the third guard). Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs create_zen_essentials_promo (:157 -- B167 -- the enum False variant pins the CODE). Cell: essentials_promo_create_not_empty_returns_false -- container 5, section 55, promo null, children 2: THREE legs (the section fetch + the promo read + the children read); result outcome false (a JSON boolean). Witness: zen_tabs_create_zen_essentials_promo_tests (unit_not_empty_returns_false; probe E5 + E10).",
+    "facts": {},
+    "call": {
+        "container": 5,
+        "current": 77,
+        "section": 55,
+        "promo": null,
+        "children": 2
+    },
+    "expected": {
+        "result": {
+            "outcome": false
+        },
+        "legs": [
+            "ws:get-essentials-section:5",
+            "sec:read-essentials-promo:55",
+            "sec:read-children-length:55"
+        ]
+    }
+}

@@ -1,0 +1,24 @@
+{
+    "scenario": "essentials_promo_connected_callback_full_path_sequence",
+    "port": "essentials_promo_connected_callback",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:22-30 (Q2983 -- connectedCallback: both guards FALSE -- the FULL path in the exact order: this.appendChild(this.constructor.fragment) (:27 -- the fragment read happens AS the append argument, the read precedes the append) -> this.classList.add(\"zen-drop-target\") (:28 -- the VERBATIM port-owned literal) -> this.#hasConnected = true (:29). Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs connected_callback (:51 -- B167). Cell: essentials_promo_connected_callback_full_path_sequence -- element 41, fragment 66: FOUR legs in order (delay hop -> fragment read -> append-child:41:66 -> class-list-add with the VERBATIM literal); result has_connected true. Witness: zen_tabs_connected_callback_tests (unit_full_path_sequence_and_literal; probes K3+K4+K5).",
+    "facts": {},
+    "call": {
+        "element": 41,
+        "has_connected": false,
+        "delay_answer": false,
+        "fragment": 66
+    },
+    "expected": {
+        "result": {
+            "has_connected": true
+        },
+        "legs": [
+            "el:delay-connected-callback:41",
+            "el:fragment-read:41",
+            "el:append-child:41:66",
+            "el:class-list-add:zen-drop-target"
+        ]
+    }
+}

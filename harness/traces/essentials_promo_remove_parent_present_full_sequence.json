@@ -1,0 +1,22 @@
+{
+    "scenario": "essentials_promo_remove_parent_present_full_sequence",
+    "port": "essentials_promo_remove",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:32-39 (Q2984 -- remove: the this.parentElement read (:33) -> the TRUTHY guard -- the present parent takes \"delete section.essentialsPromo\" (:35 -- the delete receives the SECTION handle 55, NEVER the element handle 41); then the UNCONDITIONAL tail: super.remove() (:37 -- the base-class hop, the host seam) + updatePinnedHeight() (:38 -- FAMILY COMPOSE: the Q2982 port runs DIRECTLY, the composition adds no extra hop). Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs remove (:96 -- B167). Cell: essentials_promo_remove_parent_present_full_sequence -- element 41, parent 55: FOUR legs in order; result fired 1. Witness: zen_tabs_remove_tests (unit_parent_present_full_sequence; probe b167_probe.js R1 + R3 structural pin + R4 compose pin).",
+    "facts": {},
+    "call": {
+        "element": 41,
+        "parent": 55
+    },
+    "expected": {
+        "result": {
+            "fired": 1
+        },
+        "legs": [
+            "el:parent-element:41",
+            "sec:delete-essentials-promo:55",
+            "el:super-remove:41",
+            "ws:update-tabs-containers"
+        ]
+    }
+}

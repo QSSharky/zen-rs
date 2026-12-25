@@ -1,0 +1,21 @@
+{
+    "scenario": "essentials_promo_remove_parent_absent_skips_delete_only",
+    "port": "essentials_promo_remove",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:32-39 (Q2984 -- remove: the parent ABSENT (null -- the parentElement miss) skips ONLY the delete leg (:34-36 -- the if-guard); the super.remove() + updatePinnedHeight() tail STILL runs UNCONDITIONALLY (:37-38). Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs remove (:96 -- B167). Cell: essentials_promo_remove_parent_absent_skips_delete_only -- element 41, parent null: THREE legs (no delete hop); result fired 1. Witness: zen_tabs_remove_tests (unit_parent_absent_skips_delete_only; probe R2).",
+    "facts": {},
+    "call": {
+        "element": 41,
+        "parent": null
+    },
+    "expected": {
+        "result": {
+            "fired": 1
+        },
+        "legs": [
+            "el:parent-element:41",
+            "el:super-remove:41",
+            "ws:update-tabs-containers"
+        ]
+    }
+}

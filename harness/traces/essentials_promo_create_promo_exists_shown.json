@@ -1,0 +1,23 @@
+{
+    "scenario": "essentials_promo_create_promo_exists_shown",
+    "port": "essentials_promo_create",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:50-68 (Q2985 -- createZenEssentialsPromo: the promo EXISTS (section.essentialsPromo truthy -- the || right operand, :55) -> \"shown\" (:56); NO children read, NO create (the second guard of the chain). QUIRK recorded NOT fixed: the JSDoc @returns (:44-48) mentions \"exists\" while the CODE returns \"shown\" -- the doc/comment mismatch is an observation, the enum pins the CODE. Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs create_zen_essentials_promo (:157 -- B167). Cell: essentials_promo_create_promo_exists_shown -- container 5, section 55, promo 99: TWO legs (the section fetch + the promo read); result outcome \"shown\". Witness: zen_tabs_create_zen_essentials_promo_tests (unit_promo_exists_shown; probe E4 + E10).",
+    "facts": {},
+    "call": {
+        "container": 5,
+        "current": 77,
+        "section": 55,
+        "promo": 99,
+        "children": 0
+    },
+    "expected": {
+        "result": {
+            "outcome": "shown"
+        },
+        "legs": [
+            "ws:get-essentials-section:5",
+            "sec:read-essentials-promo:55"
+        ]
+    }
+}

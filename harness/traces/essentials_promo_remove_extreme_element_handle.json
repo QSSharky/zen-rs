@@ -1,0 +1,22 @@
+{
+    "scenario": "essentials_promo_remove_extreme_element_handle",
+    "port": "essentials_promo_remove",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/tabs/ZenEssentialsPromo.mjs:32-39 (Q2984 -- remove: the handles are OPAQUE -- the port never inspects them, every handle rides verbatim to its seam (the bin matrix: element 0 AND u64::MAX forwards untouched); the extreme element edge pins the forward on the u64 domain. Rust port rewritten-rust/src/zen/tabs/essentials_promo.rs remove (:96 -- B167). Cell: essentials_promo_remove_extreme_element_handle -- element u64::MAX, parent 55: FOUR legs carrying the extreme handle verbatim (the parent-present path); result fired 1. Witness: zen_tabs_remove_tests (unit_matrix_port_vs_reference -- the element-0/u64::MAX x Some(55)/None matrix).",
+    "facts": {},
+    "call": {
+        "element": 18446744073709551615,
+        "parent": 55
+    },
+    "expected": {
+        "result": {
+            "fired": 1
+        },
+        "legs": [
+            "el:parent-element:18446744073709551615",
+            "sec:delete-essentials-promo:55",
+            "el:super-remove:18446744073709551615",
+            "ws:update-tabs-containers"
+        ]
+    }
+}
