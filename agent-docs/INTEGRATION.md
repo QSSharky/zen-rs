@@ -13584,6 +13584,26 @@ F5' — off-by-one исправлен («1758 -> 77» -> «1757 -> 76» — сч
 
 Итог батча: в семье ZenSiteDataPanel.sys.mjs остаток 29 NS-строк; ближайшие кандидаты — currentPageIsBookmarked (s5 getter — optional chaining undefined-домен) / setAddonsOverflow (s8 — порог 420 VERBATIM) / updateSiteBoost (s6); крупнейшая NS-семья — ZenSpaceManager.mjs x71. Детали — FINDINGS «B211».)
 
+(батч INTEGRATION-212 от 2026-12-26; ПОРТ-батч слоя 5 — ZenSiteDataPanel.sys.mjs «list-reset пара» семья): ОДИННАДЦАТЫЙ порт-батч слоя 5 (цель v3, 2026-12-26). Форма = B242/B202–B211 (порт-батч: FINDINGS + GOAL-дельта + INTEGRATION-запись; wiring к портам = отдельная фаза B242; пин 4744 трейсов не двигается).
+
+Слайс — «list-reset пара» (ГОМОГЕННАЯ: оба хелпера чистят списки через innerHTML-присваивание): Q3059 updateSiteBoost (:283, s6) + Q3065 resetSiteOptionsList (:438, s8). Обе #private; updateSiteBoost делегирует setSiteBoost (Q3057 NS s41 — leg-шов). Домейн — site_data_panel.rs (семейный дом B210/B211/B367). Обе ≤ 20 — пол-7 наборы; COMPLEX-ФУНКЦИЙ В БАТЧЕ НОЛЬ (сессийный счётчик остаётся 3).
+
+Порты: 2 free-fn в site_data_panel.rs (APPEND). update_site_boost: boost_list_handle u64 + clear_list_leg (FnOnce(u64)) + set_site_boost_leg (FnOnce()) — порядок clear->delegate (:285 -> :287); leg-тотальность (NO null guard). reset_site_options_list: settings_list_handle + boost_list_handle u64 + clear_list_leg (FnMut(u64) — вызывается ДВАЖДЫ) — порядок settings->boost (:442 -> :444). Оба имени НОВЫЕ, flat (canonical_precheck x2 OK).
+
+Квирки (записаны НЕ починены): (1) innerHTML = "" — innerHTML-присваивание (legacy-идиома, НЕ removeChild) — краш при промахе lookup ОТДЛЯГИВАЕТСЯ host-side. (2) NO null guard ни в одном из трёх lookup'ов (:284/:439/:443) — порт-тотальность (нога для ЛЮБОГО хендла, включая 0). (3) ДВОЙНАЯ очистка boost-списка в preparePanel-потоке (:233 reset -> :234 setSiteBoost перестраивает) — избыточно, записано. (4) getElementById-идентификаторы VERBATIM: «zen-site-data-boost-list» (:284/:443), «zen-site-data-settings-list» (:440). (5) Делегат-нога updateSiteBoost идёт в Q3057 setSiteBoost (NS s41 complex — leg-шов, glance прецедент). (6) Возвратов НЕТ (JS void :288/:445).
+
+Тесты: 14 в 2 НОВЫХ бинах (update_site_boost 7 — U1-U7: leg-тотальность/порядок/независимость/чистота; reset_site_options_list 7 — R1-R7: порядок/ровно-два/тотальность/независимость). Проба b212_probe.js (Node): 14 checks (P1 x7 + P2 x7); PROBE_OK ПЕРВЫЙ запуск (фейк-домен = замыкания-регистраторы — урок b211 применён СНАЧАЛА; join-дисциплина с начала). Инцидент пробы: CJK-глифы «список» в комментарии — пойманы САМОПРОВЕРКОЙ ДО прогона, заменены на «list» (урок b198 отработал).
+
+Метрики батча: DONE 1502->1504 / NS 1331->1329; очередь audit: md5 dabed50f->8c856fe6 (флипов РОВНО 2 — Q3059/Q3065 -> DONE; down 0, ложный DONE=0); cp 2655/3519 (132.54%), остаток 1199->1197 (Rust +2 УНИКАЛЬНЫХ имён — оба класса НОВЫЕ в сете; HashSet-семантика урока B208: сверено grep'ом до порта, коллизий 0); norm 1444->1446 (+2); direct 119 стабилен; полный сьёт 12240/0 @ 1464 бинов; бейслайны ТОЧНО: check 120 / clippy 192 (футер авторитетен) / eq_op 2.
+
+Проверки врат quick/audit/net/originals/deps/progress — ноль отказов; originals контроль чист двусторонне (ноль трекнутых, ноль расхождений); дедуп — отдельный запуск после докума; посимвольный контроль — ноль новых знаков (deepscan --files 4 кодовых — новых 0).
+
+Инциденты: (1) проба — CJK-глифы «список» в комментарии — пойманы ДО прогона (b198); (2) lib — 2 итерации (E0596: mut-биндинг для FnMut-параметра); (3) тесты — 2 итерации (E0499: два одновременных мута-борроу в замыканиях U3/U6 — RefCell-фикс, устоявшийся стиль tests/); (4) quick — бейслайны точно с первого прогона (cargo fmt до гейта); (5) R1 соблюдён: бэкап pre_B212_20261226_0335 (site_data_panel.rs + mod.rs + git_status + HEAD 9997162) создан ДО правок; canonical_precheck x2 OK ДО порта; копия очереди b212_queue_old.md (dabed50f) сохранена.
+
+Открытые QUESTIONS: 0 новых (счётчик 4 — B202/B203). Все дизайны с прецедентами: glance leg-шов, B367 effects, RefCell-порядковый свидетель (стиль tests/).
+
+Итог батча: в семье ZenSiteDataPanel.sys.mjs остаток 27 NS-строк; ближайшие кандидаты — setAddonsOverflow (s8 — порог 420 VERBATIM) / openGetAddons (s7 — format+open leg-швы) / currentPageIsBookmarked (s5 getter — undefined-домен); крупнейшая NS-семья — ZenSpaceManager.mjs x71. Детали — FINDINGS «B212».)
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

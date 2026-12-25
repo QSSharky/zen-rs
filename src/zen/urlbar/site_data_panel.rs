@@ -26,6 +26,13 @@
 //! at :29/:41): the leg-totalety unified half and the crash-blocked
 //! reachability chain of the extensions half (the optional chaining
 //! defers the setAttribute crash — recorded, not fixed).
+//!
+//! B212 adds the list-reset pair (same module — `#updateSiteBoost`
+//! :283 and `#resetSiteOptionsList` :438, queue Q3059/Q3065): both
+//! helpers clear lists through the innerHTML-assignment idiom; the
+//! boost list is cleared TWICE in the preparePanel flow (:233/:234 —
+//! recorded, not fixed). The delegate leg of `#updateSiteBoost`
+//! rides to `#setSiteBoost` (Q3057 — NS, the leg-seam precedent).
 
 /// Clean-room port: the copy-URL eligibility predicate
 /// (`#canCopyUrl(uri)`, `src/zen/urlbar/ZenSiteDataPanel.sys.mjs:430-436`,
@@ -281,4 +288,50 @@ pub fn init_extensions_panel(
         main_view_id_set,
         panel_returned,
     }
+}
+
+/// Clean-room `#updateSiteBoost()` — original
+/// `ZenSiteDataPanel.sys.mjs:283-288` (Q3059 — B212). The list-reset
+/// pair half: the host looks up the element (getElementById
+/// «zen-site-data-boost-list» VERBATIM :284) and rides the handle as
+/// u64; the port fires the clear leg (:285 — the innerHTML-assignment
+/// idiom, NOT removeChild), THEN the delegate leg (:287 —
+/// `this.#setSiteBoost()`, Q3057 NS s41 — the leg-seam; the
+/// glance/manager_lifecycle precedent). QUIRK: NO null guard — when
+/// the lookup misses, the innerHTML assignment crashes host-side
+/// (deferred); the port carries the TOTALETY — the legs fire for ANY
+/// handle, 0 included. Probe b212_probe.js P1.
+pub fn update_site_boost(
+    boost_list_handle: u64,
+    clear_list_leg: impl FnOnce(u64),
+    set_site_boost_leg: impl FnOnce(),
+) {
+    // JS :285 — boostList.innerHTML = ""; — the innerHTML assignment
+    // (legacy idiom); the clear leg fires FIRST (the :284-285 order).
+    clear_list_leg(boost_list_handle);
+    // JS :287 — this.#setSiteBoost(); — the delegate leg fires SECOND.
+    set_site_boost_leg();
+}
+
+/// Clean-room `#resetSiteOptionsList()` — original
+/// `ZenSiteDataPanel.sys.mjs:438-445` (Q3065 — B212). The list-reset
+/// pair half: clears TWO lists with the SAME innerHTML-assignment
+/// idiom — the settings list FIRST (:439-442 — getElementById
+/// «zen-site-data-settings-list» VERBATIM), the boost list SECOND
+/// (:443-444 — «zen-site-data-boost-list» VERBATIM — the SAME list
+/// `update_site_boost` clears: the preparePanel flow :233/:234
+/// clears the boost list TWICE — recorded, not fixed). QUIRK: NO
+/// null guard on either lookup. The clear leg is FnMut (it fires
+/// TWICE). Probe b212_probe.js P2.
+pub fn reset_site_options_list(
+    settings_list_handle: u64,
+    boost_list_handle: u64,
+    mut clear_list_leg: impl FnMut(u64),
+) {
+    // JS :442 — settingsList.innerHTML = ""; — the FIRST clear
+    // (the :439-442 order).
+    clear_list_leg(settings_list_handle);
+    // JS :444 — boostList.innerHTML = ""; — the SECOND clear (the
+    // :443-444 order).
+    clear_list_leg(boost_list_handle);
 }
