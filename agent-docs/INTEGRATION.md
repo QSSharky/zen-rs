@@ -13644,6 +13644,26 @@ F5' — off-by-one исправлен («1758 -> 77» -> «1757 -> 76» — сч
 
 Итог батча: в семье ZenSiteDataPanel.sys.mjs остаток 23 NS-строки; ближайшие кандидаты — openGetAddons (s7 — format+open leg-швы) / preparePanel (s8 — 6 leg-швов, тяжело) / initUnifiedExtensionsManageHook (s9 — addEventListener + inline closure); крупнейшая NS-семья — ZenSpaceManager.mjs x71. Детали — FINDINGS «B214».)
 
+(батч INTEGRATION-215 от 2026-12-26; ПОРТ-батч слоя 5 — ZenSiteDataPanel.sys.mjs «orchestration пара» семья): ЧЕТЫРНАДЦАТЫЙ порт-батч слоя 5 (цель v3, 2026-12-26). Форма = B242/B202–B214 (порт-батч: FINDINGS + GOAL-дельта + INTEGRATION-запись; wiring к портам = отдельная фаза B242; пин 4744 трейсов не двигается).
+
+Слайс — «orchestration пара» (ГОМОГЕННАЯ: обе — чистые функции порядка вызовов): Q3073 openGetAddons (:707, s7) + Q3056 preparePanel (:232, s8). Домейн — site_data_panel.rs (семейный дом B210-B214/B367). Обе ≤ 20 — пол-7 наборы; COMPLEX-ФУНКЦИЙ В БАТЧЕ НОЛЬ (сессийный счётчик остаётся 3). preparePanel ЗАКРЫВАЕТ leg-цепочку popupshowing-кейса B213 (handle_event :905 -> prepare_panel) — оркестратор диспетчерской пары.
+
+Порты: 2 free-fn в site_data_panel.rs (APPEND). open_get_addons: format_url_leg impl FnOnce(&str) -> String + open_tab_leg impl FnOnce(String, bool) — ОБЕ ноги С АРГУМЕНТАМИ (в отличие от B213/B214 без-аргументных ног — хост биндит window-объект через closure capture); pref-строка «extensions.getAddons.link.url» VERBATIM (:710); булев аргумент true VERBATIM (:712); порядок format->open (:709 до :712); :708 деструктуризация (const { switchToTabHavingURI } = this.window) host-side; :709 «let amoUrl» (let не const) записан. prepare_panel: 6 x impl FnOnce() (ВСЕ без-аргументные) — порядок :233->:238 VERBATIM; ноги едут: reset -> порт B212 reset_site_options_list; boost -> Q3057 NS; permissions -> Q3067 NS; security -> Q3066 NS; header -> Q3063 NS; overflow -> порт B214 set_addons_overflow (leg-шов прецедент). Оба имени НОВЫЕ и flat (canonical_precheck OK x2; коллизий grep-ноль).
+
+Квирки (записаны НЕ починены): (1) preparePanel — строгий порядок ШЕСТИ ног (:233->:238 — ровно один вызов каждой). (2) openGetAddons — pref-строка VERBATIM + true VERBATIM + порядок format->open (секвенционный). (3) :709 «let amoUrl» — let, не const (записано). (4) :708 деструктуризация — host-side. (5) preparePanel legs ВСЕ без-аргументные — хост wire'ит шесть NS/портированных вызовов через closure capture. (6) preparePanel — вызовы секвенционные (порядок = семантика).
+
+Тесты: 14 в 2 НОВЫХ бинах (open_get_addons 7 — G1-G7: pref-VERBATIM/сквозной-поток/true/порядок/по-одному/PURE/возврат-течёт; prepare_panel 7 — R1p-R7p: все-шесть-по-порядку/reset-первая/overflow-последняя/ровно-6/без-дублей/PURE/независимость). Cell/RefCell превентивно (b212-b214 уроки применены СНАЧАЛА). Проба b215_probe.js (Node): 15 checks (P1 x7 + P2 x8); PROBE_OK ПЕРВЫЙ запуск. Фейк-домен = замыкания-регистраторы; join-дисциплина с начала.
+
+Метрики батча: DONE 1508->1510 / NS 1325->1323; очередь audit: md5 1ed69ba6->436d2d74 (флипов РОВНО 2 — Q3056/Q3073 -> DONE; down 0, ложный DONE=0); cp 2655/3524 (132.73%), остаток 1194->1192 (-2 — ОБА имени новые-уникальные); norm 1449->1451 (+2); direct 119 стабилен; полный сьёт 12283/0 @ 1470 бинов; бейслайны ТОЧНО: check 120 / clippy 192 (футер авторитетен) / eq_op 2.
+
+Врата quick/audit/net/originals/deps/progress: все FAILS=0; originals — трекнутых ноль, расхождений ноль (чисто двусторонне); дедуп-гейт вынесен в indep-запуск после докума; deepscan --files по 4 кодовым файлам — новых знаков ноль, чистый первый прогон.
+
+Инциденты: (1) E0593 x4 — замыкания format-ноги «||» (ноль аргументов) против leg с &str-аргументом — починено «|_p|»; (2) python-скрипт фикса прервался на G7-assert ДО записи (cargo fmt ПЕРЕПИСАЛ G7 в многострочный вид — однострочный паттерн не сматчился; файл не изменён — повтор с построчным паттерном); урок: матчить паттерны ПОСЛЕ fmt; (3) E0308 x2 — R2p/R3p «replace» возвращает Option, нога ждёт «()» — блоки с точкой с запятой; (4) G4 неиспользуемый параметр —превентивно «_p» ДО первого прогона (новый варнинг сломал бы бейслайн 120); (5) R1 соблюдён: бэкап pre_B215_20261226_0357 (site_data_panel.rs + mod.rs + git_status + HEAD 2bd9078) создан ДО правок; canonical_precheck x2 OK ДО порта; копия очереди b215_queue_old.md (1ed69ba6) сохранена.
+
+Открытые QUESTIONS: 0 новых (счётчик 4 — B202/B203). Все дизайны с прецедентами: leg-шов С аргументами (формат/open), шесть без-аргументных ног (B213/B214 стиль), Cell-свидетель, секвенционный порядок.
+
+Итог батча: в семье ZenSiteDataPanel.sys.mjs остаток 21 NS-строка — init-семья x4 (s28/s24/s20/s23 — listener-heavy DOM) + лямбда-класс x6 (Q3052/Q3053/Q3058/Q3069/Q3070/Q3080 — inline-лямбды B325-C) + complex x11 (>20, счётчик 3 = лимит) — семья исчерпана для чистого порта; СЛЕДУЮЩАЯ семья — ZenSpaceManager.mjs x71 (крупнейшая). Детали — FINDINGS «B215».)
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

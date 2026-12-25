@@ -47,6 +47,13 @@
 //! both read DOM state and render a judgment — the exclusive overflow
 //! flag (the strict-420 threshold) and the optional-chaining undefined
 //! domain (None is NOT the same as Some(false)).
+//!
+//! B215 adds the orchestration pair (same module — `#openGetAddons`
+//! :707 and `#preparePanel` :232, queue Q3073/Q3056): both are pure
+//! call-order functions — the two-leg sequencer (format-then-open,
+//! the pref string and the boolean VERBATIM) and the six-leg panel
+//! orchestrator (the dispatch pair's popupshowing case delegates
+//! here — B213 handle_event :905).
 
 /// Clean-room port: the copy-URL eligibility predicate
 /// (`#canCopyUrl(uri)`, `src/zen/urlbar/ZenSiteDataPanel.sys.mjs:430-436`,
@@ -467,4 +474,53 @@ pub fn current_page_is_bookmarked(star_exists: bool, has_starred: bool) -> Optio
         return None; // optional-chaining short-circuit -> undefined
     }
     Some(has_starred)
+}
+
+/// Clean-room `#openGetAddons()` — original
+/// `ZenSiteDataPanel.sys.mjs:707-713` (Q3073 — B215). The addons
+/// opener: the format leg (the :709-711 Services.urlFormatter
+/// .formatURLPref call — the pref string «extensions.getAddons.link.url»
+/// VERBATIM) then the open leg (the :712 switchToTabHavingURI call —
+/// the boolean true VERBATIM). Both legs TAKE arguments (unlike the
+/// B213/B214 no-arg legs — the host binds the window object via
+/// closure capture). The :708 destructuring (const
+/// { switchToTabHavingURI } = this.window) is host-side. Probe
+/// b215_probe.js P1.
+pub fn open_get_addons(
+    format_url_leg: impl FnOnce(&str) -> String,
+    open_tab_leg: impl FnOnce(String, bool),
+) {
+    // JS :709-711 — let amoUrl = Services.urlFormatter.formatURLPref(
+    //   "extensions.getAddons.link.url");
+    let amo_url = format_url_leg("extensions.getAddons.link.url");
+    // JS :712 — switchToTabHavingURI(amoUrl, true);
+    open_tab_leg(amo_url, true);
+}
+
+/// Clean-room `#preparePanel()` — original
+/// `ZenSiteDataPanel.sys.mjs:232-239` (Q3056 — B215). The panel
+/// orchestrator: SIX sequential no-arg legs in the VERBATIM order
+/// (:233 reset -> :234 boost -> :235 permissions -> :236 security ->
+/// :237 header -> :238 overflow). The dispatch pair's popupshowing
+/// case (B213 handle_event :905) delegates here — this port CLOSES
+/// that leg chain. The legs ride: reset -> the ported
+/// reset_site_options_list (B212); boost -> Q3057 setSiteBoost (NS);
+/// permissions -> Q3067 setSitePermissions (NS); security -> Q3066
+/// setSiteSecurityInfo (NS); header -> Q3063 setSiteHeader (NS);
+/// overflow -> the ported set_addons_overflow (B214) — the leg-seam
+/// precedent. Probe b215_probe.js P2.
+pub fn prepare_panel(
+    reset_leg: impl FnOnce(),
+    set_boost_leg: impl FnOnce(),
+    set_permissions_leg: impl FnOnce(),
+    set_security_info_leg: impl FnOnce(),
+    set_header_leg: impl FnOnce(),
+    set_addons_overflow_leg: impl FnOnce(),
+) {
+    reset_leg(); // JS :233 — this.#resetSiteOptionsList();
+    set_boost_leg(); // :234 — this.#setSiteBoost();
+    set_permissions_leg(); // :235 — this.#setSitePermissions();
+    set_security_info_leg(); // :236 — this.#setSiteSecurityInfo();
+    set_header_leg(); // :237 — this.#setSiteHeader();
+    set_addons_overflow_leg(); // :238 — this.#setAddonsOverflow();
 }

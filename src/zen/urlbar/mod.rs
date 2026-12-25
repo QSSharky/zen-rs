@@ -16,9 +16,9 @@ pub use results_learner::{
 };
 pub use site_data_panel::{
     can_copy_url, check_if_tab_is_boosted, current_page_is_bookmarked, get_current_domain,
-    get_permission_state_label_id, init_extensions_panel, init_unified_panel,
-    reset_site_options_list, set_addons_overflow, update_copy_url_button, update_site_boost,
-    BoostStateUpdate, CopyUrlButtonEffects, ExtensionsPanelInitUpdate,
+    get_permission_state_label_id, init_extensions_panel, init_unified_panel, open_get_addons,
+    prepare_panel, reset_site_options_list, set_addons_overflow, update_copy_url_button,
+    update_site_boost, BoostStateUpdate, CopyUrlButtonEffects, ExtensionsPanelInitUpdate,
 };
 // NOTE — B210: site_data_panel::observe (Q3047) is NOT flat re-exported:
 // the canonical name `observe` is ALREADY carried by NINE zen ports
