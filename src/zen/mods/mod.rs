@@ -8,6 +8,7 @@ pub mod lifecycle;
 pub mod marketplace;
 pub mod marketplace_child;
 pub mod marketplace_parent;
+pub mod ops;
 pub mod stylesheet;
 pub mod tests;
 
@@ -57,6 +58,21 @@ pub use marketplace_child::{
     ACTION_BUTTON_ID, ACTION_BUTTON_UNINSTALL_ID,
 };
 pub use marketplace_parent::{mods_manager, update_child_processes, ModChangedPayload};
+// NOTE — B205: the «preferences ops» family (Q2008 map :87 /
+// Q2025 getModPreferences :457 / Q2026 filter :471 / Q2027 init
+// :485 / Q2028 map :500 — Q2008 and Q2028 are IDENTICAL lambda
+// bodies — ONE port ops::map for BOTH attributions) lives in the
+// NEW ops.rs family module (the QUESTIONS B203 prescription — the
+// literal names map/filter are OCCUPIED in lifecycle.rs, the «one
+// canonical name per name» policy; the zen:: glob collision check
+// came back clean — the B401 manager_ops lesson). The names `map` /
+// `filter` / `init` carry twins (lifecycle::map / lifecycle::filter
+// / marketplace::init — the latter FLAT-exported above) — NOT
+// flat-exported (the B242/twins rule; the full paths
+// zen::mods::ops::map / ::filter / ::init). `get_mod_preferences` +
+// the ModsMapInput / ModsMapOutput / PreferenceEntry carriers carry
+// NO twin — FLAT-exported (the B202 precedent).
+pub use ops::{get_mod_preferences, ModsMapInput, ModsMapOutput, PreferenceEntry};
 // NOTE — B204: the «Stylesheet service» family (Q2001 modsBackend /
 // Q2005 readStylesheet / Q2006 insertStylesheet / Q2007
 // rebuildModsStylesheet / Q2013 writeStylesheet) lives in the NEW

@@ -1,0 +1,423 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room Rust rewrite; no original code copied.
+
+// --- B205: the «preferences ops» family (Q2008/Q2025/Q2026/Q2027/
+// Q2028) ---
+//
+// Module note (B205): the ops module is the QUESTIONS B203
+// prescription — the FUTURE ZenMods lambda rows (Q2008 map :87 /
+// Q2012 map :185 / Q2026 filter :471 / Q2028 map :500) may NOT
+// reuse the literal names `map`/`filter` in lifecycle.rs (the
+// «one canonical name per name» policy — lifecycle.rs OCCUPIES
+// them since B203); the zen:: glob collision check came back clean
+// (the B401 manager_ops lesson). Q2008 and Q2028 are IDENTICAL
+// map-lambda bodies (ZenMods.mjs:87-95 inside #rebuildModsStylesheet
+// == :500-508 inside init) — ONE port `map` serves BOTH attributions
+// (the B203 alternative (1) — prefixed twins like `rebuild_map` —
+// is REJECTED: the literal-name precedent for lambda rows). The
+// names `map`/`filter`/`init` carry twins (lifecycle::map /
+// lifecycle::filter / marketplace::init — the last FLAT-exported at
+// the mods level) — ops::map / ::filter / ::init are NON-FLAT (the
+// B242/twins rule + the mod.rs B203 NOTE; full paths
+// zen::mods::ops::map / ::filter / ::init). `get_mod_preferences` +
+// the ModsMapInput / ModsMapOutput / PreferenceEntry carriers carry
+// NO twin — FLAT-exported (the B202 no-twin precedent). The
+// Q2027 init port joins the family — it consumes the Q2028 map
+// chain (the family glue). The updatePref getter rides the DIRECT
+// lib::update_pref pure-port call (the Q2004 get_stylesheet_path_for_mod
+// precedent). DIVERGENCE LEDGER (all RECORDED, none fixed):
+// (1) Promise.all concurrency — the port runs the workers
+//     SEQUENTIALLY and answers the INPUT-ORDER-FIRST reject (the JS
+//     time-order-first reject + unhandled-later-rejects are
+//     host-side — the host owns the concurrency); (2) a JSON null
+//     `disabledOn` THROWS a TypeError in JS (the destructuring
+//     default fires on undefined ONLY) — the whole read falls into
+//     the Q2025 catch; the port carrier models None = undefined
+//     ONLY (the null deserialization is host-side — the B204
+//     ModPrefsEntry precedent); (3) the exists rejection of Q2025
+//     rides a RESULT leg (the catch that owns it — the Q2027 init
+//     catch — sits INSIDE the ported chain; the B204 chrome.css
+//     host-side precedent covers rejects whose catch is OUTSIDE
+//     the family).
+
+use super::lib::update_pref;
+
+// The VERBATIM pref literal «zen.themes.disable-all» (:490 getBoolPref
+// + :520 addObserver + :524 removeObserver — THREE occurrences, the
+// port owns the literal — the stylesheet.rs kZen-constants PRIVATE
+// precedent).
+const DISABLE_ALL_PREF: &str = "zen.themes.disable-all";
+
+// JS template stringification: undefined interpolates as
+// «undefined» (the B203 warn-template / B204 stylesheet.rs
+// precedent — the port-owned rendering of the JS leg).
+fn js_undefined_str(value: &Option<String>) -> &str {
+    value.as_deref().unwrap_or("undefined")
+}
+
+/// The mod carrier of the preferences family — the mod objects the
+/// #getEnabledMods answer feeds to the map lambda (:87/:500) and the
+/// fields getModPreferences consumes: `mod.id` (the :459 join key),
+/// `mod.name` (the :91/:504 output leg + the :478 catch template —
+/// Option: the undefined leg interpolates «undefined»), `mod.enabled`
+/// (the :92/:505 output leg — Option: the undefined-vs-falsy domain),
+/// `mod.preferences` (the :464 falsy guard — Option<String>). The
+/// lib.rs `Mod` carrier carries the stylesheet-family fields too
+/// (style/readme) — the family-minimal carrier rides here.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModsMapInput {
+    /// JS: `mod.id` — the :459 PathUtils.join key.
+    pub id: String,
+    /// JS: `mod.name` — the :91/:504 output + the :478 template leg.
+    pub name: Option<String>,
+    /// JS: `mod.enabled` — the :92/:505 output leg.
+    pub enabled: Option<bool>,
+    /// JS: `mod.preferences` — the :464 falsy guard leg.
+    pub preferences: Option<String>,
+}
+
+/// The Q2008/Q2028 map-lambda answer — the JS `{ name, enabled,
+/// preferences }` literal (:90-94 == :503-507): the mod identity
+/// fields ride + the getModPreferences result as the REAL filtered
+/// entry list (the B204 ModPrefsEntry rides an OPAQUE u64 handle —
+//  that port kept the lambda body host-side behind the map_one seam;
+/// the B205 ops::map PORTS the lambda body, so the entries ride —
+/// the other JSON fields of an entry (type/property/defaultValue —
+/// the Q2010/Q2011 consumer legs) stay HOST-SIDE, the B204
+/// ModPrefsEntry precedent).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModsMapOutput {
+    /// JS: `name: mod.name` (:91/:504).
+    pub name: Option<String>,
+    /// JS: `enabled: mod.enabled` (:92/:505).
+    pub enabled: Option<bool>,
+    /// JS: `preferences` — the getModPreferences answer (:93/:506).
+    pub preferences: Vec<PreferenceEntry>,
+}
+
+/// One element of the preferences.json array — the Q2026 filter
+/// consumes `disabledOn` ALONE (:471-473); the remaining entry
+/// fields (type/property/defaultValue — the Q2010/Q2011 consumer
+/// legs) ride HOST-SIDE (the B204 ModPrefsEntry precedent — the
+/// port models the observable filter domain ONLY).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PreferenceEntry {
+    /// JS: `disabledOn` — the :471 destructuring default `= []`
+    /// fires on undefined ONLY (None — keeps); a JSON null THROWS
+    /// in JS (the TypeError → the Q2025 catch — the DIVERGENCE
+    /// RECORDED in the module note; the null deserialization is
+    /// host-side).
+    pub disabled_on: Option<Vec<String>>,
+}
+
+// --- Q2026: the filter lambda (ZenMods.mjs:471) ---
+
+/// Clean-room port: the per-entry OS filter lambda
+/// (`({ disabledOn = [] }) => !disabledOn.includes(currentOS)`,
+/// `src/zen/mods/ZenMods.mjs:471-475`, Q2026 — size 5): the
+/// destructuring default `= []` fires ONLY on undefined (the carrier
+/// None — the entry KEEPS); the includes check is EXACT-match
+/// («linux-extra» does NOT match «linux» — probe b205_probe.js P2-F5
+/// pins it); the ambient `gZenOperatingSystemCommonUtils
+/// .currentOperatingSystem` read (:473) rides as a parameter — the
+/// host-conducted read (the B360 trigger_display precedent; the Q0727
+/// currentOperatingSystem getter port takes the OS id as a seam
+/// parameter the same way). Legs: 2 (None-keep / contains-check)
+/// (probe b205_probe.js P2 witnesses). PURE port — the Q2025
+/// get_mod_preferences calls it DIRECTLY (the B203 compare_versions /
+/// compose_mod_api_url precedent). NON-FLAT (the literal name is
+/// occupied in lifecycle.rs — the QUESTIONS B203 prescription).
+#[must_use]
+pub fn filter(entry: &PreferenceEntry, current_os: &str) -> bool {
+    // JS: const { disabledOn = [] } = entry; return
+    //     !disabledOn.includes(currentOS);
+    match &entry.disabled_on {
+        // JS: the destructuring default `= []` — undefined KEEPS
+        // ([] .includes(anything) is false → !false is true).
+        None => true,
+        // JS: !disabledOn.includes(currentOS) — the EXACT match.
+        Some(list) => !list.iter().any(|item| item == current_os),
+    }
+}
+
+// --- Q2025: getModPreferences (ZenMods.mjs:457) ---
+
+/// Clean-room port: the mod-preferences reader (`getModPreferences(mod)`,
+/// `src/zen/mods/ZenMods.mjs:457-483`, Q2025 — size 27): the path
+/// composition `PathUtils.join(this.modsRootPath, mod.id,
+/// "preferences.json")` (:458-462) — the VERBATIM file literal is
+/// port-owned over the 3-arg join seam (the lib.rs mods_root_path
+/// precedent); the guard `!(await IOUtils.exists(modPath)) ||
+/// !mod.preferences` (:464) — the exists leg sits OUTSIDE the try
+/// (:468): its rejection PROPAGATES as the port Err (the catch that
+/// owns it — the Q2027 init catch — sits INSIDE the ported chain;
+/// the B204 chrome.css host-side precedent covers rejects whose
+/// catch is OUTSIDE the family); the falsy guard `!mod.preferences`
+/// — None AND Some("") (the B238 family — the empty string is
+/// falsy in JS); the try — the readJSON leg + the DIRECT Q2026
+/// filter call (the pure-port precedent); the catch — the VERBATIM
+/// template «[ZenMods]: Error reading mod preferences for {name}:»
+/// (:477-480 — the undefined name leg interpolates «undefined», the
+/// B203 warn-template precedent) + the stringified detail (the host
+/// owns the stringification) + []. Legs: 2 (guard legs) / 2 (the
+/// catch) / 3 (the happy path) (probe b205_probe.js P1 witnesses —
+/// P1-S1 pins readJSON-never-called, P1-S6 pins the join args, P1-S7
+/// pins the exists path). NON-FLAT name check: `get_mod_preferences`
+/// carries NO twin — FLAT-exported (the mod.rs B205 NOTE).
+#[allow(clippy::too_many_arguments)]
+pub fn get_mod_preferences(
+    mods_root_path: &str,
+    mod_input: &ModsMapInput,
+    current_os: &str,
+    join: impl FnOnce(&str, &str, &str) -> String,
+    exists: impl FnOnce(&str) -> Result<bool, String>,
+    read_json: impl FnOnce(&str) -> Result<Vec<PreferenceEntry>, String>,
+    log_error: impl FnOnce(&str, String),
+) -> Result<Vec<PreferenceEntry>, String> {
+    // JS: const modPath = PathUtils.join(this.modsRootPath, mod.id,
+    //     "preferences.json"); — the VERBATIM file literal rides.
+    let mod_path = join(mods_root_path, &mod_input.id, "preferences.json");
+
+    // JS: if (!(await IOUtils.exists(modPath)) || !mod.preferences) {
+    //     return []; } — the exists leg is OUTSIDE the try (:464):
+    //     its rejection propagates (the module-note ledger item 3).
+    let exists_answer = exists(&mod_path)?;
+    // JS: !mod.preferences — the falsy guard: undefined (None) AND
+    // the empty string (the B238 family).
+    let preferences_missing = match &mod_input.preferences {
+        None => true,
+        Some(value) => value.is_empty(),
+    };
+    if !exists_answer || preferences_missing {
+        return Ok(Vec::new());
+    }
+
+    // JS: try { const preferences = await IOUtils.readJSON(modPath);
+    //     return preferences.filter(({ disabledOn = [] }) =>
+    //     !disabledOn.includes(currentOperatingSystem)); }
+    let try_outcome = (|| -> Result<Vec<PreferenceEntry>, String> {
+        // JS: const preferences = await IOUtils.readJSON(modPath);
+        let preferences = read_json(&mod_path)?;
+        // JS: return preferences.filter(...) — the DIRECT Q2026 pure
+        // call; the order PRESERVES (Array.prototype.filter).
+        Ok(preferences
+            .into_iter()
+            .filter(|entry| filter(entry, current_os))
+            .collect())
+    })();
+
+    // JS: catch (e) { console.error(`[ZenMods]: Error reading mod
+    //     preferences for ${mod.name}:`, e); return []; } — the
+    // stringified detail rides (the host owns the stringification).
+    match try_outcome {
+        Ok(preferences) => Ok(preferences),
+        Err(detail) => {
+            log_error(
+                &format!(
+                    "[ZenMods]: Error reading mod preferences for {}:",
+                    js_undefined_str(&mod_input.name)
+                ),
+                detail,
+            );
+            Ok(Vec::new())
+        }
+    }
+}
+
+// --- Q2008 / Q2028: the map lambda (ZenMods.mjs:87 / :500) ---
+
+/// Clean-room port: the preferences map lambda — ONE port for BOTH
+/// attributions: `mods.map(async mod => { const preferences = await
+/// this.getModPreferences(mod); return { name: mod.name, enabled:
+/// mod.enabled, preferences }; })` — `src/zen/mods/ZenMods.mjs:87-95`
+/// (Q2008 — inside #rebuildModsStylesheet) and
+/// `src/zen/mods/ZenMods.mjs:500-508` (Q2028 — inside init) — the
+/// bodies are IDENTICAL (the module note; the B203 literal-name
+/// policy rejects prefixed twins — the ops module owns `map`). The
+/// getModPreferences worker rides the seam — the ported non-pure
+/// worker precedent (the B204 insert_stylesheet read_stylesheet
+/// seam / the B203 lifecycle::map request_mod seam; the host wires
+/// ops::get_mod_preferences into it). The Promise.all semantics
+/// (:86/:499): EVERY worker runs (the side effects happen — probe
+/// b205_probe.js P3-M3 pins both-legs-ran); the FIRST reject settles
+/// the whole — the port answers the INPUT-ORDER-FIRST reject (the JS
+/// time-order divergence RECORDED — the module-note ledger item 1;
+/// the host owns the concurrency); a reject DISCARDS the outputs (no
+/// partial answer — Promise.all semantics); on success the outputs
+/// preserve the input order. Legs: 1 per mod + the reject leg
+/// (probe b205_probe.js P3 witnesses). NON-FLAT (the literal name is
+/// occupied in lifecycle.rs — the QUESTIONS B203 prescription).
+pub fn map(
+    mods: &[ModsMapInput],
+    mut get_mod_preferences: impl FnMut(&ModsMapInput) -> Result<Vec<PreferenceEntry>, String>,
+) -> Result<Vec<ModsMapOutput>, String> {
+    // JS: await Promise.all(mods.map(async mod => {...})) — the
+    // sequential port: every worker runs; the first reject (input
+    // order) settles the whole; the outputs discard on a reject.
+    let mut outputs = Vec::with_capacity(mods.len());
+    let mut first_error: Option<String> = None;
+    for entry in mods {
+        match get_mod_preferences(entry) {
+            // JS: return { name: mod.name, enabled: mod.enabled,
+            //     preferences };
+            Ok(preferences) => outputs.push(ModsMapOutput {
+                name: entry.name.clone(),
+                enabled: entry.enabled,
+                preferences,
+            }),
+            // JS: the rejection propagates out of the lambda into
+            // Promise.all — the FIRST one settles (the port: input
+            // order — the ledger item 1).
+            Err(detail) => {
+                if first_error.is_none() {
+                    first_error = Some(detail);
+                }
+            }
+        }
+    }
+    match first_error {
+        // JS: Promise.all rejects — the outputs discard (no partial).
+        Some(detail) => Err(detail),
+        None => Ok(outputs),
+    }
+}
+
+// --- Q2027: init (ZenMods.mjs:485) ---
+
+// The init try-block verdict — the early return (disable-all /
+// safe-mode) EXITS init BEFORE the observer tail (probe I1/I2), while
+// the catch path FALLS THROUGH to it (probe I5) — the closure-with-?
+// form cannot carry the three-way answer (the B203 RequestOutcome
+// verdict precedent — the enum is port-INTERNAL: init answers ()).
+enum InitOutcome {
+    Done,
+    Disabled,
+    Err(String),
+}
+
+/// Clean-room port: the ZenMods bootstrap (`init()`,
+/// `src/zen/mods/ZenMods.mjs:485-531`, Q2027 — size 47): the
+/// try-block — `SessionStore.promiseInitialized` FIRST (:487 — the
+/// ambient promise await rides the Result leg; no port precedent —
+/// the host owns the promise machinery); the disable-all guard
+/// (:489-495 — `Services.prefs.getBoolPref("zen.themes.disable-all",
+/// false)` — the VERBATIM literal port-owned + the false default —
+/// `|| Services.appinfo.inSafeMode` — the host-conducted read rides
+/// as a parameter, the B360 precedent) → the VERBATIM warn
+/// «[ZenMods]: Mods disabled by user or in safe mode.» + EARLY
+/// RETURN — the observer tail BELOW the try/catch is SKIPPED (the
+/// early return exits the WHOLE method — probe I1/I2);
+/// `#getEnabledMods()` (Q2009 — NOT ported, the §9 seam — the
+/// rejection rides Result into the catch) + the Q2028 map chain
+/// (rides the map_mods seam — the host wires ops::map +
+/// ops::get_mod_preferences) + `#writeToDom` (Q2011 — NOT ported,
+/// the seam); the catch — the VERBATIM «[ZenMods]: Error loading Zen
+/// Mods:» + the stringified detail (:516-518) — the catch does NOT
+/// skip the observer tail (probe I5/I6); the observer tail (:520-530)
+/// — `this.updatePref` via the DIRECT lib::update_pref pure-port call
+/// and the VERBATIM «zen.themes.disable-all» (x2 — add :520 + remove
+/// :524); the bound observer identities (#rebuildModsStylesheet
+/// .bind / #handleDisableMods.bind — :511-512) ride opaque u64
+/// handles (the B202 map-handle precedent — the host wires the bound
+/// methods); the unload listener (:525-530 — "unload",
+/// { once: true }) — the cleanup box removes BOTH observers (the
+/// marketplace::init unload precedent — the Box<dyn FnMut()> + 'static
+/// form). init NEVER calls setDefaults (the contrast with
+/// #rebuildModsStylesheet :98 — probe I8). Legs: 2 (the guard) /
+/// 5+2 (the happy: promiseInit + guard + getEnabledMods + map +
+/// writeToDom + the catch) / the observer tail (probe b205_probe.js
+/// P4 witnesses — I7 pins the promiseInit-FIRST order). NON-FLAT
+/// (`init` — the literal name is occupied by marketplace::init,
+/// FLAT-exported — the QUESTIONS B203 / B401 precedent).
+#[allow(clippy::too_many_arguments)]
+pub fn init(
+    in_safe_mode: bool,
+    promise_initialized: impl FnOnce() -> Result<(), String>,
+    get_bool_pref: impl FnOnce(&str, bool) -> bool,
+    get_enabled_mods: impl FnOnce() -> Result<Vec<ModsMapInput>, String>,
+    map_mods: impl FnOnce(&[ModsMapInput]) -> Result<Vec<ModsMapOutput>, String>,
+    write_to_dom: impl FnOnce(&[ModsMapOutput]),
+    log_warn: impl FnOnce(&str),
+    log_error: impl FnOnce(&str, String),
+    mut add_observer: impl FnMut(&str, u64),
+    mut remove_observer: impl FnMut(&str, u64) + 'static,
+    add_unload_listener: impl FnOnce(&str, bool, Box<dyn FnMut()>),
+    rebuild_observer: u64,
+    disable_observer: u64,
+) {
+    // JS: try { ... } catch (e) { console.error(...) } — the
+    // closure form; the verdict enum carries the early-return leg
+    // (the InitOutcome note above).
+    let outcome = (|| -> InitOutcome {
+        // JS: await SessionStore.promiseInitialized;
+        if let Err(detail) = promise_initialized() {
+            return InitOutcome::Err(detail);
+        }
+        // JS: if (Services.prefs.getBoolPref("zen.themes.disable-all",
+        //     false) || Services.appinfo.inSafeMode) {
+        if get_bool_pref(DISABLE_ALL_PREF, false) || in_safe_mode {
+            // JS: console.warn(...); return; — the early return.
+            return InitOutcome::Disabled;
+        }
+        // JS: const mods = await this.#getEnabledMods();
+        let mods = match get_enabled_mods() {
+            Ok(mods) => mods,
+            Err(detail) => return InitOutcome::Err(detail),
+        };
+        // JS: const modsWithPreferences = await Promise.all(mods.map(
+        //     async mod => {...})); — the Q2028 map chain rides the
+        // seam (the host wires ops::map).
+        let mod_with_preferences = match map_mods(&mods) {
+            Ok(value) => value,
+            Err(detail) => return InitOutcome::Err(detail),
+        };
+        // JS: this.#writeToDom(modsWithPreferences);
+        write_to_dom(&mod_with_preferences);
+        InitOutcome::Done
+    })();
+
+    match outcome {
+        // JS: console.warn("[ZenMods]: Mods disabled by user or in
+        //     safe mode."); return; — the EARLY RETURN exits init
+        //     BEFORE the observer tail (the tail is SKIPPED — probe
+        //     I1/I2 witnesses).
+        InitOutcome::Disabled => {
+            log_warn("[ZenMods]: Mods disabled by user or in safe mode.");
+            return;
+        }
+        // JS: catch (e) { console.error("[ZenMods]: Error loading Zen
+        //     Mods:", e); } — the catch does NOT skip the tail (probe
+        //     I5 — the observers still register).
+        InitOutcome::Err(detail) => {
+            log_error("[ZenMods]: Error loading Zen Mods:", detail);
+        }
+        InitOutcome::Done => {}
+    }
+
+    // JS: const rebuildObserver = this.#rebuildModsStylesheet.bind(this);
+    // const disableObserver = this.#handleDisableMods.bind(this); —
+    // the bound identities ride the opaque u64 handles (the parameters).
+    // JS: Services.prefs.addObserver(this.updatePref, rebuildObserver);
+    // — the DIRECT lib::update_pref pure-port call (:412-414 getter —
+    // «zen.mods.updated-value-observer»).
+    add_observer(update_pref(), rebuild_observer);
+    // JS: Services.prefs.addObserver("zen.themes.disable-all",
+    //     disableObserver); — the VERBATIM literal (const).
+    add_observer(DISABLE_ALL_PREF, disable_observer);
+    // JS: window.addEventListener("unload", () => { removeObserver x2 },
+    //     { once: true }); — the cleanup box (the marketplace::init
+    //     unload precedent — the Box form; the 'static remove_observer
+    //     rides moved into it).
+    let cleanup = Box::new(move || {
+        // JS: Services.prefs.removeObserver(this.updatePref,
+        //     rebuildObserver);
+        remove_observer(update_pref(), rebuild_observer);
+        // JS: Services.prefs.removeObserver("zen.themes.disable-all",
+        //     disableObserver);
+        remove_observer(DISABLE_ALL_PREF, disable_observer);
+    });
+    add_unload_listener("unload", true, cleanup);
+}
