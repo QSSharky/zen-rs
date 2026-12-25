@@ -1,0 +1,18 @@
+{
+    "scenario": "content_handler_parent_link_data_zero_handles",
+    "port": "content_handler_parent_link_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerParent.sys.mjs:59-61 (Q0708 -- #linkData: the ZERO-handle edge -- both opaque handles ride at 0; the unit reads no members, so no arithmetic exists to overflow and the repack is the identity). Rust port rewritten-rust/src/zen/common/content_handler.rs link_data (:26 -- Q0708). Cell: content_handler_parent_link_data_zero_handles -- url 0, triggering_principal 0: NO seam legs (the PURE port); result {\"url\": 0, \"triggering_principal\": 0}. Witness: zen_common_link_data_tests (edge_extreme_handles -- the 0/u64::MAX matrix).",
+    "facts": {},
+    "call": {
+        "url": 0,
+        "triggering_principal": 0
+    },
+    "expected": {
+        "result": {
+            "url": 0,
+            "triggering_principal": 0
+        },
+        "legs": []
+    }
+}

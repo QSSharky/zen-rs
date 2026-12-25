@@ -11156,6 +11156,50 @@ dup — ПОСЛЕДНЯЯ доковая проверка (урок b195): stan
 остаток — ЧЕТЫРЕ файла / 4 строки (пересчёт; указатель батча
 198).
 
+## Срез 171 (INTEGRATION-198): ZenContentHandlerParent.sys.mjs — content_handler_parent (ОДНА wired-строка / dedicate-бин)
+
+План продолжается после b197. Лидер указателя-198 —
+ZenContentHandlerParent Q0708 linkData (:59-61, размер 3): порт
+content_handler.rs :26 (Q0708; opaque u64-носители —
+прецедент DownloadStringArgs); dedicate-бин
+zen_common_link_data_tests (5 тестов). Сосед семьи —
+content_handler_child (ZenContentHandlerChild.sys.mjs,
+INTEGRATION-174) — остаётся своим модулем; PARENT-сторона —
+отдельная семья.
+
+Ячейка — ЧИСТЫЙ ПОРТ: пара хендлов (url + triggering_principal —
+юнит не читает ни одного члена, формы остаются хост-стороной)
+едет на вход, та же пара едет обратно — деструктурирующий репак
+есть идентичность; wire ног не имеет. НАБЛЮДЕНИЕ записано НЕ
+починено (порт-эра, src/zen/ вне интеграционных правок):
+JS-деструктурирование терпит отсутствующее поле (undefined
+едет как есть); домен порта требует ОБЕИХ хендлов.
+
+ТРИ трейса hand-written (TYPICAL + ZERO + u64::MAX-края).
+Wire — НОВЫЙ файл wirings/content_handler_parent.rs (ОДНА
+wire-функция + ОДИН хелпер: f_u64 — дубль домашнего имени) +
+реестр 1277 -> 1278 named-арм.
+
+Показатели: трассы 4738 -> 4741 (+3); харнес: 2/2 зелёных —
+4741/4741, все ТРИ новых MATCH; witness — 5/5 (dedicate-бин);
+cp вырос 131.34% -> 131.37% (3488/2655: новая wire уникальна,
+хелпер — дубль); inventory «4148 -> 4150 occurrences (3599
+unique)»; md5 очереди audit сменился: 82954561 -> bc24e034;
+DONE остаётся 1469, NS — 1364 (состав тот же); остаток 1217.
+
+Батч обошёлся без кодовых правок (wire собрался с ПЕРВОЙ
+компиляции — целевой прогон, ноль ошибок); гейты — 6/6
+FAILS=0 сразу (check 120 / clippy 192 (футер авторитетен) /
+eq_op 2); dup-гейт — ПОСЛЕДНЯЯ доковая проверка (урок b195):
+standalone-строки пре-сверены grep-ом до прогона, инцидентов
+ноль. Сьёт-прогон показал плато: 11970 тестов, ноль провалов,
+1432 бина (ТРИ новых трейса — сценарии, не функции; число
+бинов не изменилось).
+
+Слайс завершён: content_handler_parent linkData — ОДНА ячейка;
+остаток — ТРИ файла / 3 строки (пересчёт; указатель батча
+199).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -11900,6 +11944,9 @@ dup — ПОСЛЕДНЯЯ доковая проверка (урок b195): stan
 | content_handler_child_send_click_data_target_area_larger_wins | content_handler_child_send_click_data | hand-fixture | match |
 | content_handler_child_send_click_data_zoom_scales_all_fields | content_handler_child_send_click_data | hand-fixture | match |
 | content_handler_child_send_click_data_zoom_zero_yields_zeros | content_handler_child_send_click_data | hand-fixture | match |
+| content_handler_parent_link_data_identity | content_handler_parent_link_data | hand-fixture | match |
+| content_handler_parent_link_data_max_handles | content_handler_parent_link_data | hand-fixture | match |
+| content_handler_parent_link_data_zero_handles | content_handler_parent_link_data | hand-fixture | match |
 | download_animation_clean_arc_animation_remove_forwards | download_animation_clean_arc_animation | hand-fixture | match |
 | download_animation_clean_box_animation_connected_ok | download_animation_clean_box_animation | hand-fixture | match |
 | download_animation_clean_box_animation_not_connected | download_animation_clean_box_animation | hand-fixture | match |
@@ -15897,4 +15944,4 @@ dup — ПОСЛЕДНЯЯ доковая проверка (урок b195): stan
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4738; divergence 0; unsupported 0; total 4738
+summary: match 4741; divergence 0; unsupported 0; total 4741

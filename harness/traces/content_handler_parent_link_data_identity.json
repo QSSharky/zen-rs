@@ -1,0 +1,18 @@
+{
+    "scenario": "content_handler_parent_link_data_identity",
+    "port": "content_handler_parent_link_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerParent.sys.mjs:59-61 (Q0708 -- #linkData: the TYPICAL repack -- the destructured url + triggeringPrincipal ride back into a fresh object; the output fields EQUAL the input fields and NEITHER member is read). OBSERVATION recorded NOT fixed (port era -- src/zen/ is outside the integration edits): the JS destructuring tolerates a missing field (undefined rides through); the port domain requires BOTH u64 handles (the shapes stay host-side -- the opaque-carrier precedent). Rust port rewritten-rust/src/zen/common/content_handler.rs link_data (:26 -- Q0708; the opaque u64 pair, the unit reads no members). Cell: content_handler_parent_link_data_identity -- url 42, triggering_principal 7: NO seam legs (the PURE port); result {\"url\": 42, \"triggering_principal\": 7}. Witness: zen_common_link_data_tests (unit_pass_through_identity).",
+    "facts": {},
+    "call": {
+        "url": 42,
+        "triggering_principal": 7
+    },
+    "expected": {
+        "result": {
+            "url": 42,
+            "triggering_principal": 7
+        },
+        "legs": []
+    }
+}

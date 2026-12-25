@@ -1675,11 +1675,31 @@ fn recorded_traces_all_match() {
     // witness -- the port-INTERNAL actor_tests (2 tests --
     // the TWO positive legs). TOTAL 3 checks. Every scenario
     // MATCHES the pinned observable.
+    // INTEGRATION-198: the CONTENT-HANDLER PARENT family -- ONE
+    // wired queue row over ZenContentHandlerParent.sys.mjs
+    // (linkData Q0708 :59-61 -- content_handler.rs :26; the
+    // dedicated witness bin zen_common_link_data_tests, five
+    // tests; the sibling family content_handler_child --
+    // ZenContentHandlerChild.sys.mjs, INTEGRATION-174 -- stays
+    // its own module). The cell is the PURE port shape: the
+    // opaque u64 handle pair (url + triggering_principal -- the
+    // unit reads NO members, the shapes stay host-side, the
+    // DownloadStringArgs precedent) rides in and the identical
+    // pair rides back out -- the destructuring repack is the
+    // identity; the wire has NO legs. OBSERVATION recorded NOT
+    // fixed (port era, src/zen/ is outside the integration
+    // edits): the JS destructuring tolerates a missing field
+    // (undefined rides through); the port domain requires BOTH
+    // handles. THREE traces hand-written (TYPICAL + ZERO +
+    // u64::MAX edges); witness -- the dedicated bin (5 tests --
+    // the bin IS the contract table; the nine-case reference
+    // sweep stays witness-only). TOTAL 3 checks. Every scenario
+    // MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4738,
-        "the recorded slice covers four thousand seven hundred thirty-eight scenarios"
+        4741,
+        "the recorded slice covers four thousand seven hundred forty-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1702,7 +1722,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4738; divergence 0; unsupported 0; total 4738"),
+        report.contains("summary: match 4741; divergence 0; unsupported 0; total 4741"),
         "the summary counts: {report}"
     );
     for spec in &specs {

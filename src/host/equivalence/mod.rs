@@ -177,9 +177,10 @@ use wirings::{
     wire_composite_over_underlay, wire_content_handler_child_action_for_event,
     wire_content_handler_child_get_target, wire_content_handler_child_modifiers_match,
     wire_content_handler_child_on_keydown, wire_content_handler_child_on_mousedown,
-    wire_content_handler_child_send_click_data, wire_contrast_ratio, wire_cycle_texture,
-    wire_depth, wire_download_animation_clean_arc_animation,
-    wire_download_animation_clean_box_animation, wire_download_animation_clean_box_animation_state,
+    wire_content_handler_child_send_click_data, wire_content_handler_parent_link_data,
+    wire_contrast_ratio, wire_cycle_texture, wire_depth,
+    wire_download_animation_clean_arc_animation, wire_download_animation_clean_box_animation,
+    wire_download_animation_clean_box_animation_state,
     wire_download_animation_create_arc_animation_sequence,
     wire_download_animation_ease_in_out_quad, wire_downloads_active_types,
     wire_downloads_cancel_download, wire_downloads_compute_visible, wire_downloads_copy_file,
@@ -2257,6 +2258,7 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "content_handler_child_get_target" => wire_content_handler_child_get_target(spec),
         "content_handler_child_on_mousedown" => wire_content_handler_child_on_mousedown(spec),
         "content_handler_child_on_keydown" => wire_content_handler_child_on_keydown(spec),
+        "content_handler_parent_link_data" => wire_content_handler_parent_link_data(spec),
         "initialized_promise_promise_initialized" => {
             wire_initialized_promise_promise_initialized(spec)
         }

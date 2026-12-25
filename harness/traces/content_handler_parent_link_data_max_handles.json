@@ -1,0 +1,18 @@
+{
+    "scenario": "content_handler_parent_link_data_max_handles",
+    "port": "content_handler_parent_link_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerParent.sys.mjs:59-61 (Q0708 -- #linkData: the u64::MAX-handle edge -- the top of the opaque domain rides untouched; the repack reads no members, so there is NO overflow surface at the domain edge). Rust port rewritten-rust/src/zen/common/content_handler.rs link_data (:26 -- Q0708). Cell: content_handler_parent_link_data_max_handles -- url 18446744073709551615, triggering_principal 18446744073709551615: NO seam legs (the PURE port); result rides the SAME pair back. Witness: zen_common_link_data_tests (edge_extreme_handles -- the 0/u64::MAX matrix; the behavioral_equivalence_matches_independent_reference nine-case sweep stays witness-only).",
+    "facts": {},
+    "call": {
+        "url": 18446744073709551615,
+        "triggering_principal": 18446744073709551615
+    },
+    "expected": {
+        "result": {
+            "url": 18446744073709551615,
+            "triggering_principal": 18446744073709551615
+        },
+        "legs": []
+    }
+}

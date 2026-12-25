@@ -19,6 +19,7 @@ mod child_ops;
 mod common_utils;
 mod compact_mode;
 mod content_handler_child;
+mod content_handler_parent;
 mod download_animation;
 mod emoji_ops;
 mod essentials_promo;
@@ -184,6 +185,7 @@ pub(super) use content_handler_child::{
     wire_content_handler_child_modifiers_match, wire_content_handler_child_on_keydown,
     wire_content_handler_child_on_mousedown, wire_content_handler_child_send_click_data,
 };
+pub(super) use content_handler_parent::wire_content_handler_parent_link_data;
 pub(super) use download_animation::{
     wire_download_animation_clean_arc_animation, wire_download_animation_clean_box_animation,
     wire_download_animation_clean_box_animation_state,
