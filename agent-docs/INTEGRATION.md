@@ -13040,6 +13040,72 @@ initialized_promise.rs :82 / promise_initialized :61 /
 play_window_sweep_animation startup_delegates.rs :41;
 сливаемость батчей 2/3 — по итогу разведки witness-доменов).
 
+(батч INTEGRATION-186 от 2026-12-25; ZenSessionStore.mjs +
+ZenStartup.mjs + ZenUpdates.mjs — initialized_promise +
+startup_delegates): ПЯТЬ queue-строк — init Q0754 (ZenSessionStore.mjs
+:10-12) + promiseInitialized Q0755 (ZenSessionStore.mjs :17-19) /
+Q0764 (ZenStartup.mjs :26-28) + playWindowSweepAnimation Q0775
+(ZenStartup.mjs :231-233) / Q0828 (ZenUpdates.mjs :71) — над ТРИ
+shared-Rust-порта (initialized_promise.rs: promise_initialized :61 +
+init :82; startup_delegates.rs: play_window_sweep_animation :41).
+Батчи 2+3 плана консолидации сливаемы (указатель Срез 158) — слиты
+в ОДИН батч.
+
+Конвенция OPAQUE-HANDLE (прецедент B009 ToastShowPromise):
+Promise-хендлы не имеют наблюдаемой ценности на wire-позиции —
+поле result null во ВСЕХ ЧЕТЫРЁХ ячейках; identity пинят
+witness-бинами (19 тестов: init 7 + promise_initialized 6 +
+play_window_sweep_animation 6 — бины ЕСТЬ контрактная таблица).
+Домен init делится по полю call «settle» (фикстур-вход вместо
+состояния промиса — init аргументов НЕ берёт): SETTLED — resolve
+РОВНО ОДИН раз (проба I3); NEVER-SETTLED — resolve НЕ вызывается
+(проба I2); ОДНА then-регистрация на вызов (проба I1); нулевая
+входная поверхность, БЕЗ возврата (проба I4). Тело цели Q0828
+(DOM/анимация) НЕ портировано — fabricated DOM нет; делегация
+передаёт async-хендл VERBATIM.
+
+Трейсы hand-written (4 ячейки — геттер + две ветки init +
+делегация; ноги — target-теги promise-initialized-then /
+initialized-resolve / window-sweep-animation); PURE ASCII;
+wire-код — ДВА файла wirings/initialized_promise.rs +
+wirings/startup_delegates.rs + реестр (mod/use/dispatch/ре-
+экспорт; реестр 1242 -> 1245 named-арм). Особенности
+(записаны, НЕ починены): doc-триплеты (Q0650,Q0657 /
+Q0775,Q0703,Q2106); init НЕ реэкспортируется на common-уровне
+(урок B167); член reject Promise.withResolvers() не
+фабрикуется. Инцидент ЧЕТЫРЕ — все пойманы ДО закрытия: (1)
+первый build — E0282 (resolve-замыкание привязано ДО вызова);
+(2) первый quick — fmt --check (пере-форматирование после
+правки); (3) первый quick — clippy 197 != 192: ПЯТЬ doc-list-
+варнингов из строки, начинающейся с «+ », в док-заголовке
+(повтор записанного правила doc_lazy_continuation) — заголовок
+переупакован, повтор чист; (4) dup — отдельным вызовом ПОСЛЕ
+доков: ОДНА байт-совпадающая строка (текст дельты сьёта) —
+переупакован, повторный прогон чист (0). Гейты чисты по
+бейслайнам: check 120, clippy 192 (футер
+авторитетен), eq_op 2; харнес 2/2 (4639/4639 — все 4 новых
+MATCH); witness 19/19 (3 бина); очередь регенерирована audit
+(md5 24be0ca5 -> 850d1182: inventory «4079 -> 4082 rewritten» +
+сдвиги строк — tool-managed; Q-строки не тронуты — прецеденты
+b184/b185); cp 129.79% -> 129.91%; DONE 1469 / NS 1364 — без
+движений; остаток 1217 инвариантен; полный сьёт — нулевая
+дельта к b185 ожидается:
+11970 тестов / 0 провалов при 1432 бинах (ЧЕТЫРЕ новых файла —
+сценарии-данные; счётчик тест-функций инвариантен).
+
+Слайс подведён — три порта в ЧЕТЫРЁХ ячейках.
+
+СЛЕДУЮЩИМ батчем идёт INTEGRATION-187: продолжение плана
+консолидации непокрытых семей — каталог плана (19 семей / 46
+DONE-портов, разведка b185) утрачен с чисткой scratchpad;
+черновой скан очереди и wirings (DONE-строки минус
+wired-идентификаторы, ~250 строк) даёт крупные остатки:
+ZenFolders.mjs (56 строк), ZenMediaController.sys.mjs (34),
+ZenSpaceManager.mjs (14), ZenSpacesSync.sys.mjs (10),
+ZenSpacesSyncModel.sys.mjs (10) — черновой скан пересчитывает
+(имена <=3 символов и метод-алиасы протекают); точный срез и
+выбор семьи — разведка батча 187.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

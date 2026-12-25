@@ -1372,11 +1372,31 @@ fn recorded_traces_all_match() {
     // table); the 3 emitted cells pin the literals against the
     // bins' oracle strings (TOTAL 3 checks). Every scenario
     // MATCHES the pinned observable.
+    // INTEGRATION-186: the INITIALIZED-PROMISE + STARTUP-DELEGATES
+    // cluster -- batches 2+3 of the consolidation plan MERGED (the
+    // Срез 158 pointer): FIVE queue rows (init Q0754 +
+    // promiseInitialized Q0755/Q0764 + playWindowSweepAnimation
+    // Q0775/Q0828) over THREE shared Rust ports
+    // (initialized_promise.rs promise_initialized :61 + init :82;
+    // startup_delegates.rs play_window_sweep_animation :41). The
+    // OPAQUE-HANDLE convention (the B009 ToastShowPromise
+    // precedent): the Promise handles have NO observable value at
+    // the wire position -- the result field rides null in all 4
+    // cells; the identity pins live in the witness bins (19 tests:
+    // init 7 + promise_initialized 6 + play_window_sweep_animation
+    // 6 -- the bins ARE the contract table). The init domain
+    // splits by the call field «settle»: SETTLED -- the forwarded
+    // resolve fires EXACTLY ONCE (probe I3); NEVER-SETTLED -- it
+    // stays UNCALLED (probe I2); ONE then registration per call
+    // (probe I1); ZERO input surface, NO return (probe I4). The
+    // Q0828 target body (DOM/animation) is NOT modeled -- no
+    // fabricated DOM. TOTAL 4 checks. Every scenario MATCHES the
+    // pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4635,
-        "the recorded slice covers four thousand six hundred thirty-five scenarios"
+        4639,
+        "the recorded slice covers four thousand six hundred thirty-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1399,7 +1419,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4635; divergence 0; unsupported 0; total 4635"),
+        report.contains("summary: match 4639; divergence 0; unsupported 0; total 4639"),
         "the summary counts: {report}"
     );
     for spec in &specs {

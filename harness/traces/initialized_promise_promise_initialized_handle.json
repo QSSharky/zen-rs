@@ -1,0 +1,12 @@
+{
+    "scenario": "initialized_promise_promise_initialized_handle",
+    "port": "initialized_promise_promise_initialized",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenSessionStore.mjs:17-19 (Q0755 -- get promiseInitialized: return this.#initialized.promise) and src/zen/common/modules/ZenStartup.mjs:26-28 (Q0764 -- the IDENTICAL one-member getter of the second class; both classes hold #initialized = Promise.withResolvers() at :8 / :18). Rust port rewritten-rust/src/zen/common/initialized_promise.rs promise_initialized (:61). Cell: initialized_promise_promise_initialized_handle -- the getter reads the .promise member of the resolvers carrier VERBATIM; the returned handle is OPAQUE (the B009 ToastShowPromise precedent -- NO observable value at the wire position, so the result field is null; the promise-vs-resolve identity pin lives in the witness bin zen_common_promise_initialized_tests: unit_returns_the_observed_promise_member / unit_resolve_member_never_leaks / edge_two_hosts_each_return_their_own_member; the port doc-header carries the (Q0650,Q0657) triplet -- recorded, NOT fixed). Witness: zen_common_promise_initialized_tests.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

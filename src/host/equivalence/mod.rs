@@ -210,9 +210,10 @@ use wirings::{
     wire_history_render_items, wire_history_render_visits, wire_history_reset_and_fetch,
     wire_history_search_placeholder_l10n_id, wire_history_showing_closed, wire_history_tabs_by_day,
     wire_history_visit_key, wire_history_without_closed_id, wire_history_without_url,
-    wire_hsb_to_rgb, wire_interpolate_wave_path, wire_invalidate, wire_invalidate_gradient_cache,
-    wire_is_dark_mode, wire_is_inside, wire_is_mica, wire_is_translucent, wire_layer_alpha,
-    wire_layer_intensity, wire_lazy_getter_app_content, wire_lazy_getter_toast_container,
+    wire_hsb_to_rgb, wire_initialized_promise_init, wire_initialized_promise_promise_initialized,
+    wire_interpolate_wave_path, wire_invalidate, wire_invalidate_gradient_cache, wire_is_dark_mode,
+    wire_is_inside, wire_is_mica, wire_is_translucent, wire_layer_alpha, wire_layer_intensity,
+    wire_lazy_getter_app_content, wire_lazy_getter_toast_container,
     wire_library_ops_restore_window_buttons, wire_library_ops_stop_swipe,
     wire_library_ops_tell_section, wire_library_ops_update_mounted_sections, wire_linear_to_srgb,
     wire_little_window_base_window, wire_little_window_failure_text,
@@ -487,7 +488,8 @@ use wirings::{
     wire_split_view_split_view_active, wire_split_view_split_view_browsers,
     wire_split_view_style_container, wire_split_view_swap_field, wire_split_view_swap_nodes,
     wire_split_view_tab_browser_panel, wire_split_view_update_split_view,
-    wire_split_view_width_in_parent, wire_srgb_to_linear, wire_style_cleanup, wire_svg_list,
+    wire_split_view_width_in_parent, wire_srgb_to_linear,
+    wire_startup_delegates_play_window_sweep_animation, wire_style_cleanup, wire_svg_list,
     wire_sync_applier_apply_batch, wire_sync_applier_apply_ordering,
     wire_sync_applier_apply_relative_order, wire_sync_applier_resolve_container_id,
     wire_sync_model_applied_stamp_now, wire_sync_model_builtin_id_for_guid,
@@ -2238,6 +2240,13 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "content_handler_child_get_target" => wire_content_handler_child_get_target(spec),
         "content_handler_child_on_mousedown" => wire_content_handler_child_on_mousedown(spec),
         "content_handler_child_on_keydown" => wire_content_handler_child_on_keydown(spec),
+        "initialized_promise_promise_initialized" => {
+            wire_initialized_promise_promise_initialized(spec)
+        }
+        "initialized_promise_init" => wire_initialized_promise_init(spec),
+        "startup_delegates_play_window_sweep_animation" => {
+            wire_startup_delegates_play_window_sweep_animation(spec)
+        }
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

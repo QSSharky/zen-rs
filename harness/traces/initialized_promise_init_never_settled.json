@@ -1,0 +1,16 @@
+{
+    "scenario": "initialized_promise_init_never_settled",
+    "port": "initialized_promise_init",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenSessionStore.mjs:10-12 (Q0754 -- init: SessionStore.promiseInitialized.then(() => this.#initialized.resolve()); the resolve call at :11). Rust port rewritten-rust/src/zen/common/initialized_promise.rs init (:82). Cell: initialized_promise_init_never_settled -- the NEVER-SETTLED branch (probe I2 of the witness bin): the then registration FIRES (the promise-initialized-then leg) while the forwarded resolve callback stays UNCALLED -- the port wraps nothing eagerly and calls NO resolve itself; ONE then registration per call (probe I1); ZERO input surface at the port, NO return (probe I4 -- the result field is null). The call field settle=false stands in for the promise state of SessionStore.promiseInitialized (fixture input -- init itself takes NO arguments). Witness: zen_common_init_tests.",
+    "facts": {},
+    "call": {
+        "settle": false
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "promise-initialized-then"
+        ]
+    }
+}

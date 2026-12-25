@@ -1,0 +1,14 @@
+{
+    "scenario": "startup_delegates_play_window_sweep_animation_forwards",
+    "port": "startup_delegates_play_window_sweep_animation",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenStartup.mjs:231-233 (Q0775 -- playWindowSweepAnimation: the thin delegation return playWindowSweepAnimation(); to the imported free function from ./ZenUpdates.mjs (import :5-9); the TARGET body src/zen/common/modules/ZenUpdates.mjs:71 (Q0828 -- awaits gZenWorkspaces.promiseInitialized, builds #zen-update-animation divs, drives requestIdleCallback + gReduceMotion + gZenUIManager.motion.animate) is the DOM/animation side -- NOT modeled (no fabricated DOM); the delegation forwards the async handle VERBATIM, no then/await machinery (the B009 promise-unit precedent). Rust port rewritten-rust/src/zen/common/startup_delegates.rs play_window_sweep_animation (:41). Cell: startup_delegates_play_window_sweep_animation_forwards -- ONE dispatch per call to the injected target (the window-sweep-animation leg); the returned SweepAnimationPromise handle is OPAQUE -- the result field is null (identity pin: witness bin unit_exactly_one_dispatch_returns_handle_verbatim; the port doc-header carries the (Q0775,Q0703,Q2106) triplet -- recorded, NOT fixed). Witness: zen_common_play_window_sweep_animation_tests.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": [
+            "window-sweep-animation"
+        ]
+    }
+}

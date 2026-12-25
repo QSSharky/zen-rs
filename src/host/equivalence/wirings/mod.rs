@@ -23,6 +23,7 @@ mod emoji_ops;
 mod folders;
 mod github_provider;
 mod glance;
+mod initialized_promise;
 mod library;
 mod library_sections;
 mod little_window;
@@ -46,6 +47,7 @@ mod space_creation;
 mod space_element;
 mod spaces;
 mod split_view;
+mod startup_delegates;
 mod sync;
 mod sync_applier;
 mod sync_ops;
@@ -234,6 +236,9 @@ pub(super) use glance::{
     wire_manager_spring_calculate_distance, wire_manager_spring_opening_spring,
     wire_manager_spring_opening_visual_duration, wire_manager_spring_sample_at,
     wire_manager_spring_settling, wire_manager_spring_soften_settle,
+};
+pub(super) use initialized_promise::{
+    wire_initialized_promise_init, wire_initialized_promise_promise_initialized,
 };
 pub(super) use library::{
     wire_drag_and_drop_landing_supported, wire_drag_and_drop_target_for_drop,
@@ -570,6 +575,7 @@ pub(super) use split_view::{
     wire_split_view_tab_browser_panel, wire_split_view_update_split_view,
     wire_split_view_width_in_parent,
 };
+pub(super) use startup_delegates::wire_startup_delegates_play_window_sweep_animation;
 pub(super) use sync::{
     wire_sync_model_applied_stamp_now, wire_sync_model_builtin_id_for_guid,
     wire_sync_model_canonical_json, wire_sync_model_compute_changed_ids,

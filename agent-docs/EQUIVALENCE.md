@@ -10425,6 +10425,79 @@ emitted» — авторитет), eq_op 2 — бейслайны не дрей�
 promiseInitialized Q0755/Q0764 — два Rust-порта) +
 startup_delegates (батч 3: playWindowSweepAnimation Q0775/
 Q0828 — один Rust-порт; батчи 2/3 сливаемы).
+
+## Срез 159 (INTEGRATION-186): ZenSessionStore.mjs + ZenStartup.mjs + ZenUpdates.mjs — initialized_promise + startup_delegates (батчи 2+3 плана, слиты)
+
+Батчи 2+3 плана сливаемы (указатель Срез 158) — слиты в ОДИН
+батч: ПЯТЬ queue-строк — init Q0754 (ZenSessionStore.mjs :10-12) +
+promiseInitialized Q0755 (ZenSessionStore.mjs :17-19) / Q0764
+(ZenStartup.mjs :26-28) + playWindowSweepAnimation Q0775
+(ZenStartup.mjs :231-233) / Q0828 (ZenUpdates.mjs :71) — над ТРИ
+shared-Rust-порта (initialized_promise.rs: promise_initialized :61
++ init :82; startup_delegates.rs: play_window_sweep_animation :41).
+
+Конвенция OPAQUE-HANDLE (прецедент B009 ToastShowPromise):
+Promise-хендлы не имеют наблюдаемой ценности на wire-позиции —
+поле result null во ВСЕХ ЧЕТЫРЁХ ячейках; identity пинят
+witness-бинами (19 тестов: init 7 + promise_initialized 6 +
+play_window_sweep_animation 6 — бины ЕСТЬ контрактная таблица).
+Домен init делится по полю call «settle» (фикстур-вход вместо
+состояния промиса — init аргументов НЕ берёт): SETTLED — resolve
+срабатывает РОВНО ОДИН раз (проба I3, нога initialized-resolve);
+NEVER-SETTLED — resolve НЕ вызывается (проба I2, нога
+promise-initialized-then единственная); ОДНА then-регистрация на
+вызов (проба I1); нулевая входная поверхность, БЕЗ возврата
+(проба I4). Тело цели Q0828 (DOM/анимация — divs
+#zen-update-animation, requestIdleCallback, gReduceMotion,
+gZenUIManager.motion.animate) НЕ портировано —fabricated DOM нет;
+делегация передаёт async-хендл VERBATIM.
+
+Особенности (записаны, НЕ починены): (1) doc-триплеты —
+promise_initialized несёт (Q0650,Q0657), play_window_sweep_
+animation — (Q0775,Q0703,Q2106) — очередь атрибутирует портам
+Q0755/Q0764 и Q0775/Q0828; (2) каноническое имя init коллидирует
+с init модуля glance — НЕ реэкспортируется на common-уровне
+(урок B167), wire импортирует полным путём модуля; (3) член
+reject у Promise.withResolvers() ни на одной из позиций НЕ
+трогается — не фабрикуется (карриер несёт лишь promise +
+resolve); (4) класс E0282 — resolve-замыкание привязано ДО
+вызова (generic R порта течёт из второго аргумента).
+
+Метрики: трассы 4635 -> 4639 (+4); реестр 1242 -> 1245
+named-арм; cp 129.79% -> 129.91% (3449/2655); DONE 1469 / NS
+1364 — без движений; остаток 1217 — инвариантен. Очередь
+регенерирована audit: md5 24be0ca5 -> 850d1182 (inventory
+«4079 -> 4082 rewritten» — мои три wire-функции — + сдвиги строк
+в wirings-реестре — tool-managed, коммитится с батчем;
+прецеденты b184/b185: equivalence-батчи Q-строки не трогают).
+
+Инцидент ЧЕТЫРЕ — все пойманы ДО закрытия: (1) первый build —
+E0282 (тип resolve-замыкания внутри then-замыкания — привязка
+замыкания ДО вызова); (2) первый quick — fmt --check
+(пере-форматирование после правки — cargo fmt, повтор);
+(3) первый quick — clippy 197 != 192: ПЯТЬ варнингов
+doc-list-item-without-indentation из док-заголовка
+startup_delegates.rs — строка-продолжение, начинающаяся с «+ »
+(повтор записанного правила doc_lazy_continuation, уроки) —
+заголовок переупакован (союзы «and»/«plus»), повтор чист;
+(4) dup — отдельным вызовом ПОСЛЕ доков: поймал ОДНУ
+байт-совпадающую со frozen-историей строку (текст дельты
+сьёта) — переупакован, повторный прогон чист (0). Бейслайны
+НЕ сдвинулись: check 120, clippy 192 (футер «192 warnings
+emitted» — авторитет), eq_op 2. Харнес 2/2 (4639/4639) — все 4
+новых MATCH; witness 19/19 (3 бина); полный сьёт — нулевая
+дельта к b185 ожидается: 11970 / 0 @ 1432 (ЧЕТЫРЕ новых файла
+суть СЦЕНАРИИ — счётчик тест-функций инвариантен).
+
+Слайс подведён — три порта в ЧЕТЫРЁХ ячейках; план: каталог 19
+семей (разведка b185) утрачен с чисткой scratchpad — черновой
+скан очереди и wirings (DONE-строки минус wired-идентификаторы,
+~250 строк) даёт крупные остатки: ZenFolders.mjs (56 строк),
+ZenMediaController.sys.mjs (34), ZenSpaceManager.mjs (14),
+ZenSpacesSync.sys.mjs (10), ZenSpacesSyncModel.sys.mjs (10) —
+черновой скан пересчитывает (имена <=3 символов и метод-алиасы
+протекают); точный срез и выбор семьи — разведка батча 187.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -11238,6 +11311,9 @@ Q0828 — один Rust-порт; батчи 2/3 сливаемы).
 | github_provider_options_nullish_defaults | github_provider_options | hand-fixture | match |
 | github_provider_options_toplevel_order | github_provider_options | hand-fixture | match |
 | github_provider_options_union_order | github_provider_options | hand-fixture | match |
+| initialized_promise_init_never_settled | initialized_promise_init | hand-fixture | match |
+| initialized_promise_init_settled | initialized_promise_init | hand-fixture | match |
+| initialized_promise_promise_initialized_handle | initialized_promise_promise_initialized | hand-fixture | match |
 | lazy_getter_app_content_found | lazy_getter_app_content | hand-fixture | match |
 | lazy_getter_app_content_missing | lazy_getter_app_content | hand-fixture | match |
 | lazy_getter_toast_container_found | lazy_getter_toast_container | hand-fixture | match |
@@ -13935,6 +14011,7 @@ Q0828 — один Rust-порт; батчи 2/3 сливаемы).
 | split_view_update_split_view_same_view_fallthrough | split_view_update_split_view | hand-fixture | match |
 | split_view_width_in_parent_column_parent | split_view_width_in_parent | hand-fixture | match |
 | split_view_width_in_parent_row_parent | split_view_width_in_parent | hand-fixture | match |
+| startup_delegates_play_window_sweep_animation_forwards | startup_delegates_play_window_sweep_animation | hand-fixture | match |
 | svg_list_absent | svg_list | hand-fixture | match |
 | svg_list_present | svg_list | hand-fixture | match |
 | sync_applier_apply_batch_empty | sync_applier_apply_batch | hand-fixture | match |
@@ -15063,4 +15140,4 @@ Q0828 — один Rust-порт; батчи 2/3 сливаемы).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4635; divergence 0; unsupported 0; total 4635
+summary: match 4639; divergence 0; unsupported 0; total 4639
