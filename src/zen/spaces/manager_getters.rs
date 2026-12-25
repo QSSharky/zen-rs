@@ -43,6 +43,13 @@
 //! (:1556-1566, :2828-2837). The canonical
 //! `invalidate_bookmark_containers` carries the precheck tokenizer's
 //! stripped leading underscore.
+//!
+//! B219 extended the file with the setup pair (the AppCommand
+//! listener registration and the context-menu command disabling —
+//! `#setupAppCommandHandlers` :629 and
+//! `#initializeWorkspaceTabContextMenus` :3348). Original:
+//! `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:629-642, :3348-3362).
 
 use super::Workspace;
 
@@ -3494,3 +3501,67 @@ pub fn propagate_workspace_data(
     //   .propagateWorkspacesToAllWindows(aSpaceData ?? this._workspaceCache);
     propagate_to_windows_leg(a_space_data.unwrap_or(workspace_cache));
 }
+
+/// Clean-room `#setupAppCommandHandlers()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:629-642` (Q2665 — B219,
+/// the setup pair half). The AppCommand listener registration in
+/// the FIXED ORDER (:630 comment — the remove exists so that the
+/// own handler runs BEFORE the original): (1) remove the original
+/// handler (:631), (2) add the own handler first (:634-638),
+/// (3) re-add the original handler (:641). The VERBATIM event name
+/// «AppCommand» and the VERBATIM capture: true ride ALL THREE legs;
+/// the handler identities (the ambient HandleAppCommandEvent and the
+/// bound own handler) are host-side closure captures. NO guards —
+/// all three operations are UNCONDITIONAL. Probe b219_probe.js P1.
+pub fn setup_app_command_handlers(
+    remove_handler_leg: impl FnOnce(&str, bool),
+    add_own_handler_leg: impl FnOnce(&str, bool),
+    readd_original_handler_leg: impl FnOnce(&str, bool),
+) {
+    // JS :631 — window.removeEventListener("AppCommand",
+    //   HandleAppCommandEvent, true);
+    remove_handler_leg("AppCommand", true);
+    // JS :634-638 — window.addEventListener("AppCommand",
+    //   this._handleAppCommand.bind(this), true);
+    add_own_handler_leg("AppCommand", true);
+    // JS :641 — window.addEventListener("AppCommand",
+    //   HandleAppCommandEvent, true);
+    readd_original_handler_leg("AppCommand", true);
+}
+
+/// Clean-room `#initializeWorkspaceTabContextMenus()` — original
+/// `src/zen/spaces/ZenSpaceManager.mjs:3348-3362` (Q2772 — B219,
+/// the setup pair half). The context-menu command disabling: under
+/// the `privateWindowOrDisabled` guard (:3349) the VERBATIM
+/// three-command list (:3350-3354) is iterated; each command is
+/// looked up (:3356) and — when the element EXISTS (:3357 — the
+/// falsy-guard skips only that command, the loop continues) — gets
+/// the VERBATIM attribute «disabled» with the VERBATIM value true
+/// (:3358). Probe b219_probe.js P2.
+pub fn initialize_workspace_tab_context_menus(
+    private_window_or_disabled: bool,
+    get_element_by_id_leg: impl Fn(&str) -> Option<u64>,
+    mut set_attribute_leg: impl FnMut(u64, &str, bool),
+) {
+    // JS :3349 — if (this.privateWindowOrDisabled) {
+    if private_window_or_disabled {
+        // JS :3350-3354 — const commandsToDisable = [...]
+        // JS :3355-3360 — commandsToDisable.forEach(cmd => {...})
+        for cmd in COMMANDS_TO_DISABLE {
+            // JS :3356 — const element = document.getElementById(cmd);
+            if let Some(element) = get_element_by_id_leg(cmd) {
+                // JS :3357-3358 — if (element) {
+                //   element.setAttribute("disabled", true); }
+                set_attribute_leg(element, "disabled", true);
+            }
+        }
+    }
+}
+
+/// The VERBATIM three-command list of the context-menu disabling
+/// (original `src/zen/spaces/ZenSpaceManager.mjs:3350-3354`).
+const COMMANDS_TO_DISABLE: [&str; 3] = [
+    "cmd_zenOpenFolderCreation",
+    "cmd_zenOpenWorkspaceCreation",
+    "zen-context-menu-new-folder-toolbar",
+];
