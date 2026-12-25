@@ -14,7 +14,14 @@ pub use lib::ZenUrlbarController;
 pub use results_learner::{
     database, get_deprioritize_index, should_prioritize, sort_commands_by_priority,
 };
-pub use site_data_panel::{can_copy_url, update_copy_url_button, CopyUrlButtonEffects};
+pub use site_data_panel::{
+    can_copy_url, check_if_tab_is_boosted, get_current_domain, update_copy_url_button,
+    BoostStateUpdate, CopyUrlButtonEffects,
+};
+// NOTE — B210: site_data_panel::observe (Q3047) is NOT flat re-exported:
+// the canonical name `observe` is ALREADY carried by NINE zen ports
+// (the share_dialog/parent_ops NOTE precedents — boosts/mod.rs B245);
+// the canonical path is zen::urlbar::site_data_panel::observe.
 pub use urlbar_close::{handle_urlbar_close, UrlbarCloseInput, UrlbarCloseUpdate};
 pub use urlbar_providers::{
     add_data_to_lazy, calculate_fuzzy_score, format_value_sync, get_priority, get_view_update,
