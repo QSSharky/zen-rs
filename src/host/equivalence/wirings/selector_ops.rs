@@ -71,7 +71,7 @@
 
 use super::{
     compare_legs, compare_result, f_bool, f_f64, f_i64, f_opt_str, f_opt_u64, f_str, f_str_array,
-    f_u64, json_f64, merge_details, verdict, TraceSpec, Verdict,
+    f_u64, f_u64_array, json_f64, merge_details, verdict, TraceSpec, Verdict,
 };
 use crate::zen::boosts::selector_ops::{
     cancel_select, clamp, find_best_exact_selector, get_element_by_id, get_selection,
@@ -89,10 +89,6 @@ use std::rc::Rc;
 // the fact-read helpers (the call-riding fact convention — the
 // facts:{} stays EMPTY; EVERY fact rides the call free-JSON)
 // ================================================================
-
-fn f_u64_array(call: &Value, key: &str) -> Vec<u64> {
-    serde_json::from_value(call[key].clone()).expect("the trace carries the u64 array")
-}
 
 fn f_rect(call: &Value, key: &str) -> (f64, f64, f64, f64) {
     serde_json::from_value(call[key].clone()).expect("the trace carries the rect 4-tuple")

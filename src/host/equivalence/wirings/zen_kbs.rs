@@ -38,8 +38,8 @@
 // --- is a fixed array (the insertion order IS the table order).
 
 use super::{
-    compare_legs, compare_result, f_bool, f_opt_str, f_str, f_str_raw, merge_details, verdict,
-    TraceSpec, Verdict,
+    compare_legs, compare_result, f_bool, f_opt_str, f_str, f_str_array_or_empty, f_str_raw,
+    merge_details, verdict, TraceSpec, Verdict,
 };
 use crate::zen::kbs::{
     add_keys, apply_default_conflicts, binding_from, binding_from_attributes, binding_from_legacy,
@@ -57,18 +57,6 @@ use std::rc::Rc;
 // b162/b163 precedent; the LOCAL-copy house pattern — the cp dedups
 // the names, the Inventory does not grow from duplicates)
 // ================================================================
-
-fn f_opt_str_array(call: &Value, key: &str) -> Vec<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => Vec::new(),
-        Some(v) => v
-            .as_array()
-            .expect("the trace carries the string array")
-            .iter()
-            .map(f_str_raw)
-            .collect(),
-    }
-}
 
 /// The opaque Value fact (null OR absent → None — the getShortcut
 /// answer domain).
@@ -225,7 +213,7 @@ fn delegate_seam(
 /// conditional normalizer: the port sorts+dedups internally (the
 /// JS Set order is irrelevant — NO determinism quirk); no seams.
 pub(in crate::host::equivalence) fn wire_zen_kbs_normalize_modifiers(spec: &TraceSpec) -> Verdict {
-    let names = f_opt_str_array(&spec.call, "names");
+    let names = f_str_array_or_empty(&spec.call, "names");
     let platform = f_str(&spec.call, "platform");
     let names_ref: Vec<&str> = names.iter().map(String::as_str).collect();
     let result = normalize_modifiers(&names_ref, &platform);
@@ -241,7 +229,7 @@ pub(in crate::host::equivalence) fn wire_zen_kbs_normalize_modifiers(spec: &Trac
 /// fact (the ALWAYS-STRING contract); the result carries the
 /// PRESENCE FOLDED binding (each field only when set).
 pub(in crate::host::equivalence) fn wire_zen_kbs_binding_from(spec: &TraceSpec) -> Verdict {
-    let modifier_names = f_opt_str_array(&spec.call, "modifier_names");
+    let modifier_names = f_str_array_or_empty(&spec.call, "modifier_names");
     let key = f_opt_str(&spec.call, "key");
     let keycode = f_opt_str(&spec.call, "keycode");
     let normalized = f_str(&spec.call, "normalized");
@@ -548,8 +536,9 @@ pub(in crate::host::equivalence) fn wire_zen_kbs_set_conflict(spec: &TraceSpec) 
 pub(in crate::host::equivalence) fn wire_zen_kbs_apply_default_conflicts(
     spec: &TraceSpec,
 ) -> Verdict {
-    let present: std::collections::HashSet<String> =
-        f_opt_str_array(&spec.call, "present").into_iter().collect();
+    let present: std::collections::HashSet<String> = f_str_array_or_empty(&spec.call, "present")
+        .into_iter()
+        .collect();
     let legs = new_legs();
     apply_default_conflicts(
         &(),

@@ -79,7 +79,7 @@
 
 use super::{
     compare_legs, compare_result, f_bool, f_f64, f_opt_bool, f_opt_str, f_opt_u64, f_str,
-    f_str_array, f_u64, json_f64, merge_details, verdict, TraceSpec, Verdict,
+    f_str_array, f_u64, f_u64_array, json_f64, merge_details, verdict, TraceSpec, Verdict,
 };
 use crate::zen::welcome::startup::{
     center_window_on_paint, center_window_on_screen, initialize_zen_welcome, lock_window_size,
@@ -102,16 +102,6 @@ fn f_i32(call: &Value, key: &str) -> i32 {
         .as_i64()
         .and_then(|v| i32::try_from(v).ok())
         .expect("the trace carries the i32 fact")
-}
-
-/// The u64-array fact read (the pages / children form).
-fn f_u64_array(call: &Value, key: &str) -> Vec<u64> {
-    call[key]
-        .as_array()
-        .expect("the trace carries the u64 array")
-        .iter()
-        .map(|v| v.as_u64().expect("the trace array carries u64"))
-        .collect()
 }
 
 // ================================================================

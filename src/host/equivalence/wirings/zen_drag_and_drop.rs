@@ -32,7 +32,7 @@
 
 use super::spaces::field_final_delta;
 use super::{
-    compare_legs, compare_result, f_bool, f_f64_raw, f_opt_u64, f_str, f_u64, json_f64,
+    compare_legs, compare_result, f_bool, f_f64_raw, f_opt_f64, f_opt_u64, f_str, f_u64, json_f64,
     merge_details, verdict, TraceSpec, Verdict,
 };
 use crate::browser::base::Browser;
@@ -53,15 +53,6 @@ use std::rc::Rc;
 // child_ops precedent; the LOCAL-copy house pattern — the cp
 // dedups the names, the Inventory does not grow from duplicates)
 // ================================================================
-
-/// The Option<f64> read (null OR absent → None — the first-child
-/// offsetTop domain).
-fn f_opt_f64(call: &Value, key: &str) -> Option<f64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(f_f64_raw(v)),
-    }
-}
 
 /// The leg collector — the shared Rc<RefCell> shape (the B223+
 /// seam-witness pattern).

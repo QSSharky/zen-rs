@@ -34,26 +34,12 @@
 //! probes stay witness-only).
 
 use super::{
-    compare_legs, compare_result, f_f64, f_opt_str, f_str, merge_details, verdict, TraceSpec,
-    Verdict,
+    compare_legs, compare_result, f_f64, f_opt_f64, f_opt_str, f_str, merge_details, verdict,
+    TraceSpec, Verdict,
 };
 use crate::zen::share::{auth_headers, base_url, prune_cache, ShareEntry};
 use serde_json::Value;
 use std::cell::RefCell;
-
-/// The file-local optional-f64 reader (null OR absent -> None —
-/// the createdAt Option field; a HOME-name duplicate -- the
-/// compact_mode / zen_drag_and_drop precedents).
-fn f_opt_f64(row: &Value, key: &str) -> Option<f64> {
-    match row.get(key) {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_f64()
-                .expect("the share-client trace carries the optional numeric field"),
-        ),
-    }
-}
 
 /// The rows builder (the share-cache projection rows -> the
 /// caller-owned Vec; NEW unique name).

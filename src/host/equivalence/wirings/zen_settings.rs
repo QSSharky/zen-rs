@@ -56,9 +56,10 @@ use std::rc::Rc;
 // dedups the names, the Inventory does not grow from duplicates)
 // ================================================================
 
-/// The optional bool fact (null OR absent → false — the wire-side
-/// fire-path switches).
-fn f_opt_bool(call: &Value, key: &str) -> bool {
+/// The bool-or-false fact (null OR absent OR mistyped → false —
+/// the TOTAL false contract of the wire-side fire-path switches;
+/// the canonical f_opt_bool is the Option form).
+fn f_bool_or_false(call: &Value, key: &str) -> bool {
     call.get(key).and_then(|v| v.as_bool()).unwrap_or(false)
 }
 
@@ -566,8 +567,8 @@ pub(in crate::host::equivalence) fn wire_zen_settings_init_disable_all(
     spec: &TraceSpec,
 ) -> Verdict {
     let are_mods_disabled = f_bool(&spec.call, "are_mods_disabled");
-    let fire = f_opt_bool(&spec.call, "fire");
-    let pressed = f_opt_bool(&spec.call, "pressed");
+    let fire = f_bool_or_false(&spec.call, "fire");
+    let pressed = f_bool_or_false(&spec.call, "pressed");
     let legs = new_legs();
     let listener_slot: ToggleSlot = Rc::new(RefCell::new(None));
     let result = init_disable_all::<String>(

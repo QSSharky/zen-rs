@@ -39,8 +39,8 @@
 
 use super::spaces::field_final_delta;
 use super::{
-    compare_legs, compare_result, f_bool, f_opt_str, f_opt_u64, f_str, f_str_raw, f_u64,
-    merge_details, verdict, TraceSpec, Verdict,
+    compare_legs, compare_result, f_bool, f_opt_str, f_opt_u64, f_str, f_str_array_or_empty,
+    f_str_raw, f_u64, merge_details, verdict, TraceSpec, Verdict,
 };
 use crate::zen::live_folders::manager_ops::{handle_event, observe};
 use crate::zen::live_folders::{
@@ -62,20 +62,6 @@ use std::sync::Arc;
 // b162/child_ops precedent; the LOCAL-copy house pattern — the cp
 // dedups the names, the Inventory does not grow from duplicates)
 // ================================================================
-
-/// The string-array fact (null/absent → the empty vec — the
-/// dismissed domain).
-fn f_opt_str_array(call: &Value, key: &str) -> Vec<String> {
-    match call.get(key) {
-        None | Some(Value::Null) => Vec::new(),
-        Some(v) => v
-            .as_array()
-            .expect("the trace carries the string array")
-            .iter()
-            .map(f_str_raw)
-            .collect(),
-    }
-}
 
 /// The leg collector — the shared Rc<RefCell> shape (the B223+
 /// seam-witness pattern).
@@ -444,7 +430,7 @@ pub(in crate::host::equivalence) fn wire_zen_live_folders_delete_folder(
     spec: &TraceSpec,
 ) -> Verdict {
     let mut map = build_live_folders(&spec.call);
-    let mut dismissed: HashSet<String> = f_opt_str_array(&spec.call, "dismissed")
+    let mut dismissed: HashSet<String> = f_str_array_or_empty(&spec.call, "dismissed")
         .into_iter()
         .collect();
     let id = f_str(&spec.call, "id");
@@ -590,7 +576,7 @@ pub(in crate::host::equivalence) fn wire_zen_live_folders_save_state(spec: &Trac
     let soon = f_bool(&spec.call, "soon");
     let mut map = build_live_folders(&spec.call);
     let map_len = map.len();
-    let dismissed: HashSet<String> = f_opt_str_array(&spec.call, "dismissed")
+    let dismissed: HashSet<String> = f_str_array_or_empty(&spec.call, "dismissed")
         .into_iter()
         .collect();
     let seams = parse_save_state_seams(&spec.call);

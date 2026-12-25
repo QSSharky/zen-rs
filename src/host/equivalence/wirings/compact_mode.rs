@@ -190,8 +190,8 @@
 // ================================================================
 
 use super::{
-    compare_legs, compare_result, f_bool, f_opt_bool, f_opt_str, f_str, f_u64, merge_details,
-    verdict, TraceSpec, Verdict,
+    compare_legs, compare_result, f_bool, f_opt_bool, f_opt_f64, f_opt_str, f_str, f_str_array,
+    f_u64, merge_details, verdict, TraceSpec, Verdict,
 };
 use crate::zen::common::NavToolbox;
 use crate::zen::compact_mode::{
@@ -205,21 +205,6 @@ use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::rc::Rc;
 
-/// The string-array fact read (the panic form — the trace
-/// carries it).
-fn f_str_vec(call: &Value, key: &str) -> Vec<String> {
-    call.get(key)
-        .and_then(Value::as_array)
-        .expect("the trace carries the string array")
-        .iter()
-        .map(|v| {
-            v.as_str()
-                .expect("the trace carries the string fact")
-                .to_string()
-        })
-        .collect()
-}
-
 /// The NaN-capable f64 read (null OR absent -> f64::NAN —
 /// the trace-side convention of the glance slice; a number
 /// rides as-is).
@@ -229,15 +214,6 @@ fn f_f64_nan(call: &Value, key: &str) -> f64 {
         Some(v) => v
             .as_f64()
             .expect("the trace carries the f64 fact (null = NaN)"),
-    }
-}
-
-/// The optional f64 read (null OR absent -> None — the
-/// port-side default rides the None; a number -> Some).
-fn f_opt_f64(call: &Value, key: &str) -> Option<f64> {
-    match call.get(key) {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(v.as_f64().expect("the trace carries the optional f64")),
     }
 }
 
@@ -566,7 +542,7 @@ pub(in crate::host::equivalence) fn wire_compact_mode_add_mouse_actions(
     let urlbar_target = f_str(&spec.call, "urlbar_target");
     let document_element_target = f_str(&spec.call, "document_element_target");
     let document_target = f_str(&spec.call, "document_target");
-    let hoverable_elements = f_str_vec(&spec.call, "hoverable_elements");
+    let hoverable_elements = f_str_array(&spec.call, "hoverable_elements");
     let plan = add_mouse_actions(
         &urlbar_target,
         &hoverable_elements,

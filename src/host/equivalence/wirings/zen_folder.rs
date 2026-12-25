@@ -296,8 +296,8 @@ use crate::zen::folders::{
 };
 
 use super::{
-    compare_legs, compare_result, f_bool, f_opt_str, f_opt_u64, f_str, f_u64, merge_details,
-    verdict, TraceSpec, Verdict,
+    compare_legs, compare_result, f_bool, f_opt_str, f_opt_u64, f_str, f_u64, f_u64_array,
+    merge_details, verdict, TraceSpec, Verdict,
 };
 
 /// The usize fact read (the u64 domain narrowed — the
@@ -305,12 +305,6 @@ use super::{
 fn f_usize(call: &Value, key: &str) -> usize {
     let value = f_u64(call, key);
     usize::try_from(value).expect("the fact fits the usize domain")
-}
-
-/// The u64-array read (the panic form — the children /
-/// folders / query-answer domains).
-fn f_u64_vec(call: &Value, key: &str) -> Vec<u64> {
-    serde_json::from_value(call[key].clone()).expect("the trace carries the u64 array")
 }
 
 /// The class-map read (the child -> class-names table of
@@ -547,8 +541,8 @@ pub(in crate::host::equivalence) fn wire_zen_folder_child_active_groups(
     let folder_identity = f_u64(&spec.call, "folder_identity");
     let tag_name = f_str(&spec.call, "tag_name");
     let parent_identity = f_opt_u64(&spec.call, "parent_identity");
-    let parent_query = f_u64_vec(&spec.call, "parent_query");
-    let self_query = f_u64_vec(&spec.call, "self_query");
+    let parent_query = f_u64_array(&spec.call, "parent_query");
+    let self_query = f_u64_array(&spec.call, "self_query");
     let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
     let parent_element = parent_identity.map(|identity| {
         Box::new(FolderElement {
@@ -603,7 +597,7 @@ pub(in crate::host::equivalence) fn wire_zen_folder_child_active_groups(
 /// match skips the separator probe; the result — the kept
 /// children array).
 pub(in crate::host::equivalence) fn wire_zen_folder_all_items(spec: &TraceSpec) -> Verdict {
-    let children = f_u64_vec(&spec.call, "children");
+    let children = f_u64_array(&spec.call, "children");
     let classes = f_class_map(&spec.call, "classes");
     let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
     let answer = all_items(&children, {
@@ -635,9 +629,9 @@ pub(in crate::host::equivalence) fn wire_zen_folder_all_items(spec: &TraceSpec) 
 pub(in crate::host::equivalence) fn wire_zen_folder_all_items_recursive(
     spec: &TraceSpec,
 ) -> Verdict {
-    let children = f_u64_vec(&spec.call, "children");
+    let children = f_u64_array(&spec.call, "children");
     let classes = f_class_map(&spec.call, "classes");
-    let folders = f_u64_vec(&spec.call, "folders");
+    let folders = f_u64_array(&spec.call, "folders");
     let children_map = f_children_map(&spec.call, "children_map");
     let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
     let class_contains = {
@@ -782,7 +776,7 @@ pub(in crate::host::equivalence) fn wire_zen_folder_create_subfolder(spec: &Trac
 /// reached); the result null).
 pub(in crate::host::equivalence) fn wire_zen_folder_unpack_tabs(spec: &TraceSpec) -> Verdict {
     let folder = f_u64(&spec.call, "folder");
-    let children = f_u64_vec(&spec.call, "children");
+    let children = f_u64_array(&spec.call, "children");
     let classes = f_class_map(&spec.call, "classes");
     let groups = f_group_lookup(&spec.call, "groups");
     let attrs = f_attr_table(&spec.call, "attrs");
@@ -860,7 +854,7 @@ pub(in crate::host::equivalence) fn wire_zen_folder_unpack_tabs(spec: &TraceSpec
 /// null).
 pub(in crate::host::equivalence) fn wire_zen_folder_add_tabs(spec: &TraceSpec) -> Verdict {
     let folder = f_u64(&spec.call, "folder");
-    let tabs = f_u64_vec(&spec.call, "tabs");
+    let tabs = f_u64_array(&spec.call, "tabs");
     let groups = f_group_lookup(&spec.call, "groups");
     let attrs = f_attr_table(&spec.call, "attrs");
     let collapsed_answer = f_bool(&spec.call, "collapsed_answer");
@@ -1177,7 +1171,7 @@ pub(in crate::host::equivalence) fn wire_zen_folder_unload_all_active_tabs(
     let folder_identity = f_u64(&spec.call, "folder_identity");
     let event_identity = f_u64(&spec.call, "event_identity");
     let no_close = f_bool(&spec.call, "no_close");
-    let tabs = f_u64_vec(&spec.call, "tabs");
+    let tabs = f_u64_array(&spec.call, "tabs");
     let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
     unload_all_active_tabs(
         ZenFolderHandle {
