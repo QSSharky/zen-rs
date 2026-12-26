@@ -75,6 +75,12 @@
 //! `flushSessionRestoreFragments` :579 and `visibleTabsFound`
 //! :3032). Original: `src/zen/spaces/ZenSpaceManager.mjs`
 //! (:579-596, :3032-3048).
+//!
+//! B224 extended the file with the padding/delete pair (the
+//! padding-top updater and the workspace removal —
+//! `updatePaddingTopOnTabs` :2133 and `removeWorkspace` :1502).
+//! Original: `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:2133-2155, :1502-1521).
 
 use super::Workspace;
 
@@ -4079,4 +4085,155 @@ pub fn visible_tabs_found(
     }
     // JS: return false;
     false
+}
+
+/// Clean-room port: the padding-top updater (`#updatePaddingTopOnTabs()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2133-2155`, Q2734 — size 19):
+/// the leading `#` dropped (B171). The gate (:2138-2145) —
+/// `workspaceElement && !(this.#inChangingWorkspace && !forAnimation
+/// && !this._alwaysAnimatePaddingTop)`: the element truthiness is the
+/// OUTER check (`Option` mirror — None = undefined; the read order is
+/// preserved: the element FIRST, the conjunction after); the inner
+/// conjunction keeps the VERBATIM expression shape (the
+/// delete_workspace_owned_tabs :1470 precedent — a De Morgan rewrite
+/// would be read-order-equivalent but changes the shape). The
+/// `forAnimation` default false (:2136) — the JS default parameter
+/// fires on BOTH a MISSING and an undefined argument (the host applies
+/// it at call time; the port takes `bool` — RECORDED; the default and
+/// undefined are BEHAVIOURALLY EQUIVALENT here — both falsy). The
+/// field `_alwaysAnimatePaddingTop` (assigned `true` at :2585; read at
+/// :2143; `delete`d at :2146) mirrors as `&mut Option<bool>` (None =
+/// undefined/deleted; the truthy read is `is_some_and`). The `delete`
+/// (:2146) — `*holder = None` (the settle-holder precedent). The
+/// height (:2147-2150) — `Math.max(2, window.windowUtils
+/// .getBoundsWithoutFlushing(essentialContainer).height)`: the bounds
+/// leg returns the height (f64 — the JS number domain), the literal 2
+/// is VERBATIM (the f64 coercion 2 -> 2.0 — RECORDED). The rAF
+/// (:2151-2153) — the schedule leg receives the callback; the
+/// callback body lives IN the port: the style write with the
+/// VERBATIM property «paddingTop» + the VERBATIM «px» suffix
+/// (`essentialsHeight + "px"` — the number-to-string concatenation is
+/// `format!`). The callback is DEFERRED (the host runs it on the next
+/// frame — probe U10 witness). The field read order (probe U8/U9):
+/// the field is read ONLY when the first two conjuncts pass.
+// The rAF leg takes the port-built callback as
+// `Box<dyn FnOnce() + 'static>` — the folders_ops.rs:87 precedent
+// (nested `impl Trait` in a parameter is E0666; the named-generic
+// form fails inference E0308 — the Box form is the house shape).
+// The 8-argument fan-out — the B090 / family `too_many_arguments`
+// allow precedent (x7 in the family).
+#[allow(clippy::too_many_arguments)]
+#[allow(clippy::collapsible_if)]
+pub fn update_padding_top_on_tabs(
+    workspace_element: Option<u64>,
+    in_changing_workspace: bool,
+    for_animation: bool,
+    always_animate_padding_top: &mut Option<bool>,
+    essential_container: u64,
+    get_bounds_height: impl Fn(u64) -> f64,
+    schedule_frame: impl FnOnce(Box<dyn FnOnce() + 'static>),
+    set_style_property: impl Fn(u64, &str, &str) + 'static,
+) {
+    // JS: if (workspaceElement &&
+    //   !(this.#inChangingWorkspace && !forAnimation
+    //     && !this._alwaysAnimatePaddingTop)) {
+    // — the element truthiness is the outer check (the read order is
+    // preserved: the element first, the conjunction after); the
+    // conjunction shape stays VERBATIM (the :1470 precedent).
+    if let Some(workspace_element) = workspace_element {
+        if !(in_changing_workspace
+            && !for_animation
+            && !always_animate_padding_top.as_ref().is_some_and(|v| *v))
+        {
+            // JS: delete this._alwaysAnimatePaddingTop;
+            // — the settle-holder precedent (None = undefined).
+            *always_animate_padding_top = None;
+            // JS: const essentialsHeight = Math.max(
+            //   2, window.windowUtils.getBoundsWithoutFlushing
+            //     (essentialContainer).height);
+            // — the literal 2 VERBATIM (f64 domain: 2.0).
+            let essentials_height = get_bounds_height(essential_container).max(2.0);
+            // JS: requestAnimationFrame(() => {
+            //   workspaceElement.style.paddingTop =
+            //     essentialsHeight + "px";
+            // });
+            // — the callback body lives IN the port; the host runs
+            // it on the next frame (probe U10).
+            schedule_frame(Box::new(move || {
+                // JS: workspaceElement.style.paddingTop =
+                //   essentialsHeight + "px";
+                set_style_property(
+                    workspace_element,
+                    "paddingTop",
+                    &format!("{essentials_height}px"),
+                );
+            }));
+        }
+    }
+}
+
+/// Clean-room port: the workspace removal (`removeWorkspace(windowID)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1502-1521`, Q2700 — size 20):
+/// `Promise.withResolvers()` (:1503) + the returned promise are
+/// HOST-SIDE (the change_workspace :2634 precedent — the sequential
+/// chain convention): the host constructs the resolvers, keeps the
+/// promise side (the SOLE caller :3310 IGNORES the return value —
+/// fire-and-forget, RECORDED) and passes the `resolve` handle to the
+/// port. The order (:1503-1520): (1) the delete leg mirrors the
+/// Q2713 DONE port `delete_workspace_owned_tabs` (:1485 — the
+/// in-family consumer); (2) `getWorkspaces()` + the inline filter
+/// (:1506-1510) — the port mirrors it internally: STRICT `!==` on
+/// `uuid` (case-sensitive; the original cache is NOT mutated — the
+/// filter returns a new list); (3) the listener leg (:1511-1517) —
+/// the VERBATIM event name «ZenWorkspacesUIUpdate» + the VERBATIM
+/// `{ once: true }` option; the original wrapper `() => { resolve(); }`
+/// rides the resolve handle DIRECTLY (the stylistic-redundancy
+/// simplification — RECORDED in the body comment; observationally
+/// identical); (4) the propagate leg mirrors the Q2706 DONE
+/// port `propagate_workspace_data` (:3509) with the FILTERED data (the
+/// explicit argument — NOT the `??` fallback path); (5) the invalidate
+/// leg (:1519) — `gBrowser.tabContainer._invalidateCachedVisibleTabs()`
+/// ambient chain, FINAL. The port returns `()` — the promise return is
+/// host-owned (RECORDED). Probe b224_probe.js P2.
+// The listener leg takes the port-built wrapper callback as
+// `Box<dyn FnOnce() + 'static>` — the folders_ops.rs:87 precedent
+// (the update_padding_top_on_tabs sibling above).
+pub fn remove_workspace(
+    window_id: &str,
+    workspaces: &[Workspace],
+    resolve: impl FnOnce() + 'static,
+    delete_owned_tabs: impl FnOnce(&str),
+    add_event_listener: impl FnOnce(&str, Box<dyn FnOnce() + 'static>, bool),
+    propagate_data: impl FnOnce(&[Workspace]),
+    invalidate_cached_visible_tabs: impl FnOnce(),
+) {
+    // JS: let { promise, resolve } = Promise.withResolvers();
+    // — HOST-SIDE (the :2634 precedent): the host keeps the promise
+    // side; the resolve handle arrives as a leg.
+    // JS: this.#deleteWorkspaceOwnedTabs(windowID);
+    delete_owned_tabs(window_id);
+    // JS: let workspacesData = this.getWorkspaces();
+    // JS: workspacesData = workspacesData.filter(
+    //   workspace => workspace.uuid !== windowID);
+    // — STRICT !== (case-sensitive); the original array is NOT
+    // mutated (the filter copies).
+    let workspaces_data: Vec<Workspace> = workspaces
+        .iter()
+        .filter(|w| w.uuid != window_id)
+        .cloned()
+        .collect();
+    // JS: window.addEventListener("ZenWorkspacesUIUpdate",
+    //   () => { resolve(); }, { once: true });
+    // — the name + the option VERBATIM. The original wrapper
+    // `() => { resolve(); }` rides the resolve handle DIRECTLY — the
+    // wrapper is a stylistic redundancy (clippy redundant_closure);
+    // the observable contract is identical: the listener fires ->
+    // resolve called once (probe R4 witness).
+    add_event_listener("ZenWorkspacesUIUpdate", Box::new(resolve), true);
+    // JS: this.#propagateWorkspaceData(workspacesData);
+    propagate_data(&workspaces_data);
+    // JS: gBrowser.tabContainer._invalidateCachedVisibleTabs();
+    invalidate_cached_visible_tabs();
+    // JS: return promise; — HOST-SIDE (the port returns (); the
+    // promise handle is host-owned; the caller :3310 ignores it).
 }
