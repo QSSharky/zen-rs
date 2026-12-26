@@ -610,3 +610,130 @@ pub fn create_option(args: &OptionArgs<'_>) -> OptionRender {
         checked,
     }
 }
+
+// ---------------------------------------------------------------------------
+// B234 (2026-12-27): ZenWelcome «welcome-builders» — createIconWrapper
+// (ZenWelcome.mjs:135-149, Q3142 — descriptor tree) + unpinInstalledAddon
+// (ZenWelcome.mjs:180-193, Q3144 — regex widgetId). Clean-room; no
+// original code copied.
+// ---------------------------------------------------------------------------
+
+/// Clean-room port: the engine icon wrapper builder (`createIconWrapper
+/// (url)`, `src/zen/welcome/ZenWelcome.mjs:135-149`, Q3142 — size 15,
+/// SYNC): the three-element DOM tree RECORDED as a descriptor (the
+/// decision-6 `OptionNode` Element form — the B414 createOption
+/// precedent; the port never builds DOM, the HOST wires it; the variant
+/// set is shared, only Element is used here — no Extra/Text legs). The
+/// tree: the wrapper div (class VERBATIM `"engine-icon-wrapper"` — :137)
+/// with the children in APPEND order `[iconBackdrop, icon]` (:147 — the
+/// backdrop FIRST, the z-order: backdrop BEHIND); the backdrop img
+/// (class `"engine-icon-backdrop"` — :139) and the icon img (class
+/// `"engine-icon"` — :141, the CHAINED size `icon.width = icon.height =
+/// 40` — :142: the INNER (height) lands BEFORE the outer (width) in the
+/// attr order; the 40 rides as the string `"40"` — the reflected-prop-
+/// to-attr leg, the B414 property-vs-attribute precedent). The `if
+/// (url)` leg (:143-146): the JS string TRUTHINESS — None (undefined)
+/// AND the EMPTY string are BOTH falsy (the B344 FC6 family); truthy →
+/// `icon.src = url` (:144 — the icon leg FIRST) then `iconBackdrop.src
+/// = url` (:145) — the src attr lands LAST on each img. CONSUMER: the
+/// createOption `extra` child (the `OptionArgs.extra` doc — the B238
+/// u64 precedent). QUIRKS (recorded, NOT fixed): (1) the chained
+/// assignment :142 — height-before-width (the attr mirror keeps it);
+/// (2) the url domain: string-or-undefined (a non-string truthy url —
+/// out of domain, the host maps); (3) the className assignments are the
+/// attr mirror (the reflected property). Probe b234_probe.js P1.1-P1.7.
+#[must_use]
+pub fn create_icon_wrapper(url: Option<&str>) -> OptionNode {
+    // JS :138-139 — const iconBackdrop = document.createElement("img");
+    //     iconBackdrop.className = "engine-icon-backdrop";
+    // JS :140-142 — const icon = document.createElement("img");
+    //     icon.className = "engine-icon";
+    //     icon.width = icon.height = 40;  (the chained — height FIRST)
+    let mut backdrop_attrs: Vec<(&'static str, String)> =
+        vec![("class", "engine-icon-backdrop".to_string())];
+    let mut icon_attrs: Vec<(&'static str, String)> = vec![
+        ("class", "engine-icon".to_string()),
+        ("height", "40".to_string()),
+        ("width", "40".to_string()),
+    ];
+    // JS :143-146 — if (url) { icon.src = url; iconBackdrop.src = url; }
+    // the EMPTY string is FALSY too (the JS string truthiness — the
+    // B344 FC6 family); the icon leg (:144) is assigned BEFORE the
+    // backdrop leg (:145) — the src lands LAST on each img.
+    if let Some(url) = url.filter(|u| !u.is_empty()) {
+        icon_attrs.push(("src", url.to_string()));
+        backdrop_attrs.push(("src", url.to_string()));
+    }
+    let backdrop = OptionNode::Element {
+        tag: "img",
+        attrs: backdrop_attrs,
+        children: vec![],
+    };
+    let icon = OptionNode::Element {
+        tag: "img",
+        attrs: icon_attrs,
+        children: vec![],
+    };
+    // JS :147 — iconWrapper.append(iconBackdrop, icon); (backdrop FIRST).
+    let children = vec![backdrop, icon];
+    // JS :136-137 + :148 — const iconWrapper = document.createElement
+    //     ("div"); iconWrapper.className = "engine-icon-wrapper";
+    //     return iconWrapper;
+    OptionNode::Element {
+        tag: "div",
+        attrs: vec![("class", "engine-icon-wrapper".to_string())],
+        children,
+    }
+}
+
+/// Clean-room port: the installed-addon widget unpin (`unpinInstalledAddon
+/// (addon)`, `src/zen/welcome/ZenWelcome.mjs:180-193`, Q3144 — size 14):
+/// the widgetId computation is PORT-OWNED — `addon.id.toLowerCase().
+/// replace(/[^a-z0-9_-]/g, "_") + "-browser-action"` (:181-182): the
+/// toLowerCase FIRST, then the VERBATIM regex class `[^a-z0-9_-]` with
+/// the g flag (EVERY disallowed char -> `"_"`; the allowed set rides
+/// UNCHANGED), then the VERBATIM suffix `"-browser-action"`. The addon
+/// parameter: the body reads ONLY `addon.id` — the `&str` input mirrors
+/// it. The try-block (:183-189): the placement guard `lazy.
+/// CustomizableUI.getPlacementOfWidget(widgetId)` truthiness (the leg
+/// returns bool — the host maps the null/undefined placement) gates
+/// `addWidgetToArea(widgetId, lazy.CustomizableUI.AREA_ADDONS)`
+/// (:185-188) — the ambient constant is a HOST input (the B228
+/// precedent; its value is not visible in this source). The catch
+/// (:190-191 — `console.error(ex)`) is HOST-conducted: the legs are
+/// host FFI, the port has no throw path (the B133 seam discipline).
+/// CONSUMER: installAddons (:208 — the post-install unpin). QUIRKS
+/// (recorded, NOT fixed): (1) the UNICODE caveat — JS toLowerCase vs
+/// Rust to_lowercase can diverge on exotic characters (the get_engines
+/// P6d / FINDINGS B139 precedent — the pinned domain is ASCII addon
+/// ids); (2) the non-BMP edge — the JS regex (no u flag) scans UTF-16
+/// code units (a surrogate pair yields TWO underscores), the Rust char
+/// loop yields ONE (the pinned domain is ASCII/latin); (3) the
+/// placement truthiness rides the leg. Probe b234_probe.js P2.1-P2.7.
+pub fn unpin_installed_addon(
+    addon_id: &str,
+    area_addons: &str,
+    get_placement_of_widget: impl FnOnce(&str) -> bool,
+    add_widget_to_area: impl FnOnce(&str, &str),
+) {
+    // JS :181-182 — const widgetId = addon.id.toLowerCase().replace(
+    //     /[^a-z0-9_-]/g, "_") + "-browser-action";
+    let mut widget_id = String::with_capacity(addon_id.len() + 15);
+    for ch in addon_id.to_lowercase().chars() {
+        // the VERBATIM class [^a-z0-9_-] -> "_" (the g flag: EVERY
+        // disallowed char; the allowed set rides UNCHANGED).
+        if ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' || ch == '-' {
+            widget_id.push(ch);
+        } else {
+            widget_id.push('_');
+        }
+    }
+    widget_id.push_str("-browser-action");
+    // JS :183-189 — try { if (getPlacementOfWidget(widgetId)) {
+    //     addWidgetToArea(widgetId, AREA_ADDONS); } } catch (ex) {
+    //     console.error(ex); } — the catch is HOST-conducted (the legs
+    // are host FFI; the port has no throw path).
+    if get_placement_of_widget(&widget_id) {
+        add_widget_to_area(&widget_id, area_addons);
+    }
+}

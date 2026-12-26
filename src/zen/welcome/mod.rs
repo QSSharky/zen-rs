@@ -14,10 +14,13 @@ pub use startup::{
     CenterRegistration, CenterResult, InitializeInput, InitializeResult, ScreenMetrics,
     StyleProperty, FTL_PATHS, ZEN_WELCOME_XUL,
 };
+// B234: create_icon_wrapper (Q3142) + unpin_installed_addon (Q3144) —
+// the «welcome-builders» slice (descriptor tree + regex widgetId); both
+// unique repo-wide (0 pub fn verified pre-port).
 pub use welcome_ops::{
     back, back_button, buttons_container, clear_browser_elements, clone_engine, content,
-    content_container, create_option, current_page, get_default_engine, get_engine_by_name,
-    get_engines, get_motion, init_specific_engine, next, parse_xul, set_default_engine, skip,
-    text_container, AdBlockerState, ClonedEngine, EngineFields, OptionArgs, OptionNode,
-    OptionRender,
+    content_container, create_icon_wrapper, create_option, current_page, get_default_engine,
+    get_engine_by_name, get_engines, get_motion, init_specific_engine, next, parse_xul,
+    set_default_engine, skip, text_container, unpin_installed_addon, AdBlockerState, ClonedEngine,
+    EngineFields, OptionArgs, OptionNode, OptionRender,
 };
