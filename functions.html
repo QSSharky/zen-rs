@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1536</span> <span class="badge pending">NOT_STARTED 1297</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1537</span> <span class="badge pending">NOT_STARTED 1296</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2650,7 +2650,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2984</td><td>remove</td><td><span class="badge done">DONE</span></td><td>zen/tabs:32</td><td>32</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2985</td><td>createZenEssentialsPromo</td><td><span class="badge done">DONE</span></td><td>zen/tabs:50</td><td>50</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2986</td><td>listenPinnedTabEvents</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/tabs:43</td><td>43</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2987</td><td>eventListener</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/tabs:55</td><td>55</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2987</td><td>eventListener</td><td><span class="badge done">DONE</span></td><td>zen/tabs:55</td><td>55</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2988</td><td>addPinnedTabListener</td><td><span class="badge done">DONE</span></td><td>zen/tabs:61</td><td>61</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2989</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/tabs:67</td><td>67</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2990</td><td>log</td><td><span class="badge done">DONE</span></td><td>zen/tabs:97</td><td>97</td><td>easy</td><td>-</td></tr>
