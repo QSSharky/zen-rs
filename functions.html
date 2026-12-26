@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1541</span> <span class="badge pending">NOT_STARTED 1292</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1543</span> <span class="badge pending">NOT_STARTED 1290</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1809,8 +1809,8 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2143</td><td>on_TabOpen</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1443</td><td>1443</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2144</td><td>on_ZenTabIconChanged</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:1487</td><td>1487</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2145</td><td>on_ZenTabLabelChanged</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:1496</td><td>1496</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2146</td><td>on_TabHide</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1504</td><td>1504</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2147</td><td>on_TabShow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1518</td><td>1518</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2146</td><td>on_TabHide</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:1504</td><td>1504</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2147</td><td>on_TabShow</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:1518</td><td>1518</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2148</td><td>on_TabMove</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:1532</td><td>1532</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2149</td><td>on_TabPinned</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1537</td><td>1537</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2150</td><td>on_TabUnpinned</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1556</td><td>1556</td><td>easy</td><td>-</td></tr>
