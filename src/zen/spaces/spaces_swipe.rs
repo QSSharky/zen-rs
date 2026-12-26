@@ -76,3 +76,97 @@ pub fn apply_swipe_threshold(action_is_add_space: bool) -> SwipeThresholds {
         velocity_contribution,
     }
 }
+
+// --- B227: the ZenSpacesSwipe gesture-attach pair (Q2796 + Q2797) ---
+// The two mirror-symmetric registration methods of `ZenSpacesSwipe`
+// (`src/zen/spaces/ZenSpacesSwipe.mjs`): `attachWorkspaceSwipeGestures`
+// (:79) THEN `detachWorkspaceSwipeGestures` (:85) — source-adjacent,
+// the SAME loop shape (the only difference is the add vs
+// removeEventListener leg — the mirror symmetry is a witnessed
+// pin, probe A7). Both iterate the static `GESTURE_EVENTS`
+// array (:32-38) — a PORT-side literal constant (the B361
+// PORT-OWNED constants block above — itself citing the B359
+// MAX_CACHE_ENTRIES / B122 VERBATIM precedents; the literals
+// NEVER drift — probe A6/D6 carry independent copies). The
+// element and the
+// handler (`this` — the swipe instance registers ITSELF as the
+// listener) are opaque carriers with HOST-payload tags (the port
+// NEVER inspects the payload; the witnesses compare the tags —
+// probes A3/A4/D3/D4). The add/removeEventListener calls are
+// host-conducted leg seams (DOM internals are not fabricated —
+// the B226 opaque-carrier precedent).
+
+/// Opaque carrier for the gesture target (the `element` argument
+/// of both methods — the add/removeEventListener target). The
+/// payload is a HOST tag; the port never inspects it (probe A3/D3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SwipeGestureElementHandle(pub u64);
+
+/// Opaque carrier for the listener handler — the `this` argument
+/// of the leg calls (the swipe instance is its own listener). The
+/// payload is a HOST tag; never inspected (probe A4/D4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SwipeGestureHandlerHandle(pub u64);
+
+/// The static `GESTURE_EVENTS` array — `ZenSpacesSwipe.mjs:32-38`:
+/// five event-type strings VERBATIM, in source order. PORT-owned
+/// literals (the B359/B122 precedent for Zen-class constants);
+/// PRIVATE — witnessed through the leg calls (probe A6/D6:
+/// independent literal copies match, no case/suffix drift).
+const GESTURE_EVENTS: [&str; 5] = [
+    "MozSwipeGestureMayStart",
+    "MozSwipeGestureStart",
+    "MozSwipeGestureUpdate",
+    "MozSwipeGesture",
+    "MozSwipeGestureEnd",
+];
+
+/// Clean-room `attachWorkspaceSwipeGestures(element)`. Original
+/// `src/zen/spaces/ZenSpacesSwipe.mjs:79-83` (Q2796 — size 5):
+/// the loop `for (const type of ZenSpacesSwipe.GESTURE_EVENTS)
+/// { element.addEventListener(type, this, true); }` folds into an
+/// iteration over the port-side constant; the leg fires FIVE
+/// times (one per event type — hence FnMut, NOT FnOnce); the
+/// capture flag is the VERBATIM `true` literal (capture-phase
+/// listening — recorded, NOT fixed); the handler rides as the
+/// `this` carrier. QUIRKS (recorded, NOT fixed): (1) the bare
+/// `MozSwipeGesture` (no suffix) and `MozSwipeGestureEnd` are
+/// BOTH in the array — distinct types; (2) `popupshown` is NOT
+/// registered here (the original handles it in handleEvent :107 —
+/// out of this pair's scope); (3) no early exit, no dedup —
+/// exactly five calls; (4) the `#`-private convention is DROPPED
+/// (B171 — the same convention drop as apply_swipe_threshold
+/// above, B361). Probe b227_probe.js A1-A7.
+pub fn attach_workspace_swipe_gestures(
+    element: &SwipeGestureElementHandle,
+    handler: &SwipeGestureHandlerHandle,
+    mut add_listener: impl FnMut(&SwipeGestureElementHandle, &str, &SwipeGestureHandlerHandle, bool),
+) {
+    // JS: for (const type of ZenSpacesSwipe.GESTURE_EVENTS) {
+    //       element.addEventListener(type, this, true);
+    //     }
+    for event_type in GESTURE_EVENTS {
+        add_listener(element, event_type, handler, true);
+    }
+}
+
+/// Clean-room `detachWorkspaceSwipeGestures(element)`. Original
+/// `src/zen/spaces/ZenSpacesSwipe.mjs:85-89` (Q2797 — size 5):
+/// the EXACT MIRROR of the attach pair — the same loop over the
+/// same constant with the `removeEventListener` leg (mirror
+/// symmetry witnessed by probe A7; the leg args by D7). Same
+/// QUIRKS as the attach half (capture `true` VERBATIM; exactly
+/// five calls; the `this` handler carrier; no dedup). Probe
+/// b227_probe.js D1-D7.
+pub fn detach_workspace_swipe_gestures(
+    element: &SwipeGestureElementHandle,
+    handler: &SwipeGestureHandlerHandle,
+    mut remove_listener: impl FnMut(&SwipeGestureElementHandle, &str, &SwipeGestureHandlerHandle, bool),
+) {
+    // JS: for (const type of ZenSpacesSwipe.GESTURE_EVENTS) {
+    //       element.removeEventListener(type, this, true);
+    //     }
+    for event_type in GESTURE_EVENTS {
+        remove_listener(element, event_type, handler, true);
+    }
+}

@@ -165,7 +165,10 @@ pub use space_element::{
     VisibilityEntry, MAX_CLIPBOARD_PREVIEW,
 };
 pub use space_icons::{active_index, WorkspaceButton};
-pub use spaces_swipe::{apply_swipe_threshold, SwipeThresholds};
+pub use spaces_swipe::{
+    apply_swipe_threshold, attach_workspace_swipe_gestures, detach_workspace_swipe_gestures,
+    SwipeGestureElementHandle, SwipeGestureHandlerHandle, SwipeThresholds,
+};
 pub use tab_switch::{
     switch_tab_if_needed, SwitchTab, SwitchTabDocumentGlobal, SwitchTabInput, SwitchTabResult,
 };
