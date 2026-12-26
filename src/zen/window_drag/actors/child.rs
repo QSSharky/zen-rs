@@ -223,3 +223,197 @@ pub fn is_selectable_text(
         Some(handle) => get_user_select(handle) != "none",
     }
 }
+
+// ---------------------------------------------------------------------------
+// B235 (2026-12-27): ZenWindowDragChild.sys.mjs tail — addGestureListeners
+// (:210-215, Q3207 — s6) + removeGestureListeners (:217-225, Q3208 — s9)
+// + isInteractiveElement (:272-288, Q3211 — s17) — the «window-drag
+// tail trio»: the gesture SYMMETRIC pair (the B232 hide/show precedent)
+// + the interactivity predicate (the Q3210 isSelectableText sibling).
+// Clean-room; no original code copied. The B178 precedent: the
+// scaffolding struct + its mock methods stay UNTOUCHED — the real
+// ports are free functions (the B358 same-file precedent).
+// ---------------------------------------------------------------------------
+
+/// The VERBATIM `kGestureEvents` list (`ZenWindowDragChild.sys.mjs:53`)
+/// — the 4 event types in source order (the loop order is observable
+/// via the leg call order — probe P1.5). File-LOCAL (private — not
+/// re-exported; the spaces_swipe.rs GESTURE_EVENTS is a DIFFERENT
+/// list — 5 events from ZenSpacesSwipe.mjs:32-38).
+const GESTURE_EVENTS: [&str; 4] = ["mousemove", "mouseup", "dragstart", "unload"];
+
+/// Clean-room port: the gesture listener adder (`#addGestureListeners`,
+/// `src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:210-215`,
+/// Q3207 — size 6): reads `this.contentWindow` (:211 — the HOST seam;
+/// the win handle rides as an opaque `Option<u64>` — the B358 carrier
+/// precedent), then loops the VERBATIM `kGestureEvents` (:212 — the
+/// :53 list) and calls `win.addEventListener(type, this,
+/// kGestureListenerOptions)` (:213) per event — the leg receives
+/// (win, type) ONLY: the options object `{ mozSystemGroup: true,
+/// capture: true }` (:51) and the receiver (`this`) are HOST-captured
+/// (probe P1.6 — the leg signature is the compile-time pin). QUIRKS
+/// (recorded, NOT fixed): (1) the guard ASYMMETRY vs the sibling —
+/// add carries NO `if (!win)` guard (:210-215 vs :219-221): the leg
+/// runs for EVERY event even when win is None; the null-win TypeError
+/// is HOST-conducted (the port has no throw path — B133); (2) Some(0)
+/// is a REAL handle (the B358 I10 precedent — never confuse a falsy
+/// handle value with None); (3) the `#`-private convention is DROPPED
+/// (B171). Probe b235_probe.js P1.1-P1.7.
+pub fn add_gesture_listeners(win: Option<u64>, mut add: impl FnMut(Option<u64>, &'static str)) {
+    // JS :211 — const win = this.contentWindow; (the HOST seam —
+    // the handle rides UNCHANGED on every leg call — probe P1.2).
+    // JS :212-214 — for (const type of kGestureEvents) {
+    //     win.addEventListener(type, this, kGestureListenerOptions); }
+    // — NO guard (the asymmetry vs remove — probe P1.3).
+    for event_type in GESTURE_EVENTS {
+        add(win, event_type);
+    }
+}
+
+/// Clean-room port: the gesture listener remover (`#removeGestureListeners`,
+/// `src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:217-225`,
+/// Q3208 — size 9): reads `this.contentWindow` (:218 — ONE read, no
+/// per-iteration re-read — probe P2.6), the presence guard
+/// `if (!win) { return; }` (:219-221 — PORT-OWNED: None mirrors
+/// null/undefined; a window object is ALWAYS truthy in JS, so the
+/// guard is a PRESENCE check — Some(0) is a REAL handle and passes —
+/// the B358 I10 precedent, probe P2.5), then loops the same VERBATIM
+/// `kGestureEvents` (:222 — the :53 list) and calls
+/// `win.removeEventListener(type, this, kGestureListenerOptions)`
+/// (:223) per event — the leg receives the REAL handle (`u64` — the
+/// guard already excluded None) + the type. QUIRKS (recorded, NOT
+/// fixed): (1) the guard ASYMMETRY vs add — the port structure
+/// mirrors it (add unguarded / remove guarded — probe P2.3);
+/// (2) the options + receiver are HOST-captured (as in add — :51);
+/// (3) the `#`-private convention is DROPPED (B171). Probe
+/// b235_probe.js P2.1-P2.7.
+pub fn remove_gesture_listeners(win: Option<u64>, mut remove: impl FnMut(u64, &'static str)) {
+    // JS :218 — const win = this.contentWindow;
+    // JS :219-221 — if (!win) { return; } — the presence check
+    // (the window object is always truthy; the port models presence
+    // with Option — Some(0) passes, probe P2.5).
+    let win = match win {
+        Some(w) => w,
+        None => return,
+    };
+    // JS :222-224 — for (const type of kGestureEvents) {
+    //     win.removeEventListener(type, this, kGestureListenerOptions); }
+    for event_type in GESTURE_EVENTS {
+        remove(win, event_type);
+    }
+}
+
+/// The VERBATIM `kAppContentTags` set (`ZenWindowDragChild.sys.mjs:25`)
+/// — the 3 local names (case-exact — probe P3.2).
+const APP_CONTENT_TAGS: [&str; 3] = ["audio", "canvas", "video"];
+
+/// The VERBATIM `kInteractiveRoles` set (`ZenWindowDragChild.sys.mjs:27-49`)
+/// — the 21 ARIA roles (source order preserved; membership is
+/// case-insensitive via the toLowerCase leg — probe P3.7/P3.8).
+const INTERACTIVE_ROLES: [&str; 21] = [
+    "button",
+    "checkbox",
+    "combobox",
+    "grid",
+    "link",
+    "listbox",
+    "menu",
+    "menubar",
+    "menuitem",
+    "option",
+    "radio",
+    "scrollbar",
+    "searchbox",
+    "slider",
+    "spinbutton",
+    "switch",
+    "tab",
+    "textbox",
+    "toolbar",
+    "tree",
+    "treegrid",
+];
+
+/// The element view for `is_interactive_element` — the HOST state as
+/// DATA (the B330 EngineFields precedent): the DOM reads the body
+/// performs ride as fields; the identity comparisons
+/// (`element !== this.document.body` / `documentElement` — :281-282)
+/// are HOST-resolved into flags (identity is NOT modelable as data —
+/// quirk recorded).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ElementView<'a> {
+    /// `element.localName` (:276) — the case-exact tag name.
+    pub local_name: &'a str,
+    /// `element.tabIndex` (:280) — the DOM i32 rides as i64 (the
+    /// `>= 0` comparison is identical — the carrier note, recorded).
+    pub tab_index: i64,
+    /// `element === this.document.body` (:281) — HOST-resolved identity.
+    pub is_body: bool,
+    /// `element === this.document.documentElement` (:282) —
+    /// HOST-resolved identity.
+    pub is_document_element: bool,
+    /// `element.getAttribute?.("role")` (:286) — the optional-call
+    /// chain: None mirrors a MISSING attribute (null), an undefined
+    /// getAttribute, or both; `Some("")` is the empty-attribute falsy
+    /// edge (`!!role` — :287).
+    pub role: Option<&'a str>,
+}
+
+/// Clean-room port: the interactivity predicate (`#isInteractiveElement`,
+/// `src/zen/window-drag/actors/ZenWindowDragChild.sys.mjs:272-288`,
+/// Q3211 — size 17): the 4-leg early-return chain. Leg 1 (:273-275):
+/// the `lazy.zenWindowDragUtils.isInteractiveContent(element)` FFI —
+/// runs FIRST (short-circuit — probe P3.1/P3.9), the element rides to
+/// the leg as the view. Leg 2 (:276-278): `kAppContentTags.has(element
+/// .localName)` — the VERBATIM 3-tag set (:25 — case-exact). Leg 3
+/// (:279-285): `element.tabIndex >= 0 && element !== this.document
+/// .body && element !== this.document.documentElement` — the numeric
+/// comparison + the two identity legs (HOST-resolved flags). Leg 4
+/// (:286-287): `const role = element.getAttribute?.("role"); return
+/// !!role && kInteractiveRoles.has(role.toLowerCase());` — the
+/// `!!role` truthiness (the EMPTY string is falsy) + the toLowerCase
+/// leg + the VERBATIM 21-role set (:27-49). QUIRKS (recorded, NOT
+/// fixed): (1) the identity legs are HOST-resolved flags (is_body /
+/// is_document_element — identity is NOT modelable as data); (2) the
+/// getAttribute?.() optional chain — None mirrors null/undefined/
+/// missing; (3) the empty-string role is falsy (`!!role` — :287);
+/// (4) role.toLowerCase() — the UNICODE caveat (JS vs Rust
+/// toLowerCase diverge on exotic characters — the B234/B139 precedent;
+/// the pinned domain is ASCII roles); (5) the tabIndex carrier i64
+/// (DOM i32 — the `>= 0` comparison identical); (6) the `#`-private
+/// convention is DROPPED (B171). Probe b235_probe.js P3.1-P3.10.
+#[must_use]
+pub fn is_interactive_element<'a>(
+    element: &ElementView<'a>,
+    is_interactive_content: impl FnOnce(&ElementView<'a>) -> bool,
+) -> bool {
+    // JS :273-275 — if (lazy.zenWindowDragUtils.isInteractiveContent
+    //     (element)) { return true; } — the FFI leg FIRST (the
+    // short-circuit: the leg runs ONCE, the data legs never consulted
+    // on true — probe P3.1).
+    if is_interactive_content(element) {
+        return true;
+    }
+    // JS :276-278 — if (kAppContentTags.has(element.localName)) {
+    //     return true; } — the VERBATIM set (:25 — case-exact —
+    // probe P3.2).
+    if APP_CONTENT_TAGS.contains(&element.local_name) {
+        return true;
+    }
+    // JS :279-285 — if (element.tabIndex >= 0 && element !==
+    //     this.document.body && element !== this.document.documentElement)
+    //     { return true; } — the identity legs are HOST-resolved
+    // flags (probe P3.4).
+    if element.tab_index >= 0 && !element.is_body && !element.is_document_element {
+        return true;
+    }
+    // JS :286-287 — const role = element.getAttribute?.("role");
+    //     return !!role && kInteractiveRoles.has(role.toLowerCase());
+    // — the empty string is falsy (!!role — probe P3.6); the
+    // toLowerCase leg (probe P3.7); the VERBATIM 21-role set (probe
+    // P3.8).
+    match element.role {
+        Some(role) if !role.is_empty() => INTERACTIVE_ROLES.contains(&role.to_lowercase().as_str()),
+        _ => false,
+    }
+}
