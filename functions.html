@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1539</span> <span class="badge pending">NOT_STARTED 1294</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1541</span> <span class="badge pending">NOT_STARTED 1292</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -627,7 +627,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0961</td><td>sidebarIsOnRight</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:192</td><td>192</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0962</td><td>sidebar</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:202</td><td>202</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0963</td><td>addHasPolyfillObserver</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:206</td><td>206</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0964</td><td>flashSidebarIfNecessary</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:241</td><td>241</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0964</td><td>flashSidebarIfNecessary</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:241</td><td>241</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0965</td><td>addContextMenu</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:257</td><td>257</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0966</td><td>updateCompactModeContext</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:287</td><td>287</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0967</td><td>hideSidebar</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:313</td><td>313</td><td>complex</td><td>-</td></tr>
@@ -647,7 +647,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0981</td><td>toggleSidebar</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:602</td><td>602</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0982</td><td>hideAfterHoverDuration</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:606</td><td>606</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0983</td><td>hoverableElements</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:615</td><td>615</td><td>complex</td><td>-</td></tr>
-<tr><td>Q0984</td><td>flashSidebar</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:634</td><td>634</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0984</td><td>flashSidebar</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:634</td><td>634</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0985</td><td>flashElement</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:641</td><td>641</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0986</td><td>clearFlashTimeout</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:657</td><td>657</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0987</td><td>_setElementExpandAttribute</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:662</td><td>662</td><td>complex</td><td>-</td></tr>
