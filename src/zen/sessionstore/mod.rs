@@ -21,15 +21,21 @@ pub use zen_session_manager::{
     WindowGroupParts, WindowSaveableProbe, WindowTabParts, ZenSessionManager, ZenSidebarObject,
     ZenSidebarState,
 };
+// B233: set_pinned_tab_state (Q2136) + maybe_edit_all_tabs_entry_image
+// (Q2142) — the «pinned-state pair» (writer/reader of
+// _zenPinnedInitialState); both unique repo-wide as ITEMS (the
+// maybe_edit_all_tabs_entry_image LEG parameter in the handlers file
+// is local, NOT a module-level item — the flat re-export is safe;
+// verified pre-port).
 pub use zen_window_sync::{
     add_sync_handler, browser_windows_list, enqueue_swap, first_synced_window,
     get_active_tab_from_other_windows, get_item_from_window, get_tab_entries_from_cache,
-    handle_next_event_internal, maybe_flush_tab_state, maybe_sync_attribute_change,
-    new_tab_sync_id, on_tab_added_to_essentials, on_tab_removed_from_essentials,
-    propagate_workspaces_to_all_windows, remove_sync_handler, run_on_all_windows,
-    run_on_all_windows_async, set_pinned_initial_state, set_pinned_url, sync_item_for_all_windows,
-    sync_tab_subtitle, with_tab_swap_in_flight, FlushTabStateOutcome, PinnedEntry,
-    PinnedInitialState, TabEntriesFromCache, ZenWindowSync,
+    handle_next_event_internal, maybe_edit_all_tabs_entry_image, maybe_flush_tab_state,
+    maybe_sync_attribute_change, new_tab_sync_id, on_tab_added_to_essentials,
+    on_tab_removed_from_essentials, propagate_workspaces_to_all_windows, remove_sync_handler,
+    run_on_all_windows, run_on_all_windows_async, set_pinned_initial_state, set_pinned_tab_state,
+    set_pinned_url, sync_item_for_all_windows, sync_tab_subtitle, with_tab_swap_in_flight,
+    FlushTabStateOutcome, PinnedEntry, PinnedInitialState, TabEntriesFromCache, ZenWindowSync,
 };
 // B196 handler family: six names flat re-exported (unique repo-wide);
 // `on_tab_ungrouped` (Q2162) is NOT flat — it collides at the zen::

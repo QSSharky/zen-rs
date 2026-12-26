@@ -868,3 +868,131 @@ pub fn get_active_tab_from_other_windows<T: PartialEq, R>(
         None
     })
 }
+
+/// Clean-room port: the pinned tab state setter (`setPinnedTabState
+/// (aTab)`, `src/zen/sessionstore/ZenWindowSync.sys.mjs:1301-1320`,
+/// Q2136 — size 20): the `.finally()` callback body IS the port —
+/// `return this.#maybeFlushTabState(aTab).finally(() => {...});` —
+/// the B133 LINEARIZATION (the port is SYNC; the flush call and the
+/// promise chain are HOST-side; the `on_tab_move` Q2148 resolve-leg
+/// precedent covers simple seam results — here the chain is BUILT
+/// host-side, so the port returns unit). The callback: (1) the log
+/// call — the VERBATIM template `Setting pinned initial state for
+/// tab ${aTab.id}` (the family `log` Q2099 — the sibling port in
+/// this file — carries the `ZenWindowSync:` prefix); (2) the
+/// `#getTabEntriesFromCache` destructuring (the Q2134 port
+/// documents the machinery; the Cloned-history -> (entries, index)
+/// mapping is host-side — the leg returns the pair); (3) the
+/// PORT-OWNED index arithmetic — `typeof index === "number" ?
+/// index : entries.length` then `--` (the 1-based-cache comment
+/// :1309 VERBATIM; the decrement itself at :1310), `Math.min(., entries.length - 1)`,
+/// `Math.max(., 0)`; (4) the `(entries[activeIndex] ||
+/// entries[0]) ?? null` fallback — the JS entries are OBJECTS
+/// (always truthy): the `||` fires ONLY on undefined (the
+/// empty-array case), `?? null` maps undefined to None — the
+/// object-truthiness premise is RECORDED, the Rust mirror is the
+/// direct `entries.get(clamped)`; (5) the `setPinnedInitialState`
+/// sibling call — the field reads (`entryToUse?.url` /
+/// `entryToUse?.title`) are host-side and the call itself rides a
+/// leg (its own three legs are host values — the B231 flash-leg
+/// precedent; the ported `set_pinned_initial_state` documents the
+/// machinery). The image read (`getAttribute("image") ||
+/// gBrowser.getIcon` — :1305-1307 FFI) is host-resolved (None =
+/// the JS null). QUIRKS (recorded, NOT fixed): (1) the NaN index
+/// edge — `typeof NaN === "number"` passes, JS then yields
+/// `entries[NaN]` = undefined -> the `||` fallback reaches
+/// entries[0]; the Rust integer model cannot carry NaN (assumption:
+/// the cache index is an integer or non-number — the host maps
+/// anything else to None); (2) the leading-`#` convention is
+/// DROPPED for the cache reader (B171); (3) the return promise is
+/// host-owned (unit). Probe b233_probe.js P1.1-P1.7.
+pub fn set_pinned_tab_state(
+    tab_id: u64,
+    g_should_log: bool,
+    log_emit: impl FnOnce(Vec<String>),
+    tab_entries_from_cache: impl FnOnce(u64) -> (Vec<u64>, Option<i64>),
+    image: Option<u64>,
+    set_pinned_initial_state: impl FnOnce(u64, Option<u64>, Option<u64>),
+) {
+    // JS: return this.#maybeFlushTabState(aTab).finally(() => {
+    // the flush + chain are HOST-side (B133 linearization).
+    // JS: this.log(`Setting pinned initial state for tab ${aTab.id}`);
+    // the template is VERBATIM (:1303); the family log (Q2099, this
+    // file) carries the prefix and the gate.
+    let message = format!("Setting pinned initial state for tab {}", tab_id);
+    log(g_should_log, &[message.as_str()], log_emit);
+    // JS: let { entries, index } = this.#getTabEntriesFromCache(aTab);
+    // the Q2134 leg returns the (entries, index) pair (the Cloned
+    // mapping is host-side; None index = non-number).
+    let (entries, index) = tab_entries_from_cache(tab_id);
+    // JS: let image = aTab.getAttribute("image") ||
+    //       aTab.documentGlobal.gBrowser.getIcon(aTab); — the FFI
+    // || chain is host-resolved (rides the `image` input).
+    // JS: let activeIndex = typeof index === "number" ? index : entries.length;
+    let mut active_index: i64 = match index {
+        Some(i) => i,
+        None => entries.len() as i64,
+    };
+    // JS: // Tab state cache gives us the index starting from 1 instead of 0.
+    // JS: activeIndex--;
+    active_index -= 1;
+    // JS: activeIndex = Math.min(activeIndex, entries.length - 1);
+    active_index = active_index.min(entries.len() as i64 - 1);
+    // JS: activeIndex = Math.max(activeIndex, 0);
+    active_index = active_index.max(0);
+    // JS: let entryToUse = (entries[activeIndex] || entries[0]) ?? null;
+    // OBJECT-truthiness premise: the || fires only on undefined (the
+    // empty-array case); ?? null = None. The direct get mirrors it.
+    let entry_to_use: Option<u64> = entries.get(active_index as usize).copied();
+    // JS: this.setPinnedInitialState(aTab, { url: entryToUse?.url,
+    //       title: entryToUse?.title }, image); — the field reads are
+    // host-side; the sibling call rides the leg (B231 precedent).
+    set_pinned_initial_state(tab_id, entry_to_use, image);
+}
+
+/// Clean-room port: the all-tabs entry image editor
+/// (`#maybeEditAllTabsEntryImage(aTab)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:1427-1439`, Q2142 —
+/// size 13): the TWO-condition guard `!aTab?._zenPinnedInitialState
+/// || aTab._zenPinnedInitialState.image` (the optional chain is
+/// host-resolved; the `||` SHORT-CIRCUITS — the image read NEVER
+/// happens when the state is absent, the Q2133 read-counter witness
+/// pattern), then the image value read (`getAttribute("image") ||
+/// gBrowser.getIcon` — :1431-1432 FFI, host-resolved, None = the
+/// JS null) and the `#runOnAllWindows(null, lambda)` call — ONE
+/// host leg carrying (tab, image): the lambda (getItemFromWindow +
+/// the targetTab presence guard + the `._zenPinnedInitialState
+/// .image = image` WRITE across windows) is host-conducted (the
+/// P5 recorded seam; the Q2103 iteration port documents the
+/// machinery). PAIR DOMAIN: the writer/reader of
+/// `_zenPinnedInitialState` beside `set_pinned_tab_state` (Q2136 —
+/// the B230 criterion). QUIRKS (recorded, NOT fixed): (1) the
+/// leading-`#` private convention DROPPED (B171); (2) the guard's
+/// first condition reads through an optional chain (a null/undefined
+/// tab maps to has=false — silence); (3) the family seam
+/// `maybeEditAllTabsEntryImage` is already referenced by the ported
+/// `on_zen_tab_icon_changed` (Q2144, handlers file — the leg
+/// parameter); this port CLOSES that seam (the host may wire the
+/// leg to it). Probe b233_probe.js P2.1-P2.7.
+pub fn maybe_edit_all_tabs_entry_image(
+    tab_id: u64,
+    has_pinned_initial_state: bool,
+    image: Option<u64>,
+    initial_state_image: impl FnOnce(u64) -> bool,
+    run_on_all_windows: impl FnOnce(u64, Option<u64>),
+) {
+    // JS: if (!aTab?._zenPinnedInitialState || aTab._zenPinned
+    //       InitialState.image) {
+    //       return;
+    //     }
+    // the || short-circuits: initial_state_image NEVER runs when the
+    // state is absent (probe P2.1 witness — Q2133 pattern).
+    if !has_pinned_initial_state || initial_state_image(tab_id) {
+        return;
+    }
+    // JS: let image = aTab.getAttribute("image") || aTab
+    //       .documentGlobal.gBrowser.getIcon(aTab); — host-resolved.
+    // JS: this.#runOnAllWindows(null, win => { ... .image = image; });
+    // the call with its lambda rides the host leg (P5 seam).
+    run_on_all_windows(tab_id, image);
+}
