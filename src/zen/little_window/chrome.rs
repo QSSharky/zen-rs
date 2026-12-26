@@ -350,3 +350,183 @@ pub fn position_at_center(
     let top = (screen.avail_top + (screen.avail_height - height) / 2.0 + 0.5).floor() as i64;
     Some(CenterPoint { left, top })
 }
+
+// --- B239: the urlbar-watching lifecycle QUAD (Q1801+Q1802+Q1804+Q1805 —
+//     ZenLittleWindowChrome.mjs; the established home for this
+//     file's ports — the B356/B360 precedent; the lib.rs struct
+//     scaffolding KEPT UNTOUCHED — the state rides VALUES through
+//     the seams). The Q1800 onViewClose DONE port (on_view_close,
+//     top of file) carries the close_unless_navigating CLOSURE
+//     seam — this batch FULFILS it with the Q1804 body port (the
+//     B377 stop_swipe seam pattern, mirrored).
+
+/// Clean-room port: the URL-bar blur handler (`#onUrlbarBlur
+/// (aEvent)`, `src/zen/little-window/ZenLittleWindowChrome.mjs:431-438`,
+/// Q1801 — size 8, private `#` → plain fn convention — B171): the
+/// TWO-leg gate — leg 1 (:433): `!gURLBar.contains(aEvent
+/// .relatedTarget)` — the DOM contains-check is HOST-EXTRACTED as
+/// a bool (the B356 host-extract precedent); leg 2 (:434):
+/// `!Services.prefs.getBoolPref("ui.popup.disable_autohide",
+/// false)` — the pref read rides the seam (the pref_facts.rs:23
+/// TWO-ARGUMENT shape `impl FnOnce(&str, bool) -> bool`) with the
+/// VERBATIM pref id + the VERBATIM default false — both
+/// port-owned. The `&&` SHORT-CIRCUIT is preserved: leg 1 true
+/// (the blur stayed INSIDE the URL bar) → leg 2 NEVER reads the
+/// pref (probe P1.1). Gate passes → `this.#closeUnlessNavigating()`
+/// (:436) — the CLOSURE-INJECTION seam (the B368 precedent — the
+/// host wires the Q1804 port below, or the Q1800 on_view_close
+/// hook). The JS method returns undefined (no field writes — no
+/// carrier). Probe b239_probe.js P1.1-P1.6.
+pub fn on_urlbar_blur(
+    contains_related_target: bool,
+    get_bool_pref: impl FnOnce(&str, bool) -> bool,
+    close_unless_navigating: impl FnOnce(),
+) {
+    // JS :432-435 — if (!gURLBar.contains(aEvent.relatedTarget) &&
+    //     !Services.prefs.getBoolPref("ui.popup.disable_autohide",
+    //         false)) {
+    // The && SHORT-CIRCUIT: the left operand ALWAYS evaluates; the
+    // pref leg runs ONLY when the blur left the URL bar.
+    if !contains_related_target && !get_bool_pref("ui.popup.disable_autohide", false) {
+        // JS :436 — this.#closeUnlessNavigating();
+        close_unless_navigating();
+    }
+}
+
+/// Clean-room port: the return-to-previous-application leg
+/// (`#returnToPreviousApp()`, `src/zen/little-window/
+/// ZenLittleWindowChrome.mjs:440-449`, Q1802 — size 10, private
+/// `#` → plain fn convention — B171): the TWO-part gate — part 1
+/// (:442): `window._zenReturnsToPreviousApplication` — the
+/// window-property FLAG, HOST-EXTRACTED as a bool (the TRUTHINESS
+/// of the property value collapses host-side: undefined/absent →
+/// false — the B356 host-extract precedent; the property NAME
+/// rides the host closures — the port never spells it); part 2
+/// (:443): `(this.#isActive || Services.focus.activeWindow ==
+/// window)` — BOTH legs HOST-EXTRACTED bools (the `||`
+/// short-circuit + the loose `==` window comparison are
+/// host-side — the JS evaluates the activeWindow leg ONLY when
+/// the flag is truthy AND isActive is false; the eager
+/// host-extraction records that evaluation-order divergence).
+/// Gate passes → the TWO legs in source order: `delete
+/// window._zenReturnsToPreviousApplication` (:445) — the CLEAR
+/// seam; then `Services.zen.returnToPreviousApplication()`
+/// (:447) — the SERVICE seam. The JS method returns undefined
+/// (the writes ride the seams — no carrier). Probe b239_probe.js
+/// P2.1-P2.6.
+pub fn return_to_previous_app(
+    returns_to_previous_flag: bool,
+    is_active: bool,
+    is_focus_active_window: bool,
+    clear_returns_flag: impl FnOnce(),
+    return_to_previous_application: impl FnOnce(),
+) {
+    // JS :441-444 — if (window._zenReturnsToPreviousApplication &&
+    //     (this.#isActive || Services.focus.activeWindow == window)) {
+    if returns_to_previous_flag && (is_active || is_focus_active_window) {
+        // JS :445 — delete window._zenReturnsToPreviousApplication;
+        clear_returns_flag();
+        // JS :447 — Services.zen.returnToPreviousApplication();
+        return_to_previous_application();
+    }
+}
+
+/// Clean-room port: the guarded window closer (`#
+/// closeUnlessNavigating()`, `src/zen/little-window/
+/// ZenLittleWindowChrome.mjs:459-475`, Q1804 — size 17, private
+/// `#` → plain fn convention — B171): the THREE-leg guard (:460)
+/// — `!this.#urlbarOnly || this.#isNavigating ||
+/// this.#isWaitingToShow` → early return (the close runs ONLY in
+/// URL-bar-only mode with no navigation in flight and no pending
+/// show — probe P3.1-P3.3); then the TWO synchronous legs in
+/// source order: `this.#returnToPreviousApp()` (:463) — the
+/// CLOSURE-INJECTION seam (the B368 precedent — the host wires
+/// the Q1802 port; the Q1800 on_view_close hook at the top of
+/// this file carries the SAME closure shape);
+/// `this.#baseWindow.visibility = false` (:464) — the VISIBILITY
+/// WRITE seam (the B185 base-window member surface — the
+/// .visibility member write is host-side); then `setTimeout
+/// (() => {...}, 0)` (:465-474) — the DELAY-0 scheduling rides
+/// the B205 schedule_close shape: the seam takes the VERBATIM
+/// delay (0 — a numeric literal, port-owned) and the CALLBACK
+/// BODY is HOST-SIDE timer semantics (the B205/B237 precedent):
+/// on fire — the window.closed guard (:466-468), the
+/// #isNavigating re-read (:469 — LIVE state at FIRE time; the
+/// staleness is unmodellable port-side), the visibility-true
+/// leg (:470) or window.close() (:472). The JS method returns
+/// undefined (no carrier). Probe b239_probe.js P3.1-P3.8.
+pub fn close_unless_navigating(
+    urlbar_only: bool,
+    is_navigating: bool,
+    is_waiting_to_show: bool,
+    return_to_previous_app: impl FnOnce(),
+    set_base_visibility: impl FnOnce(bool),
+    schedule_close_check: impl FnOnce(u64),
+) {
+    // JS :460-462 — if (!this.#urlbarOnly || this.#isNavigating ||
+    //     this.#isWaitingToShow) { return; }
+    if !urlbar_only || is_navigating || is_waiting_to_show {
+        return;
+    }
+    // JS :463 — this.#returnToPreviousApp();
+    return_to_previous_app();
+    // JS :464 — this.#baseWindow.visibility = false;
+    set_base_visibility(false);
+    // JS :465-474 — setTimeout(() => {...}, 0); — the VERBATIM
+    // delay 0; the callback body is HOST-SIDE (the B205
+    // precedent — documented above).
+    schedule_close_check(0);
+}
+
+/// Clean-room port: the URL-bar watcher teardown (`#
+/// stopWatchingUrlbar()`, `src/zen/little-window/
+/// ZenLittleWindowChrome.mjs:477-488`, Q1805 — size 12, private
+/// `#` → plain fn convention — B171): the guard (:478-480) —
+/// `!this.#isWatchingUrlbar` → early return (the state is
+/// HOST-EXTRACTED as a bool; the write rides the SET seam — the
+/// B238 set_style_property precedent); then the legs in source
+/// order: `this.#isWatchingUrlbar = false` (:481) — the set
+/// seam; `Services.obs.removeObserver(this,
+/// URLBAR_NAVIGATION_TOPIC)` (:482) — the OBSERVER-REMOVAL seam
+/// with the VERBATIM topic literal "urlbar-user-start-navigation"
+/// (:30 — port-owned; the observer IDENTITY `this` rides the
+/// host closure capture — no numeric handle exists in this
+/// family, the B238 spaces_lifecycle (handle, topic) shape
+/// adapted); then the TWO gURLBar legs (:483-487) — BOTH gated
+/// by the HOST-EXTRACTED presence bool (the `window.gURLBar?.`
+/// optional chains — the B356 host-extract precedent):
+/// `controller.removeListener(this)` (:483 — the listener
+/// identity host-captured) and `inputField.removeEventListener(
+/// "blur", this.#urlbarBlurListener)` (:484-487 — the VERBATIM
+/// event literal "blur", port-owned; the listener host-captured).
+/// QUIRK (recorded NOT fixed): the `?.` guards ONLY the gURLBar
+/// link — a present-but-memberless gURLBar would throw TypeError
+/// in the JS (host-side; the port's presence gate SKIPS — the
+/// B133 no-throw-path discipline family). The JS method returns
+/// undefined (no carrier). Probe b239_probe.js P4.1-P4.8.
+pub fn stop_watching_urlbar(
+    is_watching_urlbar: bool,
+    set_watching_urlbar: impl FnOnce(bool),
+    urlbar_present: bool,
+    remove_observer: impl FnOnce(&str),
+    remove_controller_listener: impl FnOnce(),
+    remove_input_blur_listener: impl FnOnce(&'static str),
+) {
+    // JS :478-480 — if (!this.#isWatchingUrlbar) { return; }
+    if !is_watching_urlbar {
+        return;
+    }
+    // JS :481 — this.#isWatchingUrlbar = false;
+    set_watching_urlbar(false);
+    // JS :482 — Services.obs.removeObserver(this,
+    //     URLBAR_NAVIGATION_TOPIC); — the VERBATIM topic (:30).
+    remove_observer("urlbar-user-start-navigation");
+    // JS :483-487 — window.gURLBar?.controller.removeListener(this);
+    //     window.gURLBar?.inputField.removeEventListener("blur",
+    //         this.#urlbarBlurListener);
+    if urlbar_present {
+        remove_controller_listener();
+        // JS :484-487 — the VERBATIM event literal "blur".
+        remove_input_blur_listener("blur");
+    }
+}
