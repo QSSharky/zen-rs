@@ -112,9 +112,10 @@ pub use ui_migration::{clear_variables, MIGRATION_VERSION};
 // `create_valid_xul_text`).)
 pub use ui_text::create_valid_xultext;
 pub use urlbar_delegates::{
-    enable_commands_mode, generate_uuidv4, get_open_uilink_where, handle_new_tab, is_owner,
-    matches_close_token, on_urlbar_close, on_urlbar_open, revert_urlbar, CloseToken,
-    CommandsModeEvent, MozBrowser, NewTabArgs, UrlbarClosedEvent,
+    clipboard_for_new_tab, enable_commands_mode, generate_uuidv4, get_open_uilink_where,
+    handle_new_tab, is_owner, matches_close_token, new_tab_button_wants_clipboard, on_urlbar_close,
+    on_urlbar_open, revert_urlbar, CloseToken, CommandsModeEvent, MozBrowser, NewTabArgs,
+    NewTabEvent, UrlbarClosedEvent,
 };
 // (NOTE — B171: `update` (Q0823) is NOT re-exported at the common
 // level — the about module already exports a same-named free

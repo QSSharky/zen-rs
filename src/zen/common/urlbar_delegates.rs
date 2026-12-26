@@ -19,6 +19,15 @@
 //! `onUrlbarClose` (Q0695), `enableCommandsMode` (Q0696),
 //! `getOpenUILinkWhere` (Q0697), `matchesCloseToken` (Q0691, B009).
 //! No DOM, no FFI, no command execution, no panic.
+//!
+//! B225 extension — the «new-tab clipboard» pair
+//! (`clipboardForNewTab` Q0809 + `newTabButtonWantsClipboard` Q0810):
+//! the two NON-delegation helpers source-adjacent to `handleNewTab`
+//! (`:576` -> `:587` -> `:603`); the pair closes the call graph of the
+//! DONE port `offer_new_tab_paste_and_search` (ZenSpace.mjs :665-688,
+//! Q2559), which carries `clipboardForNewTab` as its leg. The B008/B009
+//! «no panic» line stays true — the B225 units avoid the panic path
+//! (the unreachable arm rides `map_or`, recorded as a quirk).
 
 /// Opaque carrier for the observed `MozBrowser` parameter type.
 ///
@@ -201,4 +210,134 @@ pub struct NewTabArgs;
 pub fn handle_new_tab(args: &NewTabArgs, handle_new_tab: impl FnOnce(&NewTabArgs) -> bool) -> bool {
     // JS: return this.#urlbar.handleNewTab(...args);
     handle_new_tab(args)
+}
+
+// --- Q0809: clipboardForNewTab (ZenUIManager.mjs:587) ---
+
+/// Clean-room `clipboardForNewTab()`. Original
+/// `src/zen/common/modules/ZenUIManager.mjs:587-593` (Q0809 — size
+/// 7): the clipboard text shaping for the new-tab flow — the falsy
+/// guard + the TWO-LEG chain (strip THEN trim). The read leg:
+/// `readFromClipboard` is an AMBIENT chrome-window global (no import
+/// at the file head — the host resolves; None = null/undefined).
+/// The falsy guard: null/undefined/EMPTY STRING are all falsy (the
+/// JS truthiness — the empty string is the ONLY falsy string; «0»
+/// SURVIVES — the B413 T9 precedent). The strip leg:
+/// `UrlbarShared.stripUnsafeProtocolOnPaste` — the ES import (:8,
+/// chrome://browser/content/urlbar/UrlbarShared.mjs) — the host
+/// resolves the module. QUIRK (recorded, not fixed): the Rust
+/// `.trim()` mirror diverges from the JS trim set on U+FEFF/U+0085
+/// (the B342/B413 class — JS trims ZWNBSP but NOT NEL; Rust is the
+/// OPPOSITE on these two). The consumer context (doc :583-586): the
+/// clipboard text a new tab would be opened with, shaped the same
+/// way BrowserCommands.openTab shapes it. The seam-closing note:
+/// the DONE port `offer_new_tab_paste_and_search` (ZenSpace.mjs
+/// :665-688, Q2559) carries this function as its
+/// `clipboard_for_new_tab` leg — the leg parameter is a
+/// function-local shadow of the new item (legal, the B349
+/// precedent). Probe b225_probe.js C1-C9.
+pub fn clipboard_for_new_tab(
+    read_clipboard: impl FnOnce() -> Option<String>,
+    strip_unsafe_protocol_on_paste: impl FnOnce(&str) -> String,
+) -> String {
+    // JS: const clipboard = readFromClipboard(); — the ambient
+    // chrome-window global (the host resolves; None =
+    // null/undefined).
+    let clipboard = match read_clipboard() {
+        // JS: if (!clipboard) { return ""; } — the falsy guard:
+        // null/undefined/empty string ALL falsy (the empty string
+        // is the ONLY falsy string — «0» survives, probe C5).
+        Some(text) if !text.is_empty() => text,
+        _ => return String::new(),
+    };
+    // JS: return UrlbarShared.stripUnsafeProtocolOnPaste(clipboard)
+    //       .trim();
+    // — the TWO-LEG order: strip FIRST, trim AFTER (probe C6);
+    // the Rust .trim() mirror + the U+FEFF/U+0085 divergence
+    // recorded, not fixed (the B342/B413 class — probe C9 oracle).
+    strip_unsafe_protocol_on_paste(&clipboard)
+        .trim()
+        .to_string()
+}
+
+// --- Q0810: newTabButtonWantsClipboard (ZenUIManager.mjs:603) ---
+
+/// Opaque carrier for the observed `event` parameter (the
+/// CloseToken/UrlbarClosedEvent/NewTabArgs pattern in this file):
+/// the XUL command-event WRAP chain (the `sourceEvent` hops, the
+/// `target.id` member, the `metaKey`/`ctrlKey` members) is DOM
+/// event internals — NOT fabricated; the host projects the
+/// observed members through the seams. The consumer context (doc
+/// :595-602): whether a new tab request is the accel click on the
+/// new-tab button that asks for the clipboard to be pasted and
+/// searched — the button advertises it while the accel key is held
+/// over it; the caller (browser-commands patch + the ZenSpace.mjs
+/// :624 comment): `searchClipboard ||=
+/// gZenUIManager.newTabButtonWantsClipboard(event)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NewTabEvent;
+
+/// Clean-room `newTabButtonWantsClipboard(event)`. Original
+/// `src/zen/common/modules/ZenUIManager.mjs:603-616` (Q0810 — size
+/// 14): the accel-click intent detector — (1) the sourceEvent WRAP
+/// WALK to the innermost source (the comment :604-605: a XUL
+/// command event wraps the one that caused it, and only the
+/// innermost is targeted at the button itself) — the walk is
+/// HOST-CONDUCTED (DOM event internals — the opaque-carrier
+/// precedent; the falsy/absent source ENDS the chain — the
+/// optional chaining in the while condition, the host mirrors:
+/// None input -> None output); (2) the guard `source?.target?.id
+/// !== "tabs-newtab-button"` (:610) — the TWO-HOP optional chain
+/// (target, id): a missing hop -> undefined !== literal -> false;
+/// the literal VERBATIM; (3) the platform ternary (:615) —
+/// `AppConstants.platform === "macosx"` (the ambient global leg;
+/// the comparison VERBATIM «macosx» port-side; STRICT === —
+/// «MacOS» takes the ctrlKey branch, probe N12) ? metaKey :
+/// ctrlKey — the SELECTIVITY quirk: ONLY the picked member is
+/// observed (macosx + metaKey=false + ctrlKey=true -> FALSE,
+/// probe N10; the reverse, probe N11). The comment :613-614:
+/// command events carry the modifiers but not getModifierState —
+/// resolved the way BrowserUtils.whereToOpenLink does. The
+/// @param {Event} [event] is OPTIONAL (:600): undefined enters
+/// the chain as-is (probe N1). Probe b225_probe.js N1-N13.
+pub fn new_tab_button_wants_clipboard(
+    event: Option<NewTabEvent>,
+    resolve_innermost_source: impl FnOnce(Option<&NewTabEvent>) -> Option<NewTabEvent>,
+    get_target_id: impl FnOnce(&NewTabEvent) -> Option<String>,
+    get_platform: impl FnOnce() -> String,
+    get_meta_key: impl FnOnce(&NewTabEvent) -> bool,
+    get_ctrl_key: impl FnOnce(&NewTabEvent) -> bool,
+) -> bool {
+    // JS: let source = event; — the optional param (:600):
+    // undefined enters the chain as-is.
+    let mut source = event;
+    // JS: while (source?.sourceEvent) { source = source.sourceEvent; }
+    // — the wrap walk (host-conducted; the falsy/absent source
+    // ends the chain — probes N1/N4; the innermost wins, probe
+    // N3).
+    source = resolve_innermost_source(source.as_ref());
+    // JS: if (source?.target?.id !== "tabs-newtab-button") {
+    //       return false;
+    //     }
+    // — the two-hop chain (probes N5/N6: a missing hop ->
+    // false); the literal VERBATIM (probe N7: mismatch ->
+    // false).
+    let target_id = source.as_ref().and_then(get_target_id);
+    if target_id.as_deref() != Some("tabs-newtab-button") {
+        return false;
+    }
+    // JS: return AppConstants.platform === "macosx"
+    //       ? source.metaKey : source.ctrlKey;
+    // — the platform global leg + the STRICT VERBATIM «macosx»
+    // comparison (probe N12); the ternary SELECTIVITY (probes
+    // N8-N11). The is_some_and false-arms: the id guard implies a
+    // PRESENT source (None source -> None target_id -> the guard
+    // returned false) — the false-arms are observationally
+    // UNREACHABLE (recorded, not fabricated-away; the «no panic»
+    // header line stays true — clippy is_some_and precedent).
+    if get_platform() == "macosx" {
+        source.is_some_and(|s| get_meta_key(&s))
+    } else {
+        source.is_some_and(|s| get_ctrl_key(&s))
+    }
 }
