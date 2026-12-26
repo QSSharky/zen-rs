@@ -258,3 +258,178 @@ pub fn update_mounted_sections(
         }
     }
 }
+
+// --- B236: the ZenLibrary «sidebar pairs» section (Q1374/Q1375/
+//     Q1378/Q1379 — ZenLibrary.mjs :810/:825/:857/:869; the
+//     wrapper-gesture attach/detach pair + the sidebar-commands
+//     hold/release pair — TWO SYMMETRIC pairs, the B232/B235
+//     precedent). ДОМ = library_ops.rs (ops-конвенция
+//     B359/B360/B375/B376/B377 — тот же файл, struct KEPT
+//     UNTOUCHED: полей #wrapperSwipeAttached/#disabledCommands в
+//     скаффолдинге НЕТ — состояние едет ЗНАЧЕНИЯМИ (вход/выход),
+//     B235 carrier-прецедент). Clean-room; no original code
+//     copied.
+
+/// The VERBATIM `ZenLibrary.SIDEBAR_COMMANDS` list
+/// (`ZenLibrary.mjs:849-852`) — the 2 command ids in source order
+/// (the loop order is observable via the leg call order — probe
+/// P3.4). File-LOCAL (private — not re-exported; the id literal
+/// ALSO rides space_creation.rs — VERBATIM literals are shared
+/// across ports, function names are not).
+const SIDEBAR_COMMANDS: [&str; 2] = ["cmd_zenToggleSidebar", "cmd_zenToggleTabsOnRight"];
+
+/// Clean-room port: the wrapper-gesture attacher
+/// (`#attachWrapperToSwipe`, `src/zen/library/ZenLibrary.mjs:810-819`,
+/// Q1374 — size 10, private `#` → plain fn convention — B171): the
+/// state flag `#wrapperSwipeAttached` rides IN/OUT as a value (the
+/// host wires the field); the guard `if (this.#wrapperSwipeAttached)
+/// { return; }` (:811-813 — the EARLY return keeps the flag as-is —
+/// probe P1.1); then the getElementById leg (:814 — the VERBATIM id
+/// «zen-main-app-wrapper» — the HOST closure captures it; the port
+/// passes no id) which RUNS EVEN WHEN the manager is None (:814
+/// PRECEDES the ?.-check :815 — order quirk — probe P1.3); then
+/// `window.gZenWorkspaces._swipeManager?.attachWorkspaceSwipeGestures(appWrapper)`
+/// (:815-817 — the manager is Option: null/undefined SKIPS the leg
+/// — the ?.-chain; the appWrapper NULL RIDES — no guard on IT —
+/// probe P1.4); then the flag write true (:818 — returned as the
+/// new value). QUIRKS (recorded, NOT fixed): (1) the get-leg runs
+/// before the ?.-check; (2) the null element flows into the leg;
+/// (3) handle 0 is REAL (the B358 I10 precedent — probe P1.5);
+/// (4) the `#`-private convention is DROPPED (B171). Probe
+/// b236_probe.js P1.1-P1.6.
+pub fn attach_wrapper_to_swipe(
+    attached: bool,
+    manager: Option<u64>,
+    get_app_wrapper: impl FnOnce() -> Option<u64>,
+    attach_gestures: impl FnOnce(u64, Option<u64>),
+) -> bool {
+    // JS :811-813 — if (this.#wrapperSwipeAttached) { return; }
+    // — the early return keeps the flag (probe P1.1).
+    if attached {
+        return attached;
+    }
+    // JS :814 — const appWrapper =
+    //     document.getElementById("zen-main-app-wrapper");
+    // — the leg runs EVEN when manager is None (probe P1.3 — the
+    // order quirk: the ?.-check is LATER, :815).
+    let app_wrapper = get_app_wrapper();
+    // JS :815-817 — window.gZenWorkspaces._swipeManager
+    //     ?.attachWorkspaceSwipeGestures(appWrapper);
+    // — the ?.-chain: manager None SKIPS the leg; the null element
+    // RIDES (probe P1.4 — no guard on appWrapper).
+    if let Some(m) = manager {
+        attach_gestures(m, app_wrapper);
+    }
+    // JS :818 — this.#wrapperSwipeAttached = true;
+    true
+}
+
+/// Clean-room port: the wrapper-gesture detacher
+/// (`#detachWrapperOfSwipe`, `src/zen/library/ZenLibrary.mjs:825-834`,
+/// Q1375 — size 10, private `#` → plain fn convention — B171): the
+/// MIRROR of attach with the INVERTED guard — `if
+/// (!this.#wrapperSwipeAttached) { return; }` (:826-828 — the early
+/// return keeps the flag false — probe P2.1); the get-leg (:829 —
+/// the SAME VERBATIM id) runs before the ?.-check (:830); the
+/// detach leg (:830-832 — `detachWorkspaceSwipeGestures`); the flag
+/// write false (:833 — returned). The early-return sides are
+/// COMPLEMENTARY vs attach (attach early on true / detach early on
+/// false — probe P2.4 — the B232 symmetric-pair precedent). QUIRKS:
+/// the same four as attach (order / null element rides / handle 0
+/// real / `#` dropped). Probe b236_probe.js P2.1-P2.6.
+pub fn detach_wrapper_of_swipe(
+    attached: bool,
+    manager: Option<u64>,
+    get_app_wrapper: impl FnOnce() -> Option<u64>,
+    detach_gestures: impl FnOnce(u64, Option<u64>),
+) -> bool {
+    // JS :826-828 — if (!this.#wrapperSwipeAttached) { return; }
+    // — the early return keeps the flag false (probe P2.1).
+    if !attached {
+        return attached;
+    }
+    // JS :829 — const appWrapper =
+    //     document.getElementById("zen-main-app-wrapper");
+    // — runs before the ?.-check (:830) — the attach mirror.
+    let app_wrapper = get_app_wrapper();
+    // JS :830-832 — window.gZenWorkspaces._swipeManager
+    //     ?.detachWorkspaceSwipeGestures(appWrapper);
+    // — the ?.-chain skip; the null element rides (probe P2.5).
+    if let Some(m) = manager {
+        detach_gestures(m, app_wrapper);
+    }
+    // JS :833 — this.#wrapperSwipeAttached = false;
+    false
+}
+
+/// Clean-room port: the sidebar-commands holder
+/// (`#holdSidebarCommands`, `src/zen/library/ZenLibrary.mjs:857-866`,
+/// Q1378 — size 10, private `#` → plain fn convention — B171): the
+/// RESET-before-loop (:858 — `this.#disabledCommands = [];` — a
+/// re-hold REPLACES the collection, never accumulates — probe
+/// P3.6); the loop over the VERBATIM `SIDEBAR_COMMANDS` (:859 —
+/// the :849-852 list); per id: the getElementById leg (:860 — the
+/// VERBATIM id rides the HOST closure); the `if (command &&
+/// !command.hasAttribute("disabled"))` guard (:861 — the NULL-command
+/// SKIP: hasAttribute NEVER runs on null — probe P3.2; the
+/// already-disabled SKIP: no set, no collect — probe P3.3); then
+/// setAttribute("disabled", "true") (:862 — the VERBATIM pair) +
+/// the collect push (:863 — the collection order = the list order —
+/// probe P3.1). RETURNS the fresh collection (the host writes it
+/// into `#disabledCommands`). QUIRKS (recorded, NOT fixed): (1) the
+/// reset-before-loop REPLACES; (2) null/already-disabled skip
+/// silently; (3) handle 0 is REAL (B358 I10); (4) `#`-private
+/// DROPPED (B171). Probe b236_probe.js P3.1-P3.7.
+pub fn hold_sidebar_commands(
+    mut get_command: impl FnMut(&'static str) -> Option<u64>,
+    mut has_attribute: impl FnMut(u64, &'static str) -> bool,
+    mut set_attribute: impl FnMut(u64, &'static str, &'static str),
+) -> Vec<u64> {
+    // JS :858 — this.#disabledCommands = []; — the RESET before
+    // the loop (probe P3.6 — a re-hold replaces).
+    let mut disabled = Vec::new();
+    // JS :859-865 — for (const id of ZenLibrary.SIDEBAR_COMMANDS) {
+    //     ... }
+    for id in SIDEBAR_COMMANDS {
+        // JS :860 — const command = document.getElementById(id);
+        if let Some(command) = get_command(id) {
+            // JS :861 — if (command && !command.hasAttribute("disabled")) {
+            // — the null-command SKIP is the `command &&` leg (the
+            // port models it with if-let; hasAttribute NEVER runs
+            // on null — probe P3.2).
+            if !has_attribute(command, "disabled") {
+                // JS :862 — command.setAttribute("disabled", "true");
+                set_attribute(command, "disabled", "true");
+                // JS :863 — this.#disabledCommands.push(command);
+                disabled.push(command);
+            }
+        }
+    }
+    disabled
+}
+
+/// Clean-room port: the sidebar-commands releaser
+/// (`#releaseSidebarCommands`, `src/zen/library/ZenLibrary.mjs:869-874`,
+/// Q1379 — size 6, private `#` → plain fn convention — B171): the
+/// loop over the collected list (:870 — `#disabledCommands` rides
+/// IN as a slice); per command: removeAttribute("disabled") (:871 —
+/// UNCONDITIONAL: NO has-check — the ASYMMETRY vs hold, recorded
+/// NOT fixed — probe P4.3); then the RESET after the loop (:873 —
+/// `this.#disabledCommands = [];` — the port returns the EMPTY list
+/// as the new value — probe P4.1/P4.2). The collected handles ride
+/// unchanged, dups included (probe P4.3 — one leg call per entry;
+/// 0 is REAL — B358 I10, probe P4.5). The hold/release round-trip:
+/// release's input = hold's output EXACTLY (probe P4.4 — the pair
+/// contract). Probe b236_probe.js P4.1-P4.6.
+pub fn release_sidebar_commands(
+    disabled: &[u64],
+    mut remove_attribute: impl FnMut(u64, &'static str),
+) -> Vec<u64> {
+    // JS :870-872 — for (const command of this.#disabledCommands) {
+    //     command.removeAttribute("disabled"); }
+    for command in disabled {
+        remove_attribute(*command, "disabled");
+    }
+    // JS :873 — this.#disabledCommands = [];
+    Vec::new()
+}

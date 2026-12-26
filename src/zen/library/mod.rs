@@ -24,7 +24,11 @@ pub use zen_library::{
 // toggle_tab_hidden precedent: impl method + free fn in DIFFERENT
 // files — no same-file duplicate).
 pub mod library_ops;
-pub use library_ops::{restore_window_buttons, stop_swipe, tell_section, update_mounted_sections};
+pub use library_ops::{
+    attach_wrapper_to_swipe, detach_wrapper_of_swipe, hold_sidebar_commands,
+    release_sidebar_commands, restore_window_buttons, stop_swipe, tell_section,
+    update_mounted_sections,
+};
 
 pub mod zen_library_utils;
 pub use zen_library_utils::{
