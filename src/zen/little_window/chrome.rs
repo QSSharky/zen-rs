@@ -530,3 +530,351 @@ pub fn stop_watching_urlbar(
         remove_input_blur_listener("blur");
     }
 }
+
+// --- B240: the container cluster CORE (Q1820+Q1821+Q1822+Q1823+Q1824 —
+//     ZenLittleWindowChrome.mjs; the established home for this
+//     file's ports — the B356/B360/B239 precedent; the lib.rs struct
+//     scaffolding KEPT UNTOUCHED — the state rides VALUES through
+//     the seams). The five rows form the container-pill/popup CORE:
+//     the current-context-id getter, the popup filler, the pill
+//     painter, the space-writer and the menu-command handler. The
+//     host wires the siblings: set_container's seams carry the
+//     Q1823/Q1822 siblings (the B368 closure-injection precedent);
+//     the Q1821/Q1822 legs consume the Q1820 getter output.
+//     buildContainerPill (Q1819, :770 s23) REJECTED from the slice:
+//     straight-line XUL-fragment DOM construction (parseXULToFragment
+//     + querySelector + prepend) with NO port-side logic — the B239
+//     pseudo-image-trio rejection class; the listener-registration
+//     rows (Q1791 rememberSize / Q1796 onActivate / Q1797
+//     addEventListener) stay for later batches (the registration
+//     itself is host-side — temporal listener semantics).
+
+/// The `DEFAULT_CONTAINER_L10N_ID` module literal (:27 — the
+/// port-owned VALUE "zen-workspace-default-profile"); SHARED by the
+/// popup filler (Q1821, :812) and the pill painter (Q1822, :836) —
+/// the ONE source (the B173/B178 STORE_ID-sharing precedent).
+const DEFAULT_CONTAINER_L10N_ID: &str = "zen-workspace-default-profile";
+
+/// JS truthiness of a NUMBER: 0 (and -0) and NaN are FALSY;
+/// everything else (negatives, fractions, +/-Infinity) is TRUTHY —
+/// the `typeof == "number"` guard at :64 admits the WHOLE JS number
+/// domain into #userContextId (the B185/Q1794 domain note), so the
+/// ternary gate at :818 must model the full domain. (The host-side
+/// js_truthy in migration_items.rs answers the serde-Value domain —
+/// a DIFFERENT domain; this is the f64-domain sibling.)
+fn js_number_truthy(value: f64) -> bool {
+    value != 0.0 && !value.is_nan()
+}
+
+/// Carrier for the public-identity legs of the pill gate (the B360
+/// ScreenAvail precedent — the port NEVER reads the identity
+/// OBJECT; the member surface (`identity.icon` :828 /
+/// `identity.color` :833) is host-extracted — the B172/B177/B185
+/// member-surface family).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ContainerIdentity {
+    pub icon: String,
+    pub color: String,
+}
+
+/// Carrier for the `createUserContextMenu` OPTIONS object (:803-808
+/// — the B360 carrier precedent applied to an options literal; ALL
+/// THREE boolean legs are port-owned VERBATIM: true / true / false).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ContainerMenuOptions {
+    pub is_context_menu: bool,
+    pub exclude_user_context_id: f64,
+    pub show_default_tab: bool,
+    pub show_add_container: bool,
+}
+
+/// Clean-room port: the current-user-context-id getter (`get
+/// #currentUserContextId()`, `src/zen/little-window/
+/// ZenLittleWindowChrome.mjs:794-800`, Q1820 — size 7, private `#`
+/// → plain fn convention — B171): the tab leg (:795) —
+/// `window.gBrowser?.selectedTab` — is HOST-EXTRACTED as a presence
+/// bool (the B356 host-extract precedent; the `?.` here is COMPLETE
+/// coverage — gBrowser absent OR selectedTab undefined BOTH answer
+/// falsy with NO TypeError path, unlike the B239 Q1805 memberless
+/// quirk); the gate (:796) — `!tab || tab.hasAttribute("zen-empty-tab")`
+/// — keeps the `||` SHORT-CIRCUIT port-side (the attribute seam runs
+/// ONLY when the tab is present) with the VERBATIM attribute id
+/// "zen-empty-tab" port-owned; the early answer (:797) is the FIELD
+/// value `this.#userContextId` — f64 domain (the B185/Q1794 note:
+/// the field admits the whole JS number domain). The fall-through
+/// answer (:799) — `tab.userContextId ?? 0` — the VERBATIM default
+/// 0 port-owned; the tab property is HOST-EXTRACTED as Option<f64>
+/// (None = null/undefined) — QUIRK (recorded NOT fixed): JS reads
+/// it LAZILY at :799 (only when the gate passed); the host extracts
+/// it EAGERLY (the B239 eager-divergence class — a pure property
+/// read, no side effects). The Q1794 user_context_id port (:201) is
+/// the FIELD getter; THIS getter is the tab-aware sibling. Probe
+/// b240_probe.js P1.1-P1.7.
+#[must_use]
+pub fn current_user_context_id(
+    current: f64,
+    tab_present: bool,
+    has_attribute: impl FnOnce(&'static str) -> bool,
+    tab_user_context_id: Option<f64>,
+) -> f64 {
+    // JS :795-798 — const tab = window.gBrowser?.selectedTab;
+    //     if (!tab || tab.hasAttribute("zen-empty-tab")) {
+    //         return this.#userContextId;
+    //     }
+    // The || SHORT-CIRCUIT: the attribute seam runs ONLY with a
+    // present tab.
+    if !tab_present || has_attribute("zen-empty-tab") {
+        return current;
+    }
+    // JS :799 — return tab.userContextId ?? 0;
+    tab_user_context_id.unwrap_or(0.0)
+}
+
+/// Clean-room port: the container-popup filler (`#fillContainerPopup
+/// (aEvent)`, `src/zen/little-window/ZenLittleWindowChrome.mjs:802-814`,
+/// Q1821 — size 13, private `#` → plain fn convention — B171): the
+/// ambient call (:803-808) — `window.createUserContextMenu(aEvent,
+/// {...})` — the browser global is HOST-side (the definition lives
+/// in engine/browser — the utilityOverlay.js lineage; the B173
+/// FFI-side family); the OPTIONS object mirrors 1:1 through the
+/// ContainerMenuOptions carrier (the B360 precedent) with ALL THREE
+/// boolean legs port-owned VERBATIM (isContextMenu true :804 /
+/// showDefaultTab true :806 / showAddContainer false :807) and the
+/// excludeUserContextId leg (:805 — `this.#currentUserContextId`,
+/// the Q1820 getter output) riding the parameter. The default-item
+/// leg (:809-813) — `aEvent.target.querySelector('[data-usercontextid="0"]')`
+/// — is HOST-side (the selector literal rides the host); the
+/// presence is HOST-EXTRACTED as a bool — FAITHFUL here: the JS read
+/// at :809 is UNCONDITIONAL (no short-circuit laziness to diverge
+/// from). Guard passes → the TWO legs in source order:
+/// `removeAttribute("data-l10n-id")` (:811 — the VERBATIM attribute
+/// id port-owned through the seam) then `label = formatValueSync
+/// (DEFAULT_CONTAINER_L10N_ID)` (:812 — the SHARED port-owned
+/// literal + the host-side lazy.l10n seam; the member write rides
+/// the seam — B185). The JS method returns undefined (no carrier).
+/// Probe b240_probe.js P2.1-P2.7.
+pub fn fill_container_popup(
+    exclude_user_context_id: f64,
+    create_context_menu: impl FnOnce(ContainerMenuOptions),
+    default_item_present: bool,
+    remove_l10n_attribute: impl FnOnce(&'static str),
+    get_default_label: impl FnOnce(&'static str) -> String,
+    set_default_label: impl FnOnce(String),
+) {
+    // JS :803-808 — window.createUserContextMenu(aEvent, {
+    //     isContextMenu: true,
+    //     excludeUserContextId: this.#currentUserContextId,
+    //     showDefaultTab: true,
+    //     showAddContainer: false,
+    // });
+    create_context_menu(ContainerMenuOptions {
+        is_context_menu: true,
+        exclude_user_context_id,
+        show_default_tab: true,
+        show_add_container: false,
+    });
+    // JS :809-810 — const defaultItem = aEvent.target
+    //     .querySelector('[data-usercontextid="0"]');
+    //     if (defaultItem) {
+    if default_item_present {
+        // JS :811 — defaultItem.removeAttribute("data-l10n-id");
+        remove_l10n_attribute("data-l10n-id");
+        // JS :812 — defaultItem.label = lazy.l10n.formatValueSync(
+        //     DEFAULT_CONTAINER_L10N_ID);
+        set_default_label(get_default_label(DEFAULT_CONTAINER_L10N_ID));
+    }
+}
+
+/// Clean-room port: the container-pill painter (`#updateContainerPill
+/// ()`, `src/zen/little-window/ZenLittleWindowChrome.mjs:816-843`,
+/// Q1822 — size 28 (>20 — the per-branch witness class), private
+/// `#` → plain fn convention — B171): the local pin (:817) —
+/// `this.#currentUserContextId` (the Q1820 getter output) — rides
+/// the parameter; the identity gate (:818-820) — the TERNARY
+/// `userContextId ? getPublicIdentityFromId(userContextId) : null`
+/// — is PORT-SIDE (unlike the B239 host-folded flag: the value is
+/// ALREADY a port parameter): `js_number_truthy` models the full
+/// JS number domain (0/-0/NaN falsy) and the service seam runs ONLY
+/// when truthy — the laziness is PRESERVED port-side. The service
+/// ANSWER (object-or-null) rides Option<ContainerIdentity> (None =
+/// the JS null); the identity MEMBER legs (`identity.icon` :828 /
+/// `identity.color` :833) are host-extracted into the carrier at
+/// gate time (the B360 precedent — the port never reads the
+/// identity object; JS reads the legs inside the taken branch —
+/// pure property reads, the timing recorded). The querySelector
+/// legs (:821-822 — the icon/label elements) are HOST-side member
+/// surface (the B185 family — the closures hold the elements). The
+/// branch order is the port's: identity-present → label (:824-825 —
+/// get_user_context_label with the PINNED ucid) → icon src (:826-829
+/// — the VERBATIM "src" + get_container_icon_url) → hidden false
+/// (:830) → color (:831-834 — the VERBATIM
+/// "--zen-little-window-container-color" + get_container_color_code);
+/// default → label (:836 — the SHARED DEFAULT_CONTAINER_L10N_ID
+/// literal + the host-side lazy.l10n) → removeAttribute "src"
+/// (:837) → hidden true (:838) → removeProperty (:839-841 — the
+/// SAME VERBATIM property id). The 12-argument fan-out — the B090
+/// 8-argument observe / init_updater 10-argument `#[allow
+/// (clippy::too_many_arguments)]` precedent, extended for s28. The
+/// JS method returns undefined (no carrier). Probe b240_probe.js
+/// P3.1-P3.9.
+#[allow(clippy::too_many_arguments)]
+pub fn update_container_pill(
+    user_context_id: f64,
+    get_identity: impl FnOnce(f64) -> Option<ContainerIdentity>,
+    get_user_context_label: impl FnOnce(f64) -> String,
+    get_container_icon_url: impl FnOnce(&str) -> String,
+    get_container_color_code: impl FnOnce(&str) -> String,
+    get_default_label: impl FnOnce(&'static str) -> String,
+    set_label: impl FnOnce(String),
+    set_icon_attribute: impl FnOnce(&str, &str),
+    remove_icon_attribute: impl FnOnce(&str),
+    set_icon_hidden: impl FnOnce(bool),
+    set_style_property: impl FnOnce(&'static str, String),
+    remove_style_property: impl FnOnce(&'static str),
+) {
+    // JS :818-820 — const identity = userContextId
+    //     ? ContextualIdentityService.getPublicIdentityFromId(
+    //           userContextId)
+    //     : null;
+    // The TERNARY gate is PORT-SIDE (the truthiness of the pinned
+    // number; the service seam runs ONLY when truthy — the laziness
+    // preserved).
+    let identity = if js_number_truthy(user_context_id) {
+        get_identity(user_context_id)
+    } else {
+        None
+    };
+    // JS :823 — if (identity) { ... } else { ... } — the branch
+    // selection (the service answer: object → Some / null → None).
+    if let Some(identity) = identity {
+        // JS :824-825 — label.value = getUserContextLabel(
+        //     userContextId);
+        set_label(get_user_context_label(user_context_id));
+        // JS :826-829 — icon.setAttribute("src",
+        //     getContainerIconURL(identity.icon));
+        set_icon_attribute("src", &get_container_icon_url(&identity.icon));
+        // JS :830 — icon.hidden = false;
+        set_icon_hidden(false);
+        // JS :831-834 — this.#containerPill.style.setProperty(
+        //     "--zen-little-window-container-color",
+        //     getContainerColorCode(identity.color));
+        set_style_property(
+            "--zen-little-window-container-color",
+            get_container_color_code(&identity.color),
+        );
+    } else {
+        // JS :836 — label.value = lazy.l10n.formatValueSync(
+        //     DEFAULT_CONTAINER_L10N_ID);
+        set_label(get_default_label(DEFAULT_CONTAINER_L10N_ID));
+        // JS :837 — icon.removeAttribute("src");
+        remove_icon_attribute("src");
+        // JS :838 — icon.hidden = true;
+        set_icon_hidden(true);
+        // JS :839-841 — this.#containerPill.style
+        //     .removeProperty("--zen-little-window-container-color");
+        remove_style_property("--zen-little-window-container-color");
+    }
+}
+
+/// Clean-room port: the space container-writer (`#applyContainerToSpace
+/// ()`, `src/zen/little-window/ZenLittleWindowChrome.mjs:845-850`,
+/// Q1823 — size 6, private `#` → plain fn convention — B171): the
+/// space lookup (:846) — `gZenWorkspaces.getActiveWorkspaceFromCache()`
+/// (the AMBIENT workspace global — host-side; the B173 family) —
+/// answers object-or-null; the truthiness folds into the
+/// HOST-EXTRACTED presence bool (an object is ALWAYS truthy — the
+/// B239/B356 class); the guard passes → the FIELD write (:848) —
+/// `space.containerTabId = this.#userContextId` — rides the SET
+/// seam (the member write is host-side — B185) with the f64 field
+/// value (the B185/Q1794 domain note). QUIRK (recorded NOT fixed):
+/// the ambient lookup may throw in the JS (unhandled — the B133
+/// no-throw-path family records the host obligation). The JS method
+/// returns undefined (no carrier). Probe b240_probe.js P4.1-P4.7.
+pub fn apply_container_to_space(
+    space_present: bool,
+    user_context_id: f64,
+    set_container_tab_id: impl FnOnce(f64),
+) {
+    // JS :846-847 — const space = gZenWorkspaces
+    //     .getActiveWorkspaceFromCache();
+    //     if (space) {
+    if space_present {
+        // JS :848 — space.containerTabId = this.#userContextId;
+        set_container_tab_id(user_context_id);
+    }
+}
+
+/// Clean-room port: the container-menu command handler (`#setContainer
+/// (aEvent)`, `src/zen/little-window/ZenLittleWindowChrome.mjs:852-871`,
+/// Q1824 — size 20 (the floor-7 boundary — <=20), private `#` →
+/// plain fn convention — B171): the parse (:853-856) —
+/// `parseInt(aEvent.target.getAttribute("data-usercontextid"), 10)`
+/// — the VERBATIM attribute id port-owned through the seam, the
+/// base-10 radix embodied in the B178 parse_int_10 emulation
+/// (PREFIX semantics — "12abc" → 12; the overflow-to-None
+/// divergence is the recorded B178 domain note); the NaN guard
+/// (:857-859) — `Number.isNaN` → early return (None = the JS NaN).
+/// The legs in source order: the FIELD write (:860 —
+/// `this.#userContextId = userContextId` — the SET seam, i64→f64
+/// cast; the field domain is the B185/Q1794 note) →
+/// `this.#applyContainerToSpace()` (:861 — the CLOSURE-INJECTION
+/// seam, the B368 precedent — the host wires the Q1823 sibling);
+/// the tab block (:863-869) — `const tab = gBrowser.selectedTab`
+/// is HOST-EXTRACTED (QUIRK: NO `?.` at :863 — an absent
+/// selectedTab THROWS TypeError in the JS at :864; the port
+/// receives the host value — the B133 family records the host
+/// obligation); the `!=` comparison (:864 — both sides numbers in
+/// the observed domain; the port compares f64) — mismatch → the
+/// FOUR legs in order: contextTabs = [tab] (:865 — the bool seam,
+/// true = the singleton array / false = null — the tab identity is
+/// host-side) → reopenInContainer(aEvent) (:866 — the event rides
+/// the host) → contextTabs = null (:867) → removeTab (:868 — the
+/// VERBATIM animate false through the seam; the options KEY is
+/// host-side); match → the block is SKIPPED. The final leg (:870) —
+/// `this.#updateContainerPill()` (the B368 seam — the host wires
+/// the Q1822 sibling). The 8-argument fan-out — the B090 observe
+/// precedent. The JS method returns undefined (no carrier). Probe
+/// b240_probe.js P5.1-P5.7.
+#[allow(clippy::too_many_arguments)]
+pub fn set_container(
+    get_attribute: impl FnOnce(&'static str) -> Option<String>,
+    tab_user_context_id: f64,
+    set_user_context_id: impl FnOnce(f64),
+    apply_container_to_space: impl FnOnce(),
+    // The DOUBLE call (:865 + :867 — the same assignment seam with
+    // two values) needs FnMut — the cancel_idle_cleanup FnMut
+    // precedent.
+    mut set_context_tabs: impl FnMut(bool),
+    reopen_in_container: impl FnOnce(),
+    remove_tab: impl FnOnce(bool),
+    update_container_pill: impl FnOnce(),
+) {
+    // JS :853-856 — const userContextId = parseInt(
+    //     aEvent.target.getAttribute("data-usercontextid"), 10);
+    let raw = get_attribute("data-usercontextid");
+    // The B178 parse_int_10 emulation (base-10 PREFIX semantics;
+    // None = the JS NaN — the overflow domain note applies).
+    let parsed = raw.as_deref().and_then(parse_int_10);
+    // JS :857-859 — if (Number.isNaN(userContextId)) { return; }
+    let Some(user_context_id) = parsed else {
+        return;
+    };
+    // JS :860 — this.#userContextId = userContextId;
+    set_user_context_id(user_context_id as f64);
+    // JS :861 — this.#applyContainerToSpace();
+    apply_container_to_space();
+    // JS :863-864 — const tab = gBrowser.selectedTab;
+    //     if (tab.userContextId != userContextId) {
+    if tab_user_context_id != user_context_id as f64 {
+        // JS :865 — TabContextMenu.contextTabs = [tab];
+        set_context_tabs(true);
+        // JS :866 — TabContextMenu.reopenInContainer(aEvent);
+        reopen_in_container();
+        // JS :867 — TabContextMenu.contextTabs = null;
+        set_context_tabs(false);
+        // JS :868 — gBrowser.removeTab(tab, { animate: false });
+        remove_tab(false);
+    }
+    // JS :870 — this.#updateContainerPill();
+    update_container_pill();
+}
