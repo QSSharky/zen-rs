@@ -186,3 +186,89 @@ pub fn on_zen_tab_label_changed(
     // the delegate is void — the `return` is a semantic no-op.
     delegate(event, SYNC_FLAG_LABEL);
 }
+
+/// Clean-room port: the tab-hide handler (`on_TabHide(aEvent)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:1504-1516`, Q2146 —
+/// size 13): `const tab = aEvent.target; const window =
+/// tab.documentGlobal; if (lazy.gSyncOnlyPinnedTabs && !tab.pinned)
+/// { return; } this.#runOnAllWindows(window, win => { ... });` —
+/// SYMMETRIC TWIN of the `on_tab_show` port (Q2147): the two bodies
+/// are structurally IDENTICAL — the only difference (hideTab vs
+/// showTab) lives INSIDE the host lambda and is invisible to the
+/// port (RECORDED fact, NOT fixed — probe P1.7 symmetry pin). The
+/// guard is the Q2133 `delegate_generic_sync_event` shape EXACTLY:
+/// the `lazy.gSyncOnlyPinnedTabs` ambient pref read is the
+/// host-side bool input; `tab.pinned` rides the `is_pinned` LEG and
+/// the `&&` SHORT-CIRCUITS — the pinned read NEVER happens when the
+/// flag is false (probe P1.1 read-counter witness). The target/
+/// window reads (`aEvent.target`, `tab.documentGlobal` — the local
+/// `window` const SHADOWS the JS global name, host-side) are
+/// host-resolved (u64 handle precedent — Q2133/Q2148); the
+/// `#runOnAllWindows` call WITH its lambda (getItemFromWindow +
+/// targetTab presence guard + gBrowser.hideTab FFI) is ONE
+/// host-conducted leg (P5 recorded seam; the Q2103
+/// `run_on_all_windows` iteration port — `window !== aWindow &&
+/// !closing` filter — documents the underlying machinery, same
+/// file; composition stays host-side). QUIRKS (recorded, NOT
+/// fixed): (1) the handler returns NOTHING (undefined -> unit) —
+/// the CONTRAST with `on_TabMove` (Promise.resolve, Q2148) and
+/// `on_TabPinned` (Promise.all — NOT ported here); (2) the
+/// leading-`#` private convention DROPPED (B171); (3) the lambda's
+/// inner presence guard (targetTab) is host-side. Probe
+/// b232_probe.js P1.1-P1.7.
+pub fn on_tab_hide(
+    event_target: u64,
+    g_sync_only_pinned_tabs: bool,
+    is_pinned: impl FnOnce(u64) -> bool,
+    run_on_all_windows: impl FnOnce(u64),
+) {
+    // JS: const tab = aEvent.target;
+    // JS: const window = tab.documentGlobal; — host-resolved reads.
+    // JS: if (lazy.gSyncOnlyPinnedTabs && !tab.pinned) {
+    //       return;
+    //     }
+    // the && short-circuits: is_pinned NEVER runs when the flag is
+    // false (probe P1.1 witness — Q2133 pattern).
+    if g_sync_only_pinned_tabs && !is_pinned(event_target) {
+        return;
+    }
+    // JS: this.#runOnAllWindows(window, win => { ... }); — the
+    // manager call with its lambda rides the host leg.
+    run_on_all_windows(event_target);
+}
+
+/// Clean-room port: the tab-show handler (`on_TabShow(aEvent)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:1518-1530`, Q2147 —
+/// size 13): the SYMMETRIC TWIN of `on_tab_hide` (Q2146) —
+/// identical guard (`lazy.gSyncOnlyPinnedTabs && !tab.pinned`, the
+/// Q2133 short-circuit shape) and identical leg shape; the ONLY
+/// difference (gBrowser.hideTab -> gBrowser.showTab) lives inside
+/// the host lambda (RECORDED, NOT fixed — probe P2 symmetry
+/// witnesses). Same host-resolved reads (target/documentGlobal,
+/// the `window` shadow noted in the twin's doc), same one-leg
+/// `#runOnAllWindows` seam, same unit return (the Promise
+/// contrast: the `on_TabMove` sibling Q2148 returns
+/// `Promise.resolve()` — the twins return NOTHING). QUIRKS
+/// (recorded, NOT fixed): see the twin's doc — the list is shared
+/// verbatim; the probe pins the twin symmetry on all four guard
+/// combinations (P1.7/P2.1-P2.3). Probe b232_probe.js P2.1-P2.6.
+pub fn on_tab_show(
+    event_target: u64,
+    g_sync_only_pinned_tabs: bool,
+    is_pinned: impl FnOnce(u64) -> bool,
+    run_on_all_windows: impl FnOnce(u64),
+) {
+    // JS: const tab = aEvent.target;
+    // JS: const window = tab.documentGlobal; — host-resolved reads.
+    // JS: if (lazy.gSyncOnlyPinnedTabs && !tab.pinned) {
+    //       return;
+    //     }
+    // the && short-circuits: is_pinned NEVER runs when the flag is
+    // false (probe P2.1 witness — Q2133 pattern).
+    if g_sync_only_pinned_tabs && !is_pinned(event_target) {
+        return;
+    }
+    // JS: this.#runOnAllWindows(window, win => { ... }); — the
+    // manager call with its lambda rides the host leg.
+    run_on_all_windows(event_target);
+}
