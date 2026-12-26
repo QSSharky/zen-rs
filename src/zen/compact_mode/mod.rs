@@ -10,6 +10,7 @@ pub mod layout_visibility;
 pub mod lib;
 pub mod mouse_actions;
 pub mod sidebar;
+pub mod startup_debug;
 pub mod tests;
 
 pub use compact_state::*;
