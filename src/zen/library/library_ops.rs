@@ -583,3 +583,185 @@ pub fn is_available(
     //   );
     get_bool_pref("zen.library.enabled") && !hides_tabs_toolbar()
 }
+
+// --- B238: the ZenLibrary «cache + swipe-tail + teardown» quad
+//     (Q1331/Q1373/Q1376/Q1384 — ZenLibrary.mjs :52/:790/:840/:966;
+//     the instance-cache + swipe-reset-tail + width-cache +
+//     teardown family). ДОМ = library_ops.rs (ops-конвенция
+//     B359/B360/B375/B376/B377 — тот же файл, struct KEPT
+//     UNTOUCHED: полей instance/canSwipe/beforeSwipeState/
+//     toolboxWidth/contentMounted/mounted/springControls/
+//     tabsObserver в скаффолдинге НЕТ — состояние едет
+//     ЗНАЧЕНИЯМИ (B235/B236/B237 carrier-прецедент). The
+//     stop_swipe (B377) end_swipe_action seam CLOSES here; the
+//     teardown wraps the B237 cancel_idle_cleanup port (stateless
+//     call seam). Clean-room; no original code copied.
+
+/// Clean-room port: the static instance getter (`static getInstance`,
+/// `src/zen/library/ZenLibrary.mjs:52-55`, Q1331 — size 4, static
+/// method — the B171 convention DROPPED): the static field `instance`
+/// (:51 — init null) rides IN/OUT BY VALUE (the carrier); `??=` (:53
+/// — NULLISH assignment: the querySelector leg runs ONLY when the
+/// field is null/undefined — `or_else` is the EXACT mirror; `Some(0)`
+/// is NOT nullish → the leg is SKIPPED and 0 rides — NO truthiness
+/// divergence here: the ??= checks null/undefined, NOT falsy); the
+/// literal `zen-library` (:53 — VERBATIM — the query-selector tag);
+/// the query_selector seam `impl FnOnce(&str) -> Option<u64>` (the
+/// spaces.rs list precedent widened to Option — querySelector
+/// ANSWERS null when absent); the absence is NOT cached: a null
+/// answer leaves the field null — the NEXT call re-queries (the ??=
+/// re-evaluates the right side while the field stays nullish).
+/// Probe b238_probe.js P1.1-P1.6.
+pub fn get_instance(
+    instance: Option<u64>,
+    query_selector: impl FnOnce(&str) -> Option<u64>,
+) -> Option<u64> {
+    // JS :53 — this.instance ??= document.querySelector("zen-library");
+    let instance = instance.or_else(|| query_selector("zen-library"));
+    // JS :54 — return this.instance;
+    instance
+}
+
+/// Clean-room port: the swipe-action ender (`#endSwipeAction`,
+/// `src/zen/library/ZenLibrary.mjs:790-803`, Q1373 — size 14,
+/// private `#` → plain fn convention — B171): the style write
+/// `this.style.pointerEvents = ""` (:791 — the set_style_property
+/// seam `impl FnOnce(u64, &str, &str)` — the manager_getters generic
+/// shape; literals `pointerEvents` + `""` VERBATIM); the #canSwipe
+/// false + #beforeSwipeState null writes (:792-793 — UNCONDITIONAL,
+/// no leg reads them — the carrier returns the post-pair (false,
+/// None); the #beforeSwipeState TYPE WOBBLE is RECORDED: number 0/1
+/// at :68/:675 vs null at :793 — the port models presence, the
+/// arithmetic consumer :735 is host-side); `removeAttribute(
+/// "transitioning")` (:794 — the in-file remove_attribute shape —
+/// the B236 release precedent; literal VERBATIM); the guard (:800 —
+/// `!ZenLibrary.isLibrarySlightlyOpen && !this.#springControls` —
+/// the STATIC-getter leg is the DONE is_library_slightly_open port
+/// (zen_library.rs:210) host-wired STATELESS `impl FnOnce() -> bool`
+/// (LEFT operand — ALWAYS evaluated; the && SHORT-CIRCUITS: true →
+/// the spring check and the cleanup NEVER run — probe P2.4); the
+/// #springControls presence (:60 — init null; the .stop() consumer
+/// :568-569 is host-side) rides Option<u64> — the JS TRUTHY check
+/// `!handle`: 0 is FALSY → JS runs the cleanup, the port
+/// `is_none()` SKIPS Some(0) — the B358 I10 presence divergence
+/// RECORDED (probe P2.8); `this.#cleanup()` (:801 — Q1382 s33 NS —
+/// the closure-injection seam `impl FnOnce()` — the B368/B237
+/// precedent). The B377 stop_swipe seam `end_swipe_action: impl
+/// FnOnce(u64)` CLOSES here (the host wires the instance handle).
+/// Probe b238_probe.js P2.1-P2.8.
+pub fn end_swipe_action(
+    instance: u64,
+    is_slightly_open: impl FnOnce() -> bool,
+    spring_controls: Option<u64>,
+    set_style_property: impl FnOnce(u64, &str, &str),
+    remove_attribute: impl FnOnce(u64, &'static str),
+    cleanup: impl FnOnce(),
+) -> (bool, Option<u64>) {
+    // JS :791 — this.style.pointerEvents = "";
+    set_style_property(instance, "pointerEvents", "");
+    // JS :792-793 — this.#canSwipe = false;
+    //     this.#beforeSwipeState = null; — unconditional; the
+    //     post-pair rides the return.
+    // JS :794 — this.removeAttribute("transitioning");
+    remove_attribute(instance, "transitioning");
+    // JS :800-802 — if (!ZenLibrary.isLibrarySlightlyOpen
+    //     && !this.#springControls) { this.#cleanup(); }
+    if !is_slightly_open() && spring_controls.is_none() {
+        cleanup();
+    }
+    // JS :792-793 post-state: #canSwipe false + #beforeSwipeState null.
+    (false, None)
+}
+
+/// Clean-room port: the toolbox-width refresher (`#refreshToolboxWidth`,
+/// `src/zen/library/ZenLibrary.mjs:840-843`, Q1376 — size 4, private
+/// `#` → plain fn convention — B171): the bounds leg `window.
+/// windowUtils.getBoundsWithoutFlushing(gNavToolbox).width` (:841-842
+/// — the B226 quadruple seam `impl FnOnce(u64) -> (f64, f64, f64,
+/// f64)` — the glance open_glance_for_search shape; ONLY width
+/// (index 2) is read — top/left/height IGNORED); the gNavToolbox
+/// ambient handle rides the B237 get_nav_toolbox leg `impl FnOnce()
+/// -> Option<u64>` (the vertical_tabs host-injected precedent); JS
+/// has NO guard — an absent gNavToolbox TypeError-s on `.width`; the
+/// port SKIPS the leg and the field keeps its value (the B133
+/// no-throw divergence RECORDED — the in/out carrier returns the
+/// UNCHANGED width on the skip); the #toolboxWidth write (:841 —
+/// field :62 init 0) rides the carrier. Probe b238_probe.js
+/// P3.1-P3.5.
+pub fn refresh_toolbox_width(
+    toolbox_width: f64,
+    get_nav_toolbox: impl FnOnce() -> Option<u64>,
+    get_bounds_without_flushing: impl FnOnce(u64) -> (f64, f64, f64, f64),
+) -> f64 {
+    // JS :841-842 — this.#toolboxWidth =
+    //     window.windowUtils.getBoundsWithoutFlushing(gNavToolbox).width;
+    match get_nav_toolbox() {
+        Some(toolbox) => {
+            let (_rect_top, _rect_left, rect_width, _rect_height) =
+                get_bounds_without_flushing(toolbox);
+            rect_width
+        }
+        // JS: no guard — an absent gNavToolbox TypeError-s; the port
+        // SKIPS (B133) — the field keeps its value.
+        None => toolbox_width,
+    }
+}
+
+/// Clean-room port: the full teardown (`#teardown`, `src/zen/library/
+/// ZenLibrary.mjs:966-973`, Q1384 — size 8, private `#` → plain fn
+/// convention — B171): `Services.prefs.removeObserver(HIDDEN_TABS_PREF,
+/// this.#tabsObserver)` (:967 — the spaces_lifecycle remove_observer
+/// `impl FnOnce(u64, &str)` shape — (handle, topic); the literal
+/// `zen.library.hidden-tabs` VERBATIM INLINE per the hidden_tabs
+/// (Q1332) in-file precedent — the const HIDDEN_TABS_PREF (:38) is
+/// NOT re-declared; the #tabsObserver handle (:121 — the observer
+/// object) rides the u64 parameter — NO presence guard: the field is
+/// always an object); `this.#cleanup()` (:968 — Q1382 s33 NS — the
+/// closure-injection seam `impl FnOnce()` — the B368 precedent);
+/// `this.#cancelIdleCleanup()` (:969 — the B237 DONE port — the
+/// STATELESS call seam `impl FnOnce()`: the timer state rides the
+/// HOST closure capture — teardown itself never touches
+/// #cleanupTimer/#idleCleanup); the #contentMounted false write
+/// (:970 — unconditional) + the #mounted reset (:971 — `new Set(
+/// [this.activeTab])` — EXACTLY ONE element; the Set shape is
+/// HOST-SIDE per the B237 mounted-quirk precedent — the port models
+/// the reset as the carrier pair (false, vec![active_tab]); the
+/// activeTab read (:971 — the DONE getter :225 — HOST-EXTRACT &str
+/// per the tell_section precedent); `this._content?.replaceChildren()`
+/// (:972 — the _content static-queries lazy getter (:89 — the
+/// `#zen-library-content` selector rides HOST-side per the B179
+/// lazy-getter precedent — NO selector literal in the port) — the
+/// `?.` is GENUINELY optional in JS (null → SKIP — NO divergence
+/// here, unlike the clear TypeError case); the get_content leg
+/// `impl FnOnce() -> Option<u64>` + replace_children `impl FnOnce
+/// (u64)`. Probe b238_probe.js P4.1-P4.8.
+pub fn teardown(
+    tabs_observer: u64,
+    remove_observer: impl FnOnce(u64, &str),
+    cleanup: impl FnOnce(),
+    cancel_idle_cleanup: impl FnOnce(),
+    active_tab: &str,
+    get_content: impl FnOnce() -> Option<u64>,
+    replace_children: impl FnOnce(u64),
+) -> (bool, Vec<String>) {
+    // JS :967 — Services.prefs.removeObserver(HIDDEN_TABS_PREF,
+    //     this.#tabsObserver); — HIDDEN_TABS_PREF =
+    //     "zen.library.hidden-tabs" (:38 — VERBATIM inline).
+    remove_observer(tabs_observer, "zen.library.hidden-tabs");
+    // JS :968 — this.#cleanup(); — Q1382 (s33 NS) closure-injection.
+    cleanup();
+    // JS :969 — this.#cancelIdleCleanup(); — the B237 port (the
+    //     stateless call seam — the timer state rides the host
+    //     closure).
+    cancel_idle_cleanup();
+    // JS :970-971 — this.#contentMounted = false; this.#mounted =
+    //     new Set([this.activeTab]); — the carrier post-pair (the
+    //     Set shape host-side — the B237 mounted-quirk precedent).
+    let post = (false, vec![active_tab.to_string()]);
+    // JS :972 — this._content?.replaceChildren(); — ?. genuinely
+    // optional: null content SKIPS (no divergence).
+    if let Some(content) = get_content() {
+        replace_children(content);
+    }
+    post
+}

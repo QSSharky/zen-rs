@@ -26,8 +26,9 @@ pub use zen_library::{
 pub mod library_ops;
 pub use library_ops::{
     attach_wrapper_to_swipe, cancel_idle_cleanup, clear_style_properties, detach_wrapper_of_swipe,
-    hold_sidebar_commands, is_available, release_sidebar_commands, restore_window_buttons,
-    schedule_idle_cleanup, stop_swipe, tell_section, update_mounted_sections,
+    end_swipe_action, get_instance, hold_sidebar_commands, is_available, refresh_toolbox_width,
+    release_sidebar_commands, restore_window_buttons, schedule_idle_cleanup, stop_swipe, teardown,
+    tell_section, update_mounted_sections,
 };
 
 pub mod zen_library_utils;
