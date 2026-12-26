@@ -4,6 +4,7 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod compact_state;
+pub mod flash;
 pub mod has_polyfill_observer;
 pub mod hover_geometry;
 pub mod layout_visibility;
@@ -14,6 +15,7 @@ pub mod startup_debug;
 pub mod tests;
 
 pub use compact_state::*;
+pub use flash::*;
 pub use has_polyfill_observer::*;
 pub use hover_geometry::*;
 pub use layout_visibility::*;
