@@ -433,3 +433,153 @@ pub fn release_sidebar_commands(
     // JS :873 — this.#disabledCommands = [];
     Vec::new()
 }
+
+// --- B237: the ZenLibrary «cleanup trio + availability» section
+//     (Q1354/Q1358/Q1359/Q1360 — ZenLibrary.mjs :396/:476/:494/:505;
+//     the style-cleanup + idle-cleanup pair + availability
+//     predicate). ДОМ = library_ops.rs (ops-конвенция
+//     B359/B360/B375/B376/B377 — тот же файл, struct KEPT
+//     UNTOUCHED: полей #cleanupTimer/#idleCleanup в скаффолдинге
+//     НЕТ — состояние едет ЗНАЧЕНИЯМИ (вход/выход), B235/B236
+//     carrier-прецедент). The timer callback body is HOST-SIDE
+//     (the B205 schedule_close precedent). Clean-room; no
+//     original code copied.
+
+/// The VERBATIM `CLEANUP_DELAY_MS` constant (`ZenLibrary.mjs:39` —
+/// 30000): the setTimeout delay of the idle-cleanup scheduling
+/// (:491). File-LOCAL (private — not re-exported). The companion
+/// `IDLE_CLEANUP_TIMEOUT_MS` (:40 — 2000) rides INSIDE the timer
+/// callback body — host-side timer semantics (the B205 precedent),
+/// so it is documented there and NOT declared here (an unused
+/// file-local const would trip dead_code).
+const CLEANUP_DELAY_MS: u64 = 30000;
+
+/// Clean-room port: the idle-cleanup canceller
+/// (`#cancelIdleCleanup`, `src/zen/library/ZenLibrary.mjs:494-503`,
+/// Q1359 — size 10, private `#` → plain fn convention — B171): the
+/// TWO guarded cancellations in source order — clearTimeout FIRST
+/// (:495-498), cancelIdleCallback SECOND (:499-502) — each nulling
+/// its field after the leg. The fields ride IN/OUT as values (the
+/// B235/B236 carrier precedent — the JS method returns undefined;
+/// the port returns the post-call pair). QUIRK (recorded NOT
+/// fixed): the JS TRUTHINESS guards `if (this.#cleanupTimer)` —
+/// handle 0 is FALSY and SKIPS (probe P1.5); the port models
+/// PRESENCE — Some(0) RUNS the leg (the B358 I10 discipline).
+/// Probe b237_probe.js P1.1-P1.6.
+pub fn cancel_idle_cleanup(
+    mut cleanup_timer: Option<u64>,
+    mut idle_cleanup: Option<u64>,
+    mut clear_timeout: impl FnMut(u64),
+    mut cancel_idle_callback: impl FnMut(u64),
+) -> (Option<u64>, Option<u64>) {
+    // JS :495-498 — if (this.#cleanupTimer) {
+    //     window.clearTimeout(this.#cleanupTimer);
+    //     this.#cleanupTimer = null; }
+    if let Some(timer) = cleanup_timer {
+        clear_timeout(timer);
+        cleanup_timer = None;
+    }
+    // JS :499-502 — if (this.#idleCleanup) {
+    //     window.cancelIdleCallback(this.#idleCleanup);
+    //     this.#idleCleanup = null; }
+    if let Some(handle) = idle_cleanup {
+        cancel_idle_callback(handle);
+        idle_cleanup = None;
+    }
+    (cleanup_timer, idle_cleanup)
+}
+
+/// Clean-room port: the idle-cleanup scheduler
+/// (`#scheduleIdleCleanup`, `src/zen/library/ZenLibrary.mjs:476-492`,
+/// Q1358 — size 17, private `#` → plain fn convention — B171): the
+/// :477 `this.#cancelIdleCleanup()` call rides as the
+/// CLOSURE-INJECTION seam (the B368 hideToast precedent — the host
+/// wires the cancel_idle_cleanup port above; the cancel's TIMER
+/// output is overwritten by the :478 assignment — JS-faithful, the
+/// IDLE output propagates — the seam contract). Then the
+/// setTimeout (:478/:491) with the VERBATIM delay CLEANUP_DELAY_MS
+/// (30000, :39). The timer callback body (:479-490) is HOST-SIDE
+/// timer semantics (the B205 schedule_close precedent): on fire —
+/// the timer field nulls (:479), requestIdleCallback with the
+/// VERBATIM { timeout: IDLE_CLEANUP_TIMEOUT_MS } (2000, :40/:489)
+/// (:480), and the idle body (:482-487 — idleCleanup null,
+/// stylesLoaded null, contentMounted false, mounted = Set of
+/// EXACTLY ONE element [activeTab], requestUpdate) — all witnessed
+/// by probe P2.4-P2.6, NOT port-side. The synchronous output: the
+/// set handle + the cancel seam's idle output. Probe
+/// b237_probe.js P2.1-P2.6.
+pub fn schedule_idle_cleanup(
+    cleanup_timer: Option<u64>,
+    idle_cleanup: Option<u64>,
+    cancel_idle_cleanup: impl FnOnce(Option<u64>, Option<u64>) -> (Option<u64>, Option<u64>),
+    set_timeout: impl FnOnce(u64) -> Option<u64>,
+) -> (Option<u64>, Option<u64>) {
+    // JS :477 — this.#cancelIdleCleanup(); — the guarded pair nulls
+    // BOTH fields (:497/:501); the timer output is overwritten below
+    // (probe P2.3), the idle output propagates (seam contract).
+    let (_, idle_cleanup) = cancel_idle_cleanup(cleanup_timer, idle_cleanup);
+    // JS :478-491 — this.#cleanupTimer = window.setTimeout(() => {
+    //     this.#cleanupTimer = null; ... }, CLEANUP_DELAY_MS); — the
+    // callback body is HOST-SIDE (the B205 precedent — documented
+    // above; probe P2.4-P2.6).
+    let cleanup_timer = set_timeout(CLEANUP_DELAY_MS);
+    (cleanup_timer, idle_cleanup)
+}
+
+/// Clean-room port: the style-properties clearer
+/// (`#clearStyleProperties`, `src/zen/library/ZenLibrary.mjs:396-401`,
+/// Q1354 — size 6, private `#` → plain fn convention — B171): the
+/// FOUR removeProperty calls in statement order — appContentWrapper
+/// transform (:397), toastContainer transform (:398), gNavToolbox
+/// transform (:399), gNavToolbox opacity (:400) — the property
+/// literals VERBATIM. The ambient getters ride as legs: the TWO
+/// lazy getters (the B179 modules lazy_getter_app_content /
+/// lazy_getter_toast_container) and the bare chrome global
+/// gNavToolbox (host-injected — the vertical_tabs wirings
+/// precedent); gNavToolbox is ONE get + TWO removes (the stable
+/// handle — modeling choice recorded). QUIRK (recorded NOT
+/// fixed): the JS has NO null guard — a null element throws
+/// TypeError (probe P3.5-P3.7); the port SKIPS the None legs (the
+/// B133 no-throw-path discipline). Probe b237_probe.js P3.1-P3.7.
+pub fn clear_style_properties(
+    get_app_content_wrapper: impl FnOnce() -> Option<u64>,
+    get_toast_container: impl FnOnce() -> Option<u64>,
+    get_nav_toolbox: impl FnOnce() -> Option<u64>,
+    mut remove_property: impl FnMut(u64, &'static str),
+) {
+    // JS :397 — lazy.appContentWrapper.style.removeProperty("transform");
+    if let Some(el) = get_app_content_wrapper() {
+        remove_property(el, "transform");
+    }
+    // JS :398 — lazy.toastContainer.style.removeProperty("transform");
+    if let Some(el) = get_toast_container() {
+        remove_property(el, "transform");
+    }
+    // JS :399-400 — gNavToolbox.style.removeProperty("transform");
+    //     gNavToolbox.style.removeProperty("opacity"); — ONE get
+    // (the stable host-injected handle), TWO removes.
+    if let Some(el) = get_nav_toolbox() {
+        remove_property(el, "transform");
+        remove_property(el, "opacity");
+    }
+}
+
+/// Clean-room port: the library-availability predicate
+/// (`static get isAvailable`, `src/zen/library/ZenLibrary.mjs:505-510`,
+/// Q1360 — size 6): the TWO ambient reads in operand order — the
+/// VERBATIM pref id "zen.library.enabled" (:507 — the get_bool_pref
+/// leg, the media enabled precedent) && !gZenVerticalTabsManager.
+/// hidesTabsToolbar (:508 — the LAZY FnOnce leg, the split_view
+/// can_split precedent — the SAME flag). QUIRK preserved (the &&
+/// SHORT-CIRCUIT): pref false -> the hides leg NEVER runs (probe
+/// P4.2). Probe b237_probe.js P4.1-P4.6.
+pub fn is_available(
+    get_bool_pref: impl FnOnce(&str) -> bool,
+    hides_tabs_toolbar: impl FnOnce() -> bool,
+) -> bool {
+    // JS :506-509 — return (
+    //     Services.prefs.getBoolPref("zen.library.enabled") &&
+    //     !gZenVerticalTabsManager.hidesTabsToolbar
+    //   );
+    get_bool_pref("zen.library.enabled") && !hides_tabs_toolbar()
+}
