@@ -170,3 +170,151 @@ pub fn detach_workspace_swipe_gestures(
         remove_listener(element, event_type, handler, true);
     }
 }
+
+// --- B228: the ZenSpacesSwipe «swipe-state pair» (Q2803 + Q2807) ---
+// The two `#swipeState`-domain readers/writers of `ZenSpacesSwipe`
+// (`src/zen/spaces/ZenSpacesSwipe.mjs`): `#decideAction` (:251) THEN
+// the `isGestureActive` getter (:329) — the pair ESTABLISHES the
+// SwipeState port domain in this house (the B227 deferral reason for
+// Q2807 — «the SwipeState domain is not yet established» — is
+// satisfied IN this batch). Same file as the B361/B227 precedents
+// (the class-named file; every other spaces file stays UNTOUCHED).
+
+/// Slice of `#swipeState.allowed` (:48-49 init —
+/// `allowed: { library: false, addSpace: false }`; :183-186 reset —
+/// `library: libraryOpen || lazy.ZenLibrary.readySwipeOpenLibrary()`,
+/// `addSpace: this.#addSwipe.readySwipeAddSpace()`): WHICH of the
+/// ACTIONS the swipe may turn into. HOST-state input — the host
+/// computes the flags through its own FFI legs (the B226
+/// host-state-slice precedent: tabbox_children / flush-holder).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SwipeAllowedActions {
+    /// The `library` flag (the `allowed.library` field).
+    pub library: bool,
+    /// The `addSpace` flag (the `allowed.addSpace` field — the
+    /// camelCase original field name maps to the snake_case port).
+    pub add_space: bool,
+}
+
+/// The two ACTIONS-table values (:24-27 — `LIBRARY: "library"`,
+/// `ADD_SPACE: "add-space"`) VERBATIM. PORT-owned literals (the
+/// B361 class-statics precedent — itself citing B359
+/// MAX_CACHE_ENTRIES / B122 VERBATIM); the literals NEVER drift —
+/// probe P1.13 carries an independent copy (no case/hyphen drift).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SwipeAction {
+    /// The `ACTIONS.LIBRARY` value ("library").
+    Library,
+    /// The `ACTIONS.ADD_SPACE` value ("add-space").
+    AddSpace,
+}
+
+impl SwipeAction {
+    /// The VERBATIM string the original writes onto
+    /// `#swipeState.action`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            SwipeAction::Library => "library",
+            SwipeAction::AddSpace => "add-space",
+        }
+    }
+}
+
+/// Clean-room `#decideAction(translateX)`. Original
+/// `src/zen/spaces/ZenSpacesSwipe.mjs:251-267` (Q2803 — size 17):
+/// the falsy gate `if (!translateX) { return; }` (JS TRUTHINESS —
+/// 0 / -0 / NaN are falsy, NOT a strict `== 0` compare); the
+/// `towardsLibrary` ternary over `lazy.ZenLibrary.libraryOnRight`
+/// (the AMBIENT lazy read rides a host-supplied input — documented
+/// seam); the if/else-if branch pair — the LIBRARY branch
+/// (`allowed.library && towardsLibrary` → action LIBRARY +
+/// `lazy.ZenLibrary.startSwipe()`) or the ADD_SPACE branch
+/// (`allowed.addSpace && !towardsLibrary` → action ADD_SPACE +
+/// `this.#addSwipe.startSwipe()` — the `#addSwipe` carrier method
+/// is a host-conducted leg). The state WRITE rides the `set_action`
+/// leg called BEFORE the start leg — the original's write-then-call
+/// order is PRESERVED (the port never reorders side effects); the
+/// returned `Option<SwipeAction>` is the branch witness (host may
+/// ALSO apply the write — the B361 written-state convention).
+/// QUIRKS (recorded, NOT fixed): (1) the falsy gate covers 0 / -0 /
+/// NaN (JS truthiness); (2) `towardsLibrary` INVERTS with
+/// `libraryOnRight` (true → `< 0`, false → `> 0`); (3) DIRECTION
+/// MISMATCH — an allowed action pointing the WRONG way leaves the
+/// state UNTOUCHED (no fallback: the addSpace branch demands
+/// `!towardsLibrary`); (4) branch order — LIBRARY checked FIRST
+/// (if/else-if); (5) the implicit `undefined` return maps to
+/// `None`; (6) the `#`-private convention is DROPPED (B171 — the
+/// same convention drop as apply_swipe_threshold above, B361).
+/// Probe b228_probe.js P1.1-P1.14.
+#[must_use]
+pub fn decide_action(
+    translate_x: f64,
+    allowed: &SwipeAllowedActions,
+    library_on_right: bool,
+    mut set_action: impl FnMut(SwipeAction),
+    start_library: impl FnOnce(),
+    start_add_space: impl FnOnce(),
+) -> Option<SwipeAction> {
+    // JS: if (!translateX) { return; } — the FALSY gate: 0 / -0 /
+    // NaN are falsy in JS (IEEE: -0.0 == 0.0 is true; NaN fails
+    // both arms below only via is_nan).
+    if translate_x == 0.0 || translate_x.is_nan() {
+        return None;
+    }
+    // JS: const towardsLibrary = lazy.ZenLibrary.libraryOnRight
+    //       ? translateX < 0 : translateX > 0;
+    let towards_library = if library_on_right {
+        translate_x < 0.0
+    } else {
+        translate_x > 0.0
+    };
+    // JS: if (allowed.library && towardsLibrary) {
+    //       this.#swipeState.action = ZenSpacesSwipe.ACTIONS.LIBRARY;
+    //       lazy.ZenLibrary.startSwipe();
+    //     } else if (allowed.addSpace && !towardsLibrary) {
+    //       this.#swipeState.action = ZenSpacesSwipe.ACTIONS.ADD_SPACE;
+    //       this.#addSwipe.startSwipe();
+    //     }
+    if allowed.library && towards_library {
+        set_action(SwipeAction::Library);
+        start_library();
+        Some(SwipeAction::Library)
+    } else if allowed.add_space && !towards_library {
+        set_action(SwipeAction::AddSpace);
+        start_add_space();
+        Some(SwipeAction::AddSpace)
+    } else {
+        // No branch matches (direction mismatch or nothing allowed):
+        // the original leaves the state UNTOUCHED — no fallback.
+        None
+    }
+}
+
+/// Slice of `#swipeState` that the `isGestureActive` getter reads
+/// (:43 init — `isGestureActive: false`; :176 reset — `true`).
+/// MINIMAL slice — the other state fields (deltaMultiplier /
+/// lastDelta / direction) belong to OTHER ports' domains (the
+/// handleSwipeUpdate family).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SwipeStateFlag {
+    /// The `isGestureActive` flag.
+    pub is_gesture_active: bool,
+}
+
+/// Clean-room `isGestureActive` getter. Original
+/// `src/zen/spaces/ZenSpacesSwipe.mjs:329-331` (Q2807 — size 3):
+/// `return this.#swipeState?.isGestureActive;` — the OPTIONAL
+/// CHAIN (`?.`) propagates a NULLISH state to `None`, NEVER to
+/// `Some(false)` (witnesses P2.3/P2.4). QUIRKS (recorded, NOT
+/// fixed): (1) the `?.` is DEFENSIVE — `#swipeState` is ALWAYS
+/// initialized (the :42-50 field literal), so the nullish leg is
+/// unreachable in practice (recorded, not fixed); (2) the
+/// `#`-private GETTER convention is DROPPED (B171 — the same
+/// convention drop as above, B361); (3) the port takes the MINIMAL
+/// slice (one flag), not the whole state object. Probe
+/// b228_probe.js P2.1-P2.5.
+#[must_use]
+pub fn is_gesture_active(state: Option<&SwipeStateFlag>) -> Option<bool> {
+    // JS: return this.#swipeState?.isGestureActive;
+    state.map(|s| s.is_gesture_active)
+}

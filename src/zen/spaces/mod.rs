@@ -166,8 +166,9 @@ pub use space_element::{
 };
 pub use space_icons::{active_index, WorkspaceButton};
 pub use spaces_swipe::{
-    apply_swipe_threshold, attach_workspace_swipe_gestures, detach_workspace_swipe_gestures,
-    SwipeGestureElementHandle, SwipeGestureHandlerHandle, SwipeThresholds,
+    apply_swipe_threshold, attach_workspace_swipe_gestures, decide_action,
+    detach_workspace_swipe_gestures, is_gesture_active, SwipeAction, SwipeAllowedActions,
+    SwipeGestureElementHandle, SwipeGestureHandlerHandle, SwipeStateFlag, SwipeThresholds,
 };
 pub use tab_switch::{
     switch_tab_if_needed, SwitchTab, SwitchTabDocumentGlobal, SwitchTabInput, SwitchTabResult,
