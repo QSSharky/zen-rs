@@ -878,3 +878,209 @@ pub fn set_container(
     // JS :870 — this.#updateContainerPill();
     update_container_pill();
 }
+
+// --- B241: the open-in-space UI pair (Q1818 + Q1816 —
+//     ZenLittleWindowChrome.mjs; the established home for this
+//     file's ports — the B356/B360/B239/B240 precedent; the lib.rs
+//     scaffolding KEPT UNTOUCHED — the state rides VALUES through
+//     the seams, the B235-B240 precedent). The two rows are the
+//     getSpaces consumers on the UI side: the open-label updater
+//     (title + l10n branch) and the spaces-popup filler (per-space
+//     menuitem plans). The sibling call shortenSpaceName (Q1817,
+//     DONE — the B356 port at :276) rides the CLOSURE-INJECTION seam
+//     (the B368 precedent — the host wires the grapheme segmentation
+//     + the port). REJECTED/DEFERRED from the slice at triage:
+//     isOwnDownload Q1786 (zero-logic host-fold — the B239 rejection
+//     class), openInSpaceInsteadOfFullscreen Q1814 / buildOpenInSpace
+//     Q1815 / buildUrlbarCloseButton Q1813 (the listener class B240 +
+//     XUL fragments + the deferred #onActivate dependency),
+//     fitToUrlbar Q1810 (async .then — B224), the download family
+//     Q1785/Q1787/Q1788 (async + heavy DOM + ambient).
+
+/// The `OPEN_IN_SPACE_L10N_ID` module literal (:757 — the port-owned
+/// VALUE "zen-little-window-open-in-space"); the active-branch l10n
+/// id of the open label (Q1818, :755-759). PAIRED with
+/// `OPEN_IN_NEW_WINDOW_L10N_ID` (the else branch) — the l10n-literal
+/// pair, the B173/B178/B240 single-source discipline.
+const OPEN_IN_SPACE_L10N_ID: &str = "zen-little-window-open-in-space";
+
+/// The `OPEN_IN_NEW_WINDOW_L10N_ID` module literal (:763 — the
+/// port-owned VALUE "zen-little-window-open-in-new-window"); the
+/// no-active-space fallback l10n id (Q1818, :761-764).
+const OPEN_IN_NEW_WINDOW_L10N_ID: &str = "zen-little-window-open-in-new-window";
+
+/// Carrier for the per-space member surface (the B360 ContainerIdentity
+/// precedent — the port NEVER reads the space OBJECT; the members are
+/// host-extracted — the B172/B177/B185 member-surface family): uuid
+/// (:707/:717 — BARE in the original, contract-backed; setAttribute
+/// coerces non-strings but the JSDoc domain is string), icon
+/// (:708-711/:715 — OPTIONAL through the `?.` — None = null/undefined),
+/// name (:711 — bare, contract-backed).
+#[derive(Clone, Debug, PartialEq)]
+pub struct SpaceLegs {
+    pub uuid: String,
+    pub icon: Option<String>,
+    pub name: String,
+}
+
+/// Carrier for the emitted menuitem plan (the B360 ContainerMenuOptions
+/// precedent — the port computes ALL the DECISIONS; the DOM mechanics
+/// ride the emit seam). The field order mirrors the JS SOURCE order
+/// (:707 uuid attribute / :709-712 label attribute / :713-716 iconic
+/// class + image attribute / :717-720 radio + checked attributes); the
+/// host applies them in that order.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SpaceItemPlan {
+    pub uuid: String,
+    pub label: String,
+    pub iconic: bool,
+    pub image: Option<String>,
+    pub radio: bool,
+}
+
+/// Clean-room port: the open-label updater (`#updateOpenLabel()`,
+/// `src/zen/little-window/ZenLittleWindowChrome.mjs:751-766`, Q1818 —
+/// size 16 (<= 20 — the floor-7 test set), private `#` → plain fn
+/// convention — B171): the getter (:752) — `lazy.ZenLittleWindow
+/// .getSpaces()` (the AMBIENT global — host-side; the B173 family) —
+/// the active member surface rides as (presence bool, name Option):
+/// the object-truthiness gate (:754) folds into the PRESENCE bool
+/// (the JSDoc `active: object|null` — an object is ALWAYS truthy —
+/// the B239/B356 class). The title write (:753) —
+/// `this.#openLabel.title = active?.name ?? ""` — the `??` catches
+/// BOTH the absent active (`?.` → undefined) AND a nullish name; the
+/// port folds them into ONE Option (the host obligation: the name is
+/// extracted as `active.map(name)` — None when absent — the B185
+/// member-write seam). The gate taken → (:755-759)
+/// `document.l10n.setAttributes(this.#openLabel,
+/// "zen-little-window-open-in-space", { space:
+/// this.#shortenSpaceName(active.name) })` — the VERBATIM l10n id
+/// port-owned (OPEN_IN_SPACE_L10N_ID); the SIBLING call (:758) rides
+/// the closure-injection seam (the B368 precedent — the host wires
+/// the B356 shorten_space_name + the grapheme segmentation). QUIRK
+/// (recorded NOT fixed): inside the gate the JS passes active.name
+/// AS-IS — a nullish name reaches shortenSpaceName as undefined
+/// (probe P1.5 pins the JS behavior; the JSDoc contract excludes it —
+/// cloned spaces always carry name); the port defaults the seam input
+/// to "". The gate NOT taken → (:761-764)
+/// `setAttributes(this.#openLabel,
+/// "zen-little-window-open-in-new-window")` — the TWO-ARGUMENT call:
+/// the seam models the absent third argument as None. The call sites
+/// (:113 the activate listener / :120 the promiseInitialized.then)
+/// are host-side temporal — the listener class NOT ported. The JS
+/// method returns undefined (no carrier). Probe b241_probe.js
+/// P1.1-P1.7.
+pub fn update_open_label(
+    active_present: bool,
+    active_name: Option<String>,
+    set_title: impl FnOnce(String),
+    shorten_name: impl FnOnce(&str) -> String,
+    set_l10n_attributes: impl FnOnce(&'static str, Option<String>),
+) {
+    // JS :753 — this.#openLabel.title = active?.name ?? "";
+    // The ?? fold: the absent active AND the nullish name BOTH arrive
+    // as None → "" (the port never reads the name when absent — the
+    // host extraction contract).
+    set_title(active_name.as_deref().unwrap_or("").to_string());
+    // JS :754 — if (active) { ... } else { ... } — the
+    // object-truthiness gate (the presence bool; the B239/B356 class).
+    if active_present {
+        // JS :755-759 — the space branch; the sibling call rides the
+        // closure-injection seam (the B368 precedent). QUIRK
+        // (recorded): a nullish name reaches the JS shortenSpaceName
+        // as undefined (probe P1.5); the port defaults the seam input
+        // to "" (contract-excluded).
+        let name = active_name.as_deref().unwrap_or("");
+        set_l10n_attributes(OPEN_IN_SPACE_L10N_ID, Some(shorten_name(name)));
+    } else {
+        // JS :761-764 — the fallback branch; the TWO-argument
+        // setAttributes call — the seam models the absent third
+        // argument as None.
+        set_l10n_attributes(OPEN_IN_NEW_WINDOW_L10N_ID, None);
+    }
+}
+
+/// Clean-room port: the spaces-popup filler (`#fillSpacesPopup
+/// (aPopup)`, `src/zen/little-window/ZenLittleWindowChrome.mjs:702-723`,
+/// Q1816 — size 22 (> 20 — the per-branch witness class), private `#` →
+/// plain fn convention — B171): the getter (:703) — the ambient
+/// getSpaces (host-side) — the spaces ride the carrier slice, the
+/// active uuid rides the Option. The clear (:704) —
+/// `aPopup.replaceChildren()` — rides the host-side seam. The per-space
+/// loop (:705): the port computes ALL the DECISIONS — (1) isSvg (:708)
+/// — `space.icon?.endsWith(".svg")` — the `?.` TRI-STATE
+/// (undefined/false/true) collapses into the Rust bool for the two
+/// downstream gates (the absent icon answers FALSY); the VERBATIM
+/// ".svg" suffix port-owned. (2) label (:709-712) — the TERNARY
+/// `space.icon && !isSvg ? `${space.icon}  ${space.name}` :
+/// space.name` — the `&&` truthiness (the icon null/undefined/"" ALL
+/// falsy → the name leg) AND the VERBATIM DOUBLE SPACE between icon
+/// and name. (3) radio (:717-720) — the STRICT `===` against
+/// `active?.uuid`: the absent active → undefined vs the
+/// contract-backed string uuid → false (probe P2.8). QUIRK (recorded
+/// NOT fixed): contract-violating data (a uuid-less space + the absent
+/// active) would mark the item radio in the JS (undefined ===
+/// undefined) — the port String domain excludes that leg. The DOM
+/// mechanics ride the emit seam (the createXULElement "menuitem" :706
+/// / the setAttribute legs / the classList.add "menuitem-iconic" :714
+/// / the appendChild :721 — ALL host-side, the B185 family): the host
+/// applies the SpaceItemPlan in the recorded SOURCE order — create →
+/// zen-workspace-id → label → [iconic: class + image] → [radio:
+/// type=radio + checked="true"] → append. The emit seam is called once
+/// per space → FnMut + mut (the B240 E0382 double-call lesson applied
+/// UP-FRONT). The call site (:684 the popupshowing listener) is
+/// host-side temporal. The JS method returns undefined (no carrier).
+/// Probe b241_probe.js P2.1-P2.10.
+pub fn fill_spaces_popup(
+    spaces: &[SpaceLegs],
+    active_uuid: Option<String>,
+    replace_children: impl FnOnce(),
+    mut emit_item: impl FnMut(SpaceItemPlan),
+) {
+    // JS :704 — aPopup.replaceChildren();
+    replace_children();
+    // JS :705 — for (const space of spaces) {
+    for space in spaces {
+        // JS :708 — const isSvg = space.icon?.endsWith(".svg");
+        // The `?.` tri-state collapses: the absent icon answers FALSY
+        // for the downstream gates.
+        let icon = space.icon.as_deref();
+        let is_svg = icon.is_some_and(|value| value.ends_with(".svg"));
+        // JS :709-712 — item.setAttribute("label", space.icon &&
+        //     !isSvg ? `${space.icon}  ${space.name}` : space.name);
+        // The `&&` truthiness: the "" icon is ALSO falsy → the name
+        // leg; the VERBATIM double space.
+        let label = match icon {
+            Some(value) if !value.is_empty() && !is_svg => {
+                format!("{value}  {}", space.name)
+            }
+            _ => space.name.clone(),
+        };
+        // JS :713-716 — if (isSvg) { item.classList.add(
+        //     "menuitem-iconic"); item.setAttribute("image",
+        //     space.icon); }
+        let image = if is_svg {
+            icon.map(str::to_owned)
+        } else {
+            None
+        };
+        // JS :717-720 — if (space.uuid === active?.uuid) {
+        //     item.setAttribute("type", "radio");
+        //     item.setAttribute("checked", "true"); }
+        // The strict ===; the absent active → None vs Some(uuid) →
+        // false (the contract-violating undefined leg excluded —
+        // recorded in the doc).
+        let radio = active_uuid
+            .as_deref()
+            .is_some_and(|value| value == space.uuid);
+        // JS :706-721 — the host applies the plan in the source order
+        // (create → uuid → label → [iconic] → [radio] → append).
+        emit_item(SpaceItemPlan {
+            uuid: space.uuid.clone(),
+            label,
+            iconic: is_svg,
+            image,
+            radio,
+        });
+    }
+}
