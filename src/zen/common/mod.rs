@@ -126,6 +126,6 @@ pub use urlbar_delegates::{
 // and the audit attribution use. `is_owner`/`generate_uuidv4` are
 // collision-free and ARE re-exported.)
 pub use vertical_tabs_manager::{
-    navigator_toolbox, rebuild_areas, rebuild_urlbar_menus, toggle_expand, toggle_tabs_on_right,
-    NavToolbox, URLBar,
+    initialize_preferences, navigator_toolbox, rebuild_areas, rebuild_urlbar_menus, toggle_expand,
+    toggle_tabs_on_right, NavToolbox, URLBar,
 };

@@ -129,3 +129,75 @@ pub fn rebuild_areas(rebuild_registered_areas: impl FnOnce(bool)) {
     // VERBATIM (the comment mirror keeps the flag's name).
     rebuild_registered_areas(true);
 }
+
+// ---- B248: the vertical-tabs lazy-preference registration
+//      (Q0844 — src/zen/common/modules/ZenVerticalTabsManager.mjs:256-291).
+
+/// Clean-room port: the vertical-tabs lazy-preference registration
+/// (`initializePreferences(updateEvent)`,
+/// `src/zen/common/modules/ZenVerticalTabsManager.mjs:256-291`, Q0844 —
+/// size 37; object-literal method → free-fn convention — the
+/// rebuild_urlbar_menus forwarding precedent in THIS file :65): JS
+/// :257-290 — FIVE `XPCOMUtils.defineLazyPreferenceGetter(this,
+/// propName, prefKey, default, updateEvent)` calls. The FFI target
+/// DISPATCHES on the default type (4 boolean getters + 1 numeric
+/// getter — the 5th default is the number `300`); the port mirrors
+/// that dispatch with TWO typed seams (the Q1210 setup_preferences
+/// precedent in glance/manager_lifecycle.rs:443 — ONE bool seam
+/// there, TWO here). The `updateEvent` param (:256) flows into ALL
+/// FIVE calls as the 5th arg — the port forwards the SAME binding
+/// (identity is static: one variable in five call sites; probe P1.6
+/// witnesses the forwarding). The literals (prop names, pref keys,
+/// defaults `true`/`false`/`false`/`false`/`300`) are port-owned
+/// VERBATIM. The carrier `this` is a bare chrome global (FFI-side —
+/// the host bakes it into the seam closures; the toggle_expand
+/// host-closure precedent in THIS file). The JS method RETURNS
+/// NOTHING (undefined) — the port returns `()` (probe P1.7). Probe
+/// b248_probe.js P1.1-P1.7 (8th consecutive first-run pure ASCII).
+pub fn initialize_preferences(
+    update_event: &dyn Fn(),
+    mut define_bool_preference_getter: impl FnMut(&str, &str, bool, &dyn Fn()),
+    mut define_int_preference_getter: impl FnMut(&str, &str, i32, &dyn Fn()),
+) {
+    // JS :257-263 — _prefsVerticalTabs / zen.tabs.vertical / true.
+    define_bool_preference_getter(
+        "_prefsVerticalTabs",
+        "zen.tabs.vertical",
+        true,
+        update_event,
+    );
+    // JS :264-270 — _prefsRightSide / zen.tabs.vertical.right-side /
+    // false. CROSS-REF: the same key is WRITTEN by
+    // toggle_tabs_on_right (Q0854, THIS file) — read vs write roles.
+    define_bool_preference_getter(
+        "_prefsRightSide",
+        "zen.tabs.vertical.right-side",
+        false,
+        update_event,
+    );
+    // JS :271-277 — _prefsUseSingleToolbar / zen.view.use-single-toolbar
+    // / false.
+    define_bool_preference_getter(
+        "_prefsUseSingleToolbar",
+        "zen.view.use-single-toolbar",
+        false,
+        update_event,
+    );
+    // JS :278-284 — _prefsSidebarExpanded / zen.view.sidebar-expanded /
+    // false.
+    define_bool_preference_getter(
+        "_prefsSidebarExpanded",
+        "zen.view.sidebar-expanded",
+        false,
+        update_event,
+    );
+    // JS :285-290 — _prefsSidebarExpandedMaxWidth /
+    // zen.view.sidebar-expanded.max-width / 300 (INT — the numeric
+    // default; getIntPref reads the same key HOST-SIDE).
+    define_int_preference_getter(
+        "_prefsSidebarExpandedMaxWidth",
+        "zen.view.sidebar-expanded.max-width",
+        300,
+        update_event,
+    );
+}
