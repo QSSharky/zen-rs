@@ -194,3 +194,39 @@ pub fn on_profile_popup_command(
         set_input_label,
     ))
 }
+
+// ---- B245: the ZenSpaceCreation duration getter (Q2598 —
+//      src/zen/spaces/ZenSpaceCreation.mjs:99-104).
+
+/// Clean-room port: the switch-duration getter (`get
+/// #spaceSwitchDuration()`, `src/zen/spaces/ZenSpaceCreation.mjs:99-104`,
+/// Q2598 — size 6; private getter → plain fn convention — the
+/// B178/B373 accessor precedent): JS :100-103 — `return
+/// (Services.prefs.getIntPref("zen.workspaces.switch-animation-duration") /
+/// 1000);`. The SEAM is `get_int_pref: impl FnOnce(&str) -> i32` —
+/// ARITY 1 (NO default argument — FAITHFUL to the JS call which
+/// passes ONLY the name; the 2-arg migration_version precedent
+/// ui_migration.rs:55 `get_int_pref: impl FnOnce(&str, i32) -> i32`
+/// is DISCRIMINATED — probe P1.3 arity witness; the 1-arg shape
+/// has the chrome.rs precedent + the B373 get_attribute shape in
+/// THIS file). The pref literal (:101) is INLINE in the JS (no
+/// named const there) — the port inlines it too (no new const
+/// entity — the B243 "no new entities" discipline). The JS `/`
+/// is FLOAT division (JS number = f64): 300 -> 0.3 seconds, NOT
+/// integer 0 (probe P1.4; linearity witnesses P1.6); a NEGATIVE
+/// pref passes through UNCLAMPED (no clamping in the JS — probe
+/// P1.7). The consumers (:117/:138 — `duration:
+/// this.#spaceSwitchDuration` in two motion.animate options) ride
+/// HOST-SIDE; the port returns the VALUE only (the B235-B244
+/// values-through-seams precedent). `Services` is a bare chrome
+/// global (FFI-side — the ui_migration module-header precedent).
+/// Probe b245_probe.js P1.1-P1.7 (7/7 first-run pure ASCII).
+#[must_use]
+pub fn space_switch_duration(get_int_pref: impl FnOnce(&str) -> i32) -> f64 {
+    // JS :100-103 — return (Services.prefs.getIntPref(
+    //     "zen.workspaces.switch-animation-duration") / 1000);
+    // The `/` is FLOAT division (the JS number semantics) — the
+    // port mirrors: cast to f64, then / 1000.0 (the literal value
+    // 1000 VERBATIM).
+    get_int_pref("zen.workspaces.switch-animation-duration") as f64 / 1000.0
+}

@@ -139,7 +139,7 @@ pub use popup_listeners::{add_popup_listeners, PopupListenerRegistration, PopupL
 pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
 pub use space_creation::{
     current_profile, elements_to_disable, on_profile_command, on_profile_popup_command,
-    previous_workspace_id, set_current_profile, workspace_id,
+    previous_workspace_id, set_current_profile, space_switch_duration, workspace_id,
 };
 // `space_element::handle_event` is deliberately NOT flat
 // re-exported: the name collides with the boosts module's flat
