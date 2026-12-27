@@ -39,7 +39,7 @@ pub use content_handler::{
     send_click_data_to_parent, ClickRect, ClickTarget, CloseGlancePayload, ContentHandlerLink,
     EventModifiers, MouseDownFacts, MouseDownState, RecordLinkClickDataPayload,
 };
-pub use delayed_startup::stop_observing_delayed_startup;
+pub use delayed_startup::{observe, stop_observing_delayed_startup};
 pub use dom_features::{ZenDOMOperatedFeature, ZenPreloadedFeature};
 pub use emoji_ops::{
     clear_emojis, emoji_list, filter, get_svgurl, search_input, select_emoji, set_allow_none,

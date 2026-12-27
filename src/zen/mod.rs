@@ -152,3 +152,20 @@ pub use boosts::manager_ops;
 // B242 test binary zen_little_window_on_deactivated_tests.rs and
 // the audit attribution use exactly that path).
 pub use media::on_deactivated;
+
+// NOTE (B254 — the B176/B347/B401/B242 glob-shadow precedent chain,
+// FIFTH application): the delayed-startup observer entry `observe`
+// (Q0769 — the B254 port in delayed_startup.rs) reaches this level
+// through the common glob and COLLIDES with `mods::observe`
+// (marketplace.rs:13 via mods/mod.rs:54 — the PRE-EXISTING sole
+// flat provider; the sync/glance/boosts siblings deliberately
+// EXCLUDE their own observe names — sync/mod.rs:22-25 +
+// glance/mod.rs:49-51 + boosts' named list); the explicit binding
+// below SHADOWS both globs for this name: the baseline export
+// surface is UNCHANGED (`zen::observe` stays mods::observe) and
+// the ambiguous-glob warning stays away (the warning count is
+// pinned — the baseline 120). The common port is reached via its
+// FULL module path (`zen::common::observe` — the B254 test binary
+// zen_common_observe_tests.rs and the audit attribution use
+// exactly that path).
+pub use mods::observe;
