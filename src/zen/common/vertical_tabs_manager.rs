@@ -99,3 +99,33 @@ pub fn toggle_tabs_on_right(
     let new_val = !get_right_side();
     set_pref("zen.tabs.vertical.right-side", new_val);
 }
+
+// ---- B247: the vertical-tabs areas rebuild (Q0851 —
+//      src/zen/common/modules/ZenVerticalTabsManager.mjs:672-676).
+
+/// Clean-room port: the vertical-tabs areas rebuild (`rebuildAreas()`,
+/// `src/zen/common/modules/ZenVerticalTabsManager.mjs:672-676`, Q0851 —
+/// size 5; object-literal method → free-fn convention — the
+/// rebuild_urlbar_menus forwarding precedent in THIS file :65): JS
+/// :673-675 — `CustomizableUI.zenInternalCU._rebuildRegisteredAreas(
+/// /* zenDontRebuildCollapsed */ true);`. The literal `true` OVERRIDES
+/// the callee default `false` (CustomizableUI-sys-mjs.patch:139-140 —
+/// `_rebuildRegisteredAreas(zenDontRebuildCollapsed = false)`) — the
+/// literal AND the comment are port-owned VERBATIM. The SEAM is the
+/// FFI target itself: `rebuild_registered_areas: impl FnOnce(bool)`
+/// (1-arg shape — probe P1.3 arity witness). The carrier
+/// CustomizableUI.zenInternalCU is a bare chrome global (FFI-side —
+/// the host bakes it into the seam closure; the toggle_expand
+/// host-closure precedent in THIS file). Consumers (:244/:557 —
+/// internal `this.rebuildAreas()` calls) ride HOST-SIDE. The JS
+/// method RETURNS NOTHING (undefined) — the port returns `()`
+/// (probe P1.7). Probe b247_probe.js P1.1-P1.7 (7/7 first-run pure
+/// ASCII).
+pub fn rebuild_areas(rebuild_registered_areas: impl FnOnce(bool)) {
+    // JS :673-675 — CustomizableUI.zenInternalCU._rebuildRegisteredAreas(
+    //     /* zenDontRebuildCollapsed */ true
+    // );
+    // The literal overrides the callee default `false` — port-owned
+    // VERBATIM (the comment mirror keeps the flag's name).
+    rebuild_registered_areas(true);
+}

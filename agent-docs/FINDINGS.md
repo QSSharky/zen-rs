@@ -3678,3 +3678,18 @@ check_dup_truncation_tests.rs ×2) — без unwrap/expect/panic!/assert!
 - deepscan: PRE-СКАН до порта (урок B244) + после — новых 0 С ПЕРВОГО; тест-бин ASCII-чист.
 - Вопросов батча не добавлено — итог прежний: 6 (B202/B203/B219/B244).
 - dup: ПЕРВЫЙ прогон FAIL (1 дубликат — буллет «Вопросов…» идентичен B245; правило перефразирования нарушено); фикс переформулировкой; ре-ран 0. Заголовок B246-L5 (конвенция ШЕСТОЙ раз; коллизия В ДВУХ доках: FINDINGS :999 + GOAL :345 old-era «B246 (2026-12-18): ZapBar-семья трио + unzap»).
+
+## B247-L5 (2026-12-27): Q0851 rebuildAreas — FFI-форвардер с port-owned литералом; тест-компиляция НОЛЬ (после B245/B246); cp не-нулевая ТРЕТИЙ РАЗ
+
+- Слайс: Q0851 rebuildAreas (src/zen/common/modules/ZenVerticalTabsManager.mjs:672-676, размер 5, low/easy) — чистый FFI-форвардер: CustomizableUI.zenInternalCU._rebuildRegisteredAreas(/* zenDontRebuildCollapsed */ true); литерал true перекрывает default false callee (CustomizableUI-sys-mjs.patch:139-140); потребители :244/:557 host-side; JS возвращает undefined. ОДИНОЧНЫЙ порт (ДЕВЯТНАДЦАТЫЙ ПОДРЯД).
+- ТРИАЖ хвостов: Q0838 isLastItem (локальная lambda + DOM ariaFocusableItems), Q0834 addEventListener (DOM + listeners), Q0853 expandButton (ленивый геттер DOM getElementById) — ОТКЛОНЕНЫ по телам; Q0851 — победитель.
+- Дом: vertical_tabs_manager.rs СУЩЕСТВУЮЩИЙ (101→131; порт :124 — хвостовое добавление). common/mod.rs именованный список + rebuild_areas (прекеч 4-го уровня B245 — ТРЕТЬЕ применение).
+- Дизайн: rebuild_areas(rebuild_registered_areas: impl FnOnce(bool)) — шов = FFI-цель сама (snake_case); литерал + комментарий VERBATIM port-owned; кэрриер host-side (голый chrome-глобал); порт возвращает () (JS undefined — статический свидетель unit-привязки). Канон rebuild_areas свободен (CustomizableUI в Rust — только комментарии других функций).
+- Тесты: 7 floor-7 (ОДИН НОВЫЙ бин zen_common_rebuild_areas_tests.rs, 97 строк; t1-t7 ↔ P1.1-P1.7); plain Vec log. Проба b247_probe.js 7/7 С ПЕРВОГО pure ASCII (СЕДЬМОЙ раз). Сьёт 12782/0 @ 1539 (+7/+1) ПЕРВЫЙ прогон.
+- Компиляции: lib 0 итераций (СЕДЬМОЙ подряд) + тест 0 (7/7 С ПЕРВОГО — после двух не-нулей B245 E0432 / B246 E0596).
+- Очередь: АВТО-ФЛИП СЕДЬМОЙ подряд (DONE 1578→1579; NS 1255→1254; md5 8c2adcb9→2ed667b4). Миграция NAME-MISS→R4 ТРЕТИЙ раз (R4 1299→1300; R3 79). NS-ординал 78 удалён — ровно 1177 (1255-78) сдвинуты. Инвентарь: unique 3700→3701 (+1 ТРЕТИЙ в серии). Дифф 2359/2359 (+1 inventory-строка :124 / -1 NS-строка; пары main 1178 + NS 1177 + other 3).
+- cp не-нулевая ТРЕТИЙ РАЗ: norm 1515→1516 (+1); остаток 1128→1127 (-1); прогресс 135.22%; имена 57.36%; прямых 120/2655 4.52%. Класс name-miss подтверждён третий раз.
+- deepscan: PRE-СКАН (урок B244) + послепорта — новых 0 С ПЕРВОГО; бин ASCII-чист.
+- Буллеты новой записи — САМОПРОВЕРКА grep-ом по последним записям FINDINGS ДО применения (урок B246 dup-инцидента применён).
+- По вопросам батч чист: новых нет, итог прежний — 6 (B202/B203/B219/B244).
+- dup 0 — заголовок B247-L5 (конвенция СЕДЬМОЙ раз; коллизия В ДВУХ доках: FINDINGS :1015 + GOAL :347 old-era «B247 (2026-12-18): ZenBoostsManager четырёх-сетка» — ЧЕТВЁРТЫЙ батч подряд с коллизией).
