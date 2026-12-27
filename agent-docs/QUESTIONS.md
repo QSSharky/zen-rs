@@ -952,3 +952,11 @@ default, допущение явно фиксируется в доках/код
 - **AUDIT-GAP**: folder.delete() (ZenFolder.mjs:174-183) — NO queue row; записан в FINDINGS «B401» (очередь tool-managed — ручных правок нет, прецедент B400).
 - **cp-дельта объяснена кодом**: Rust-пул = HashSet уникальных имён (compare_progress.rs:371-373) — handle_event ×5 и save_state ×1 уже были в пуле на HEAD → +2 = on_command, delete_folder; direct +1 = JS literal-метод on_command (ZenSpaceIcons.mjs:200) ↔ Rust on_command точное raw-совпадение; canonical_name (src/tools/mod.rs:184-190) — onCommand и on_command схлопываются в один канон → remaining −2. Детали — FINDINGS «B401».
 - **Открытых QUESTIONS: 0** — новых вопросов нет; Q3200 сохранён DONE (child.rs:29).
+
+## B259 (2026-12-27): ZenSpaceBookmarksStorage-кластер — DB-тотальные швы; get_changed_ids NON-FLAT; harness-конвенция формы
+
+- **Дизайн-решения (0 вопросов)**: DB-хендл не пересекает границу порта (Q2655-доктрина); ТРИ acquisition-формы оригинала (db-параметр / promiseDBConnection / withConnectionWrapper) → TOTAL query/exec-швы; promiseInitialized / Date.now / try-catch / :named-binding — host-side (B133; прецеденты console.error multi_window.rs:187 / zen_startup.rs:152); карриеры ZenDbValue/ZenDbRow (C13-класс).
+- **HARNESS-конвенция (урок)**: drafted-пины могут не сходиться с итоговой сигнатурой шва по ФОРМЕ замыканий (arity |_| vs |_,_|; bare-closure vs &mut dyn FnMut; move-vs-borrow) — фикс ФОРМЫ без изменения ассерций пинов допустим (TDD-контракт = ассерции/поведение, не harness-форма); зафиксировано в шапках бинов 4/7.
+- **table_exists — mut FnMut (урок)**: ДВЕ table-gates :47-48 → FnMut-шов (E0382 use-of-moved → E0596 не-mut binding); общий закон: FnOnce-потребление вызовом mut-биндинга НЕ требует, FnMut-вызов — требует; обратно — compiler-help «remove this mut» для FnOnce-шва clear_changed_ids (quick 121→120).
+- **Q2591 — R3 stub-демotion, НЕ collision**: HEAD-статус «stub-body; counterparts are mocked/no-op/trivial stubs (R3)» — разрешён citation + import-path affinity (прецедент B258 Q0765; тест бина 6 цитирует :216-233 + импортирует zen::spaces::bookmarks_storage); collisions-бакет 338 стабилен, R3 79→78.
+- **Открытых QUESTIONS: 0** — новых вопросов нет.

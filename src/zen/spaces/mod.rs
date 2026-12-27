@@ -11,6 +11,7 @@ pub mod accent_color;
 // own-module precedent). The full path is the reached one:
 // zen::spaces::add_swipe::*)
 pub mod add_swipe;
+pub mod bookmarks_storage;
 pub mod change_listeners;
 pub mod collapsible_pins;
 pub mod color_compositing;
@@ -42,6 +43,18 @@ pub mod workspace_creation;
 use workspace::Icon;
 
 pub use accent_color::{get_native_accent_color, resolve_system_accent_color};
+// (NOTE — B259: bookmarks_storage::get_changed_ids is NOT flat
+// re-exported here: the canonical name collides with sync/engine_ops.rs:70
+// (Q2912 DONE), which src/zen/mod.rs:73 globs into zen:: — the two-glob
+// ambiguity would break the EXISTING sync consumer (the B317 lesson-79
+// mechanism; the B322 add_swipe NOTE above + the sync/mod.rs:22-27
+// observe precedent). The full path is the reached one:
+// zen::spaces::bookmarks_storage::get_changed_ids. The carrier types
+// ZenDbValue/ZenDbRow stay canonical-path too — generic DB vocabulary.)
+pub use bookmarks_storage::{
+    clear_changed_ids, get_bookmark_guids_by_workspace, get_bookmark_workspaces,
+    get_last_change_timestamp, is_schema_current, update_last_change_timestamp,
+};
 pub use change_listeners::{
     add_change_listeners, remove_change_listeners, ChangeListener, ChangeListenerOptions,
 };
