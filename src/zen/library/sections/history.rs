@@ -470,7 +470,7 @@ const RELATIVE_DAY_UNIT: &str = "day";
 /// yields the lone HIGH surrogate — no case mapping — and slice(1)
 /// re-joins the pair; probe F9: Deseret U+10428x and emoji U+1F600happy
 /// both identity), a BMP first character takes the Unicode uppercase
-/// (special casings included — probe F9: «ßeta»→«SSeta»,
+/// (special casings included — probe F9: «U+00DFeta»→«SSeta»,
 /// U+FB01-ligature→«FIle»; `char::to_uppercase` mirrors them). Seam limits
 /// (recorded): `toLocaleUpperCase` is locale-sensitive (the tr/az
 /// «i» family) — the port uses the default-locale mapping; the
@@ -509,7 +509,7 @@ pub fn format_day(
                 upper.push(first);
             } else {
                 // BMP: the Unicode uppercase mapping (special casings
-                // included — probe F9: ß→SS, U+FB01-ligature→FI).
+                // included — probe F9: U+00DF→SS, U+FB01-ligature→FI).
                 upper.extend(first.to_uppercase());
             }
             // JS: + formatted.slice(1) — the remainder from code unit 1;
@@ -805,5 +805,45 @@ pub fn render_items(
                     .collect(),
             ))
         }
+    }
+}
+
+// --- B244: the ZenLibraryHistorySection tabLabel port (Q1587 —
+//     src/zen/library/sections/ZenLibraryHistorySection.mjs:119).
+
+/// The original `CLOSED_TABS_PREF` (`:48`) — VERBATIM dotted key
+/// (port-owned; the hidden_tabs/conflicts_enabled precedent).
+pub const CLOSED_TABS_PREF: &str = "zen.library.history.closed-tabs";
+
+/// Clean-room port: the history tab label (`tabLabel()`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:119-123`,
+/// Q1587 — size 5; static getter → plain fn convention — the
+/// conflicts_enabled precedent, shortcuts.rs:264 seam-only shape):
+/// JS :120-122 — `Services.prefs.getBoolPref(CLOSED_TABS_PREF,
+/// false) ? "library-archive-section-title" : this.label`. The seam
+/// is `get_bool_pref: impl FnOnce(&str, bool) -> bool` (the EXACT
+/// conflicts_enabled form); the VERBATIM literals ride the PORT:
+/// the dotted key (:48 const) + the DEFAULT `false` (NOT true —
+/// the conflicts_enabled precedent reads default true; probe P1.4
+/// discriminates); the else-branch is `this.label` — the static
+/// class label (:118) = "library-history-section-title" — baked in
+/// as the port-owned literal (the value is a static class
+/// constant, probe P1.2/P1.7). `Services` is a bare chrome global
+/// (FFI-side — the ui_migration module-header precedent). The
+/// canonical name `tab_label`: the ZenLibrarySection TRAIT
+/// zen_library.rs:56 declares `fn tab_label(&self) ->
+/// Option<String>` — a trait METHOD is NOT a module-level glob
+/// item, so the free function below does NOT collide (checked at
+/// design — the B242 glob-shadow lesson applied UP-FRONT). Probe
+/// b244_probe.js P1.1-P1.7.
+#[must_use]
+pub fn tab_label(get_bool_pref: impl FnOnce(&str, bool) -> bool) -> &'static str {
+    // JS :120-122 — Services.prefs.getBoolPref(CLOSED_TABS_PREF, false)
+    //     ? "library-archive-section-title" : this.label
+    if get_bool_pref(CLOSED_TABS_PREF, false) {
+        "library-archive-section-title"
+    } else {
+        // JS this.label — the static label (:118).
+        "library-history-section-title"
     }
 }
