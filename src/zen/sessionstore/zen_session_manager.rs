@@ -16,10 +16,6 @@ impl ZenSessionManager {
         }
     }
 
-    pub fn on_new_empty_session(&self, _window: &str) {
-        // Mocked
-    }
-
     pub fn get_cloned_spaces(&self) -> Vec<String> {
         // Mocked
         vec![]
@@ -675,4 +671,190 @@ pub fn collect_tabs_data(
     // JS: sidebarData.spaces = firstWindow.spaces; (:847)
     sidebar_data.spaces = first_window.spaces;
     Ok(())
+}
+
+// --- B264: backup-order + collect-window + empty-session trio (Q2062/Q2084/Q2093) ---
+
+/// VERBATIM backup-file literals (`ZenSessionManager.sys.mjs:140-141`):
+/// the two base files every recovery-order answer starts with (fixed
+/// order — clean first, recovery second).
+const BACKUP_CLEAN_FILE: &str = "clean.jsonlz4";
+const BACKUP_RECOVERY_FILE: &str = "recovery.baklz4";
+
+/// The VERBATIM backup-file prefix (`ZenSessionManager.sys.mjs:143`):
+/// `zen-sessions-` — with the DASH. Distinct from FILE_NAME
+/// `"zen-sessions.jsonlz4"` (:49, with the DOT): a dot-file does NOT
+/// match the dash prefix (probe `backup:dot-not-dash`).
+const BACKUP_PREFIX: &str = "zen-sessions-";
+
+/// Clean-room error carrier for the backup-folder read leg
+/// (`IOUtils.getChildren` throw, `ZenSessionManager.sys.mjs:145-153`).
+/// The catch at :151-153 DISCARDS the error (the comment "ignore errors
+/// reading backup folder") — the unit stands for the thrown value (the
+/// B352 Result-seam precedent); the port never inspects it, and the
+/// tests pin the swallow (no panic, base list only).
+pub struct BackupFolderReadError;
+
+/// Clean-room port: the backup-file recovery order
+/// (`#getBackupRecoveryOrder`, `ZenSessionManager.sys.mjs:138-156`,
+/// Q2062). The base two files FIRST (:139-142, fixed order), then the
+/// backup-folder children matching the prefix (:147, `startsWith` —
+/// the prefix is `join(backup_folder, "zen-sessions-")` = a FULL path
+/// and `IOUtils.getChildren` answers FULL paths — full-vs-full, probe
+/// `backup:prefix-filter`), sorted ascending then REVERSED (:148-149,
+/// the JS `sort()` + `reverse()` chain — descending among the
+/// matches), APPENDED after the base (:150, `push(...files)`). The
+/// catch (:151-153) SWALLOWS any throw: base list only. The `async`
+/// marker is VESTIGIAL (the single await at :145; no promise
+/// branching — the value semantics are what the callers observe; the
+/// B262/B263 precedent). Host-extracted: `backup_folder` = the
+/// `#backupFolderPath` getter value (the Q2061 port — a pure read,
+/// order-unobservable; the B326 precedent). Quirks pinned by probe
+/// b264_probe.js (23/23).
+pub fn get_backup_recovery_order(
+    backup_folder: &str,
+    join: impl Fn(&str, &str) -> String,
+    get_children: impl FnOnce(&str) -> Result<Vec<String>, BackupFolderReadError>,
+) -> Vec<String> {
+    // JS: let backupFiles = [PathUtils.join(folder, "clean.jsonlz4"),
+    //                        PathUtils.join(folder, "recovery.baklz4")]; (:139-142)
+    let mut backup_files = vec![
+        join(backup_folder, BACKUP_CLEAN_FILE),
+        join(backup_folder, BACKUP_RECOVERY_FILE),
+    ];
+    // JS: let prefix = PathUtils.join(this.#backupFolderPath, "zen-sessions-"); (:143)
+    let prefix = join(backup_folder, BACKUP_PREFIX);
+    // JS: try { let files = await IOUtils.getChildren(this.#backupFolderPath);
+    // ... } catch { /* ignore errors reading backup folder */ } (:144-153)
+    match get_children(backup_folder) {
+        Ok(files) => {
+            // JS: files.filter(file => file.startsWith(prefix)).sort().reverse();
+            // (:146-149) — filter makes a NEW array; sort+reverse run on it.
+            let mut matching: Vec<String> = files
+                .into_iter()
+                .filter(|file| file.starts_with(&prefix))
+                .collect();
+            // JS: `.sort()` — the default string order (UTF-16 code units;
+            // the Rust byte order is identical for ASCII names — the
+            // B389 recorded-shape precedent); `.reverse()` — in place.
+            matching.sort();
+            matching.reverse();
+            // JS: backupFiles.push(...files); (:150) — the spread append.
+            backup_files.extend(matching);
+        }
+        Err(_) => {
+            // JS: /* ignore errors reading backup folder */ (:152)
+        }
+    }
+    backup_files
+}
+
+/// Clean-room carrier for the collected sidebar-data object
+/// (`sidebarData`, `ZenSessionManager.sys.mjs:749-758`). The
+/// `lastCollected` stamp (:755) plus the Q2089 tabs-and-firstWindow
+/// fields — the composition the original performs at :756. The `i64`
+/// epoch-ms shape follows the B380 i64-epoch precedent (the JS
+/// `Date.now()` float-millisecond domain collapses to i64 — the
+/// recorded shape; the f64 alternative is recorded).
+#[derive(Clone, Debug)]
+pub struct CollectedSidebarData {
+    /// `lastCollected` — the `Date.now()` stamp (:755).
+    pub last_collected: i64,
+    /// The tabs-and-firstWindow fields — the Q2089 carrier
+    /// (`SidebarDataParts`), composed in-module (:756 — the B175/
+    /// B326 affinity).
+    pub parts: SidebarDataParts,
+}
+
+/// Clean-room port: the window-data collection of the save flow
+/// (`#collectWindowData`, `ZenSessionManager.sys.mjs:749-758`,
+/// Q2084). The order: the `Date.now()` stamp FIRST (:755), THEN the
+/// tabs leg (:756 — the Q2089 `collect_tabs_data` port, name-only
+/// in-module composition), THEN the assignment (:757). The EMPTY-
+/// windows leg: `collect_tabs_data` THROWS (the Err unit — the :844
+/// read on undefined firstWindow) and the assignment NEVER runs (the
+/// throw propagates; probe `collect:empty-throws`). The assignment
+/// `this.#sidebar = sidebarData` (:757) rides the setter chain
+/// (:475-477 → :76-81): the set-data guard ALWAYS passes here (the
+/// value is an object literal — the NotObject leg is unreachable on
+/// this path; recorded), so the `store_sidebar` seam stands for the
+/// whole chain (the Q2075 log_call seam precedent). The carrier is
+/// LOCAL: on the Err leg it is dropped unstored (the Q2089 partial
+/// write is unobservable outside). Quirks pinned by probe b264_probe.js
+/// (23/23).
+#[allow(clippy::result_unit_err)] // JS throw leg = unit Err (B352 precedent)
+pub fn collect_window_data(
+    state_windows: &[StateWindowParts],
+    now: impl FnOnce() -> i64,
+    store_sidebar: impl FnOnce(CollectedSidebarData),
+) -> Result<(), ()> {
+    // JS: sidebarData.lastCollected = Date.now(); (:755) — BEFORE the
+    // tabs leg (:756); the stamp lands on the local carrier.
+    let last_collected = now();
+    // JS: let sidebarData = {}; (:753) — the empty object; the Q2089
+    // carrier starts at its defaults (the Err leg never stores them).
+    let mut parts = SidebarDataParts {
+        tabs: Vec::new(),
+        folders: None,
+        split_view_data: None,
+        groups: None,
+        spaces: None,
+    };
+    // JS: this.#collectTabsData(sidebarData, aStateWindows); (:756) —
+    // the name-only sibling (Q2089); the empty-windows throw
+    // propagates and the assignment below NEVER runs.
+    collect_tabs_data(&mut parts, state_windows)?;
+    // JS: this.#sidebar = sidebarData; (:757) — the setter chain
+    // (:475-477 → :76-81); the guard passes (object literal).
+    store_sidebar(CollectedSidebarData {
+        last_collected,
+        parts,
+    });
+    Ok(())
+}
+
+/// Clean-room carrier for the `restoreWorkspacesFromSessionStore`
+/// argument (`ZenSessionManager.sys.mjs:1064-1066`). The spaces leg:
+/// workspace identity handles (`u64` — the pass-through precedent:
+/// the unit reads NO members; the B350 `SpeedTextArgs` opaque /
+/// `ZenSidebarState` identity-tag precedents — the spaces items are
+/// workspace objects whose shape is unobserved at this position).
+#[derive(Clone, Debug)]
+pub struct EmptySessionRestorePayload {
+    /// The spaces leg — the `|| []` falsy leg answers the EMPTY vec;
+    /// a truthy value passes through by value.
+    pub spaces: Vec<u64>,
+}
+
+/// Clean-room port: the empty-session restore (`onNewEmptySession`,
+/// `ZenSessionManager.sys.mjs:1062-1070`, Q2093). The order: the log
+/// FIRST (:1063 — the message VERBATIM; the gShouldLog GATE is the
+/// host's at wiring time — the Q2066/Q2075 log_call seam precedent),
+/// THEN the restore call (:1064-1066 — the payload built HERE: the
+/// spaces leg `this.#sidebarWithoutCloning.spaces || []`), THEN
+/// `onWindowRestored` LAST (:1069 — the :1067-1068 comment: "There
+/// is no restore coming for this window..."). Host-extracted:
+/// `spaces` = the `.spaces` field read off the slot contents (a pure
+/// read — the B326 precedent); `None` stands for the falsy leg. The
+/// `|| []` breadth quirk: JS falsy includes 0/""/false — out of the
+/// realistic domain (the spaces key is an array or missing; the B263
+/// SQ7 precedent — recorded, not modelled). An EMPTY ARRAY is
+/// truthy — it passes through as itself (value-equal to the falsy
+/// leg — recorded). Quirks pinned by probe b264_probe.js (23/23).
+pub fn on_new_empty_session(
+    log_call: impl FnOnce(&str),
+    spaces: Option<Vec<u64>>,
+    restore: impl FnOnce(EmptySessionRestorePayload),
+    on_window_restored: impl FnOnce(),
+) {
+    // JS: this.log("Restoring empty session with Zen session data"); (:1063)
+    log_call("Restoring empty session with Zen session data");
+    // JS: aWindow.gZenWorkspaces.restoreWorkspacesFromSessionStore({
+    //       spaces: this.#sidebarWithoutCloning.spaces || [],
+    //     }); (:1064-1066) — the `||` fallback: falsy -> [].
+    restore(EmptySessionRestorePayload {
+        spaces: spaces.unwrap_or_default(),
+    });
+    // JS: aWindow.gZenWorkspaces.onWindowRestored(); (:1069)
+    on_window_restored();
 }

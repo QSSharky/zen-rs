@@ -11,15 +11,19 @@ pub mod zen_window_sync_handlers;
 // `log` (Q2059, zen_session_manager) is NOT flat — the same zen:: glob
 // collision as Q2099 below (canonical
 // `zen::sessionstore::zen_session_manager::log`).
+// B264: three session-manager names flat re-exported (unique repo-wide
+// — the on_new_empty_session MOCK stub superseded by the real port,
+// the B328 precedent).
 pub use zen_session_manager::{
-    backup_folder_path, collect_tabs_data, collect_used_tabs_from_windows, data,
-    data_without_cloning, debounce_regeneration, filter_unpinned_tabs, is_better_tab_data,
-    is_blank_tab_data, is_window_saveable, on_restoring_closed_window, set_data,
-    should_collect_tab, should_restore_from_crash, should_restore_only_pinned,
-    sidebar_without_cloning, store_file_path, CollectedTabParts, SidebarDataParts,
-    SidebarDataTypeError, SidebarDataValue, StateWindowParts, TabDataParts, WindowDataParts,
-    WindowGroupParts, WindowSaveableProbe, WindowTabParts, ZenSessionManager, ZenSidebarObject,
-    ZenSidebarState,
+    backup_folder_path, collect_tabs_data, collect_used_tabs_from_windows, collect_window_data,
+    data, data_without_cloning, debounce_regeneration, filter_unpinned_tabs,
+    get_backup_recovery_order, is_better_tab_data, is_blank_tab_data, is_window_saveable,
+    on_new_empty_session, on_restoring_closed_window, set_data, should_collect_tab,
+    should_restore_from_crash, should_restore_only_pinned, sidebar_without_cloning,
+    store_file_path, BackupFolderReadError, CollectedSidebarData, CollectedTabParts,
+    EmptySessionRestorePayload, SidebarDataParts, SidebarDataTypeError, SidebarDataValue,
+    StateWindowParts, TabDataParts, WindowDataParts, WindowGroupParts, WindowSaveableProbe,
+    WindowTabParts, ZenSessionManager, ZenSidebarObject, ZenSidebarState,
 };
 // B233: set_pinned_tab_state (Q2136) + maybe_edit_all_tabs_entry_image
 // (Q2142) — the «pinned-state pair» (writer/reader of
