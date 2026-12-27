@@ -967,3 +967,10 @@ default, допущение явно фиксируется в доках/код
 - **ТРИАЖ-УРОК (dense-фильтр недостаточен)**: ZenWindowSync-6-кластер формально плотный по флагам (§1), но чтение тела ОТКРЫЛО: dom=no при графическом API (captureBrowserToURL — drawSnapshot/OffscreenCanvas — «флаги Лгут» класс), лямбда-хвост (moveAllTabsToWindow — замыкание :1381), коллизии on_Tab* с folders-DONE. Правило: перед выбором кластера читать ТЕЛА кандидатов, не полагаться на флаги.
 - **HARNESS-конвенция подтверждена (B259)**: проба-фиксы ФОРМЫ (sync-фиксация асинхронных счётчиков; чтение реального поля вместо несуществующего; Promise.all-summary) — без изменения пин-ассерций; Rust-синтаксис \u{FF00} vs JS \uFF00 — класс escape-формы.
 - **Открытых QUESTIONS: 0** — новых вопросов нет (дизайн-решения закрыты прецедентами B359/B133/B258).
+
+## B261 (2026-12-27): ZenProfileMigrators Arc-плумбинг — конкретный ArcPlan; Value-level гейт; bare :line-цитата
+
+- **Дизайн-решения (0 вопросов)**: конкретный ArcPlan вместо generic-P (B345 carrier — empty-правило :141-143 остаётся В порту, не шов); Value-level isArray-гейт (arc_readers Value-семейный прецедент); port-owned VERBATIM-константы ×4 (B359/B260 прецедент локальных констант); stat/catch/path-ноги host-side (B133); безшвы get_last_used_date (арифметика дат — чистая логика).
+- **HARNESS-конвенция подтверждена (B259)**: assert_eq!(Option<ArcPlan>, None) → is_none() ×3 — фикс ФОРМЫ (Default-only carrier без PartialEq/Debug), поведенческие ассерции не менялись; unused-import фикс.
+- **Наблюдение (не вопрос)**: бины цитируют bare :line без пути файла — аудит отнёс флипы к canonical-name-match-бакету, не к R4 test-citation; механизм записан (счётчик test citations без изменения).
+- **Открытых QUESTIONS: 0** — новых вопросов нет (дизайн B261 закрыт прецедентами B345/B359/B133/arc_readers).

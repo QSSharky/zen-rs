@@ -27,4 +27,7 @@ pub use arc_readers::{
     ArcSpace, ArcSpaceIconSource, ArcSpaceTheme, ArcSpaceThemeEntry, ArcThemeResult,
 };
 pub use lib::{of_profile, pairs, ArcPlan, ArcPlanEntry, ZenMigrationUtils};
-pub use profile_migrators::{brand_image, display_name_l10n_id, key};
+pub use profile_migrators::{
+    brand_image, display_name_l10n_id, get_last_used_date, get_sidebar_path, get_source_profiles,
+    key, read_sidebar_plan,
+};
