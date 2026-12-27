@@ -65,3 +65,37 @@ pub struct URLBar {
 pub fn rebuild_urlbar_menus(urlbar: URLBar, update_placeholder: impl FnOnce(URLBar)) {
     update_placeholder(urlbar);
 }
+
+// ---- B246: the vertical-tabs right-side toggle (Q0854 —
+//      src/zen/common/modules/ZenVerticalTabsManager.mjs:702-705).
+
+/// Clean-room port: the vertical-tabs right-side toggle
+/// (`toggleTabsOnRight()`,
+/// `src/zen/common/modules/ZenVerticalTabsManager.mjs:702-705`, Q0854 —
+/// size 4; object-literal method → free-fn convention — the
+/// toggle_expand/navigator_toolbox precedent in THIS file): JS :703-704 —
+/// `const newVal = !Services.prefs.getBoolPref("zen.tabs.vertical.right-side");
+/// Services.prefs.setBoolPref("zen.tabs.vertical.right-side", newVal);`. The
+/// SEAM is the EXACT toggle_expand precedent shape (above — :44):
+/// `get_right_side: impl FnOnce() -> bool` (the READ key is baked INTO the
+/// host-side closure — 0-arg seam) + `set_pref: impl FnMut(&str, bool)` (the
+/// WRITE key is a port-owned VERBATIM literal — the toggle_expand
+/// «zen.view.sidebar-expanded» precedent). The dotted key (dots, NOT
+/// underscores) is ALSO port-owned by the SISTER read port
+/// are_tabs_on_right_side (Q0573, boosts/manager_ops.rs:809 — a different
+/// family over the same key DATA; no collision — the canonical name
+/// toggle_tabs_on_right is free; probe P1.3). Services.prefs — bare chrome
+/// globals (FFI-side — the ui_migration module-header precedent). The port
+/// coerces NOTHING (strict boolean write — probe P1.7; the Q0573
+/// cross-reference). Probe b246_probe.js P1.1-P1.7 (7/7 first-run pure
+/// ASCII).
+pub fn toggle_tabs_on_right(
+    get_right_side: impl FnOnce() -> bool,
+    mut set_pref: impl FnMut(&str, bool),
+) {
+    // JS :703-704 — const newVal = !Services.prefs.getBoolPref(
+    //     "zen.tabs.vertical.right-side");
+    // Services.prefs.setBoolPref("zen.tabs.vertical.right-side", newVal);
+    let new_val = !get_right_side();
+    set_pref("zen.tabs.vertical.right-side", new_val);
+}
