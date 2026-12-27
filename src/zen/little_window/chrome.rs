@@ -1084,3 +1084,84 @@ pub fn fill_spaces_popup(
         });
     }
 }
+
+// --- B242: the deactivation lifecycle leg (Q1803 —
+//     ZenLittleWindowChrome.mjs:451-457); the established home for
+//     this file's ports — the B356/B360/B239/B240/B241 precedent;
+//     the lib.rs scaffolding KEPT UNTOUCHED — the state rides
+//     VALUES through the seams, the B235-B241 precedent). The
+//     lifecycle SIBLING of the B239 ports: return_to_previous_app
+//     (:417) READS the _zenReturnsToPreviousApplication flag and
+//     #isActive; this leg WRITES #isActive = false and CLEARS the
+//     same flag (the B239 CLEAR-seam mechanism, same shape — the
+//     property NAME rides the host closures in both ports). The
+//     call-site :74 — setTimeout(() => this.#onDeactivated(), 0) —
+//     the DELAY-0 scheduling is host-side temporal (the B205/B237
+//     precedent — timer class not ported). REJECTED/DEFERRED from
+//     the slice at triage: openInSpace Q1795 (:345 s5 — zero-logic
+//     ambient delegation lazy.ZenLittleWindow.openInSpace +
+//     .catch(console.error) — the B239 rejection class + async),
+//     onActivate Q1796 (:359 s16) / rememberSize Q1791 (:275 s19) /
+//     buildContainerPill Q1819 (:770 s23 — XUL fragment +
+//     onActivate + listeners — the listener-registration class
+//     B240), initUrlbarOnly Q1798 (:378 s39) / showWithUrlbarReady
+//     Q1806 (:490 s25) / the Settled family Q1807 (:516 s9 async) /
+//     limitsApplied Q1809 (:547 s5 Promise — rAF + setTimeout
+//     resolve) — async (B224), nameWindow Q1790 (:257 s17 — async +
+//     getWindowTitleForBrowser monkey-patch), maybeShowIntro Q1792
+//     (:295 s34 — XUL fragment + listeners), observe Q1799 (:418
+//     s8) / addEventListener Q1797 (:360 s3 — canonical-name
+//     collision, the queue evidence rows).
+
+/// Clean-room port: the deactivation lifecycle leg (`#
+/// onDeactivated()`, `src/zen/little-window/
+/// ZenLittleWindowChrome.mjs:451-457`, Q1803 — size 7, private
+/// `#` → plain fn convention — B171): the UNCONDITIONAL
+/// member-write `this.#isActive = false` (:452) runs FIRST — the
+/// WRITE seam (the B185 member surface — the MIRROR of the B239
+/// set_base_visibility shape; the VALUE false is PORT-OWNED
+/// VERBATIM, the member-write itself rides the seam; the write
+/// happens even when the gate fails — the order is observable);
+/// then the TWO-leg gate (:454) — `active && active != window`:
+/// leg 1 `active` = the TRUTHINESS of Services.focus.activeWindow,
+/// HOST-EXTRACTED as a bool (nullish → false — the B356
+/// host-extract precedent; the ambient read is host-side — B173);
+/// leg 2 `active != window` = the LOOSE window-identity
+/// comparison, HOST-EXTRACTED as the `== window` bool (the port
+/// INVERTS it — the eager host-extraction records the
+/// evaluation-order divergence — the B239 precedent). Gate
+/// passes → `delete window._zenReturnsToPreviousApplication`
+/// (:455) — the CLEAR seam (the B239 mechanism — the SAME flag
+/// return_to_previous_app (:445) clears; the property presence is
+/// IRRELEVANT port-side — deleting an absent property is a
+/// host-side no-op and the port NEVER reads the property; the
+/// property NAME rides the host closure — the port never spells
+/// it). The JS method returns undefined (no carrier). Call-site
+/// :74 — setTimeout(() => this.#onDeactivated(), 0) — the
+/// DELAY-0 scheduling is HOST-SIDE temporal (the B205/B237
+/// precedent). Canonical-name note: zen::media::on_deactivated
+/// (the Q1906 listener-adapter stub — R3, ZERO callers anywhere)
+/// shares the name at the zen:: glob level — resolved by the
+/// B176/B347/B401 GLOB-SHADOW precedent: zen/mod.rs binds `pub use
+/// media::on_deactivated;` explicitly (the baseline export surface
+/// UNCHANGED — `zen::on_deactivated` stays media's; the
+/// ambiguous-glob warning stays away — the baseline count is
+/// pinned); THIS port is reached via its FULL module path
+/// `zen::little_window::on_deactivated` (the B242 test binary and
+/// the audit attribution use exactly that path — the B218/B170
+/// precedent). Probe b242_probe.js P1.1-P1.7.
+pub fn on_deactivated(
+    active_present: bool,
+    active_is_window: bool,
+    set_active: impl FnOnce(bool),
+    clear_returns_flag: impl FnOnce(),
+) {
+    // JS :452 — this.#isActive = false;
+    set_active(false);
+    // JS :453-456 — const active = Services.focus.activeWindow;
+    //     if (active && active != window) {
+    if active_present && !active_is_window {
+        // JS :455 — delete window._zenReturnsToPreviousApplication;
+        clear_returns_flag();
+    }
+}

@@ -137,3 +137,18 @@ pub use boosts::render;
 // (`zen::live_folders::manager_ops::handle_event` — the test binary
 // and the audit attribution use exactly that path).
 pub use boosts::manager_ops;
+
+// NOTE (B242 — the B176/B347/B401 glob-shadow precedent ONE LEVEL
+// UP AGAIN): the little-window deactivation leg `on_deactivated`
+// (Q1803 — the B242 port in chrome.rs) reaches this level through
+// the little_window glob and COLLIDES with `media::on_deactivated`
+// (the PRE-EXISTING Q1906 listener-adapter stub — R3: trivial
+// counterpart, ZERO callers anywhere) — the explicit binding below
+// SHADOWS both globs for this name: the baseline export surface is
+// UNCHANGED (`zen::on_deactivated` stays media::on_deactivated) and
+// the ambiguous-glob warning stays away (the warning count is
+// pinned — the baseline). The little-window port is reached via
+// its FULL module path (`zen::little_window::on_deactivated` — the
+// B242 test binary zen_little_window_on_deactivated_tests.rs and
+// the audit attribution use exactly that path).
+pub use media::on_deactivated;
