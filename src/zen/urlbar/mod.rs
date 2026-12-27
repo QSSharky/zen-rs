@@ -7,6 +7,7 @@ pub mod lib;
 pub mod results_learner;
 pub mod site_data_panel;
 pub mod tests;
+pub mod ub_sidebar_provider;
 pub mod urlbar_close;
 pub mod urlbar_providers;
 
@@ -31,6 +32,16 @@ pub use site_data_panel::{
 // folders/tab_event_handlers.rs, live_folders/manager_ops.rs — the
 // B148 folders NOTE precedent listed three of them; the set GREW);
 // the canonical path is zen::urlbar::site_data_panel::handle_event.
+// NOTE — B263: ub_sidebar_provider::name (Q3110) is NOT flat
+// re-exported: the canonical name `name` is ALREADY carried by
+// urlbar_providers::name (B348, Q3082 — the flat list below); the
+// canonical path is zen::urlbar::ub_sidebar_provider::name (the
+// B348 collision-resolution deferral FULFILLED — the audit's R4a
+// import-path affinity disambiguates the two counterparts; the
+// B210/B213 NOTE precedent).
+pub use ub_sidebar_provider::{
+    is_active, score, sidebar_provider_type, start_query, SidebarQueryContext, SidebarQueryToken,
+};
 pub use urlbar_close::{handle_urlbar_close, UrlbarCloseInput, UrlbarCloseUpdate};
 pub use urlbar_providers::{
     add_data_to_lazy, calculate_fuzzy_score, format_value_sync, get_priority, get_view_update,
