@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1585</span> <span class="badge pending">NOT_STARTED 1248</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1586</span> <span class="badge pending">NOT_STARTED 1247</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -432,7 +432,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0766</td><td>shouldUseWatermark</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:35</td><td>35</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0767</td><td>zenInitBrowserLayout</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:43</td><td>43</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0768</td><td>stopObservingDelayedStartup</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:94</td><td>94</td><td>complex</td><td>-</td></tr>
-<tr><td>Q0769</td><td>observe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:102</td><td>102</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0769</td><td>observe</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:102</td><td>102</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0770</td><td>delayedStartupFinished</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:111</td><td>111</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0771</td><td>openWatermark</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:145</td><td>145</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0772</td><td>closeWatermark</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:157</td><td>157</td><td>medium</td><td>-</td></tr>
