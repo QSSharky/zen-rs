@@ -18,10 +18,10 @@
 //! `watermark.rs` (B251), the ZenUpdates delegations in
 //! `startup_delegates.rs` (B010/B252). THIS house carries the class
 //! ORCHESTRATION: `#zenInitBrowserLayout()` (`:43-92`, Q0767 — B257)
-//! and — in a LATER batch — `init()` (`:30-33`, Q0765 ord 73 — the
-//! MozBeforeInitialXULLayout entry calling openWatermark (DONE B251)
-//! plus zenInitBrowserLayout (DONE after B257)). The ZenStartup family
-//! EXHAUSTS after B258 (both remaining NS rows are this family's).
+//! and `init()` (`:30-33`, Q0765 ord 73 — B258, the
+//! MozBeforeInitialXULLayout entry calling openWatermark (DONE B250)
+//! plus zenInitBrowserLayout (DONE B257)). The ZenStartup family
+//! EXHAUSTED at B258 (this was the family's LAST NS row).
 //!
 //! B257 ports `#zenInitBrowserLayout` — the orchestrator: the layout
 //! guard carrier (`#hasInitializedLayout` `:16`), the navbar
@@ -287,4 +287,42 @@ pub fn zen_init_browser_layout(
             true,
         );
     }
+}
+
+/// Clean-room port: the window-startup entry point
+/// (`init()`, `src/zen/common/modules/ZenStartup.mjs:30-33`, Q0765 —
+/// size 4, dom=no, ffi=no, low/easy; the queue status
+/// canonical-name-collision — body-sim=0.31, the unique winner is
+/// another original, attribution unconfirmed). Plain PUBLIC method →
+/// free-fn convention — the B171 / Q2757 precedent; the Rust name is
+/// the CANONICAL `init` itself (the audit matches rows BY CANONICAL
+/// NAME — a qualified alias would leave the row un-attributable),
+/// MODULE-SCOPED here (NO common-level re-export; the generic name
+/// stays scoped — the 9+ cross-module `init` precedents, the
+/// B402/Q0423 + Q0417 collision class). The audit's R4 citation path
+/// ties the row: the test cites ZenStartup.mjs:30 and imports
+/// `zen_startup::init`; the import-path affinity disambiguates it
+/// from the sibling `init` ports. The
+/// entry is the `MozBeforeInitialXULLayout` listener target
+/// (`:238-244` — host-side registration). The body is TWO
+/// consecutive calls — NO switch/match (the GOAL section 3
+/// per-branch rule is NOT engaged; the floor-7 set stands alone).
+/// TWO seams, both `impl FnOnce()`: `open_watermark` — the
+/// cross-house DONE unit (watermark.rs:90 — B250; the SAME-name
+/// seam precedent: check_for_welcome_page / delayed_startup_finished)
+/// and `init_browser_layout` — the SAME-house sibling
+/// `zen_init_browser_layout` (B257; the disambiguated name avoids
+/// shadowing the sibling fn). The host WIRES both seams to the full
+/// ports with their own seams — the close_watermark NOT-threaded
+/// lesson (the B257 :133-134 precedent: NO parameter threading
+/// through the orchestrator). The entry is STATELESS — the
+/// `hasInitializedLayout` guard lives inside the layout port (B257),
+/// NOT here. FnOnce — consumed at the call; NO mut (the B252
+/// lesson), NO 'static (the B257 top-level-unbounded rule). Probe
+/// b258_probe.js P1.1-P1.7 — 7/7 from the FIRST run.
+pub fn init(open_watermark: impl FnOnce(), init_browser_layout: impl FnOnce()) {
+    // JS: this.openWatermark();
+    open_watermark();
+    // JS: this.#zenInitBrowserLayout();
+    init_browser_layout();
 }
