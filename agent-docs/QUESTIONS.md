@@ -960,3 +960,10 @@ default, допущение явно фиксируется в доках/код
 - **table_exists — mut FnMut (урок)**: ДВЕ table-gates :47-48 → FnMut-шов (E0382 use-of-moved → E0596 не-mut binding); общий закон: FnOnce-потребление вызовом mut-биндинга НЕ требует, FnMut-вызов — требует; обратно — compiler-help «remove this mut» для FnOnce-шва clear_changed_ids (quick 121→120).
 - **Q2591 — R3 stub-демotion, НЕ collision**: HEAD-статус «stub-body; counterparts are mocked/no-op/trivial stubs (R3)» — разрешён citation + import-path affinity (прецедент B258 Q0765; тест бина 6 цитирует :216-233 + импортирует zen::spaces::bookmarks_storage); collisions-бакет 338 стабилен, R3 79→78.
 - **Открытых QUESTIONS: 0** — новых вопросов нет.
+
+## B260 (2026-12-27): ZenShareClient plumbing-четвёрка — cross-domain хэш; generic-швы; dense-фильтр недостаточен
+
+- **Дизайн-решения (0 вопросов)**: cross-domain переиспользование canonical_json (zen::sync::model DONE — B258-прецедент кросс-домового вызова); port-owned VERBATIM-константы SCHEMA_URL/CACHE_FILE (B359 MAX_CACHE_ENTRIES-прецедент — LOCAL-константа не Gecko-значение); generic-швы над OPAQUE-хендлами V/S/D/R/H (little_window base_window<W,B>-прецедент); memo-состояние host-side (B133 — #validatorPromise/#cacheFile); JSONFile-механика construct+load+shares??={} — host-шов.
+- **ТРИАЖ-УРОК (dense-фильтр недостаточен)**: ZenWindowSync-6-кластер формально плотный по флагам (§1), но чтение тела ОТКРЫЛО: dom=no при графическом API (captureBrowserToURL — drawSnapshot/OffscreenCanvas — «флаги Лгут» класс), лямбда-хвост (moveAllTabsToWindow — замыкание :1381), коллизии on_Tab* с folders-DONE. Правило: перед выбором кластера читать ТЕЛА кандидатов, не полагаться на флаги.
+- **HARNESS-конвенция подтверждена (B259)**: проба-фиксы ФОРМЫ (sync-фиксация асинхронных счётчиков; чтение реального поля вместо несуществующего; Promise.all-summary) — без изменения пин-ассерций; Rust-синтаксис \u{FF00} vs JS \uFF00 — класс escape-формы.
+- **Открытых QUESTIONS: 0** — новых вопросов нет (дизайн-решения закрыты прецедентами B359/B133/B258).

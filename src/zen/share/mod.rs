@@ -10,7 +10,10 @@ pub mod share_ops;
 pub mod style_ops;
 pub mod tests;
 
-pub use client_ops::{auth_headers, prune_cache, AuthHeaders, ShareEntry};
+pub use client_ops::{
+    auth_headers, cache, get_validator, hash_document, prune_cache, validate_document, AuthHeaders,
+    ShareEntry,
+};
 pub use lib::base_url;
 pub use lib::enabled;
 pub use lib::ZenShareManager;
