@@ -974,3 +974,10 @@ default, допущение явно фиксируется в доках/код
 - **HARNESS-конвенция подтверждена (B259)**: assert_eq!(Option<ArcPlan>, None) → is_none() ×3 — фикс ФОРМЫ (Default-only carrier без PartialEq/Debug), поведенческие ассерции не менялись; unused-import фикс.
 - **Наблюдение (не вопрос)**: бины цитируют bare :line без пути файла — аудит отнёс флипы к canonical-name-match-бакету, не к R4 test-citation; механизм записан (счётчик test citations без изменения).
 - **Открытых QUESTIONS: 0** — новых вопросов нет (дизайн B261 закрыт прецедентами B345/B359/B133/arc_readers).
+
+## B262 (2026-12-28): ZenModsMarketplaceChild квинтет — швы FnOnce-каналов; ??-цепь с ""-победой; full-path-цитаты → R4
+
+- **Дизайн-решения (0 вопросов)**: швы sendAsyncMessage/sendQuery — impl FnOnce(&str, Payload) (boosts/child_ops.rs send_notify + marketplace_parent.rs прецедент); DOM-эффекты (preventDefault / button.disabled) — комментарии, НЕ фабрикация (dom=no — правило B260); ??-цепь theme_id.or(mod_id).or(id) — "" НЕ nullish и побеждает (JS-семантика getAttribute сохранена в порту); InstallEventSource Target/Bare — зеркало «if (event.target)»; async-маркеры — рудиментарны (нет await) записано; port-owned VERBATIM-консты (zen-theme-id + delay 0 + channel-литералы — прецедент B359/B260/B261).
+- **HARNESS-конвенция подтверждена (B259/B261)**: capture-фиксы ФОРМЫ &str→String (E0308 ×2) + name.to_string() (E0521 closure escape) — поведенческие ассерции (пины) не менялись.
+- **Наблюдение (не вопрос)**: бины цитируют ПОЛНЫЙ путь файла «ZenModsMarketplaceChild.sys.mjs:30-34» + import-path → флипы ушли в R4 test-citation (1322→1327), НЕ в canonical-name-match (239 без изменения) — контраст B261 (bare :line → canonical-name-match); механизм записан B261, воспроизведён здесь.
+- **Открытых QUESTIONS: 0** — новых вопросов нет (дизайн B262 закрыт прецедентами boosts/child_ops + marketplace_parent).

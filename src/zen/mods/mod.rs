@@ -56,9 +56,29 @@ pub use marketplace::{
     ModOption, ModPreference, DEBOUNCE_DELAY_MS, IMPORT_TIMEOUT_MS, TOGGLE_REENABLE_TIMEOUT_MS,
 };
 pub use marketplace_child::{
-    action_button, action_button_uninstall, add_buttons, ActionButton, AddButtonsOutcome,
+    action_button, action_button_uninstall, add_buttons, check_for_mod_updates,
+    handle_mod_installation_event, handle_mod_uninstall_event, initiate_mods_marketplace,
+    is_theme_installed, ActionButton, AddButtonsOutcome, InitiateModsMarketplaceOutcome,
+    InstallEventSource, InstallModPayload, ThemeButton, ThemeIdPayload, UninstallModPayload,
     ACTION_BUTTON_ID, ACTION_BUTTON_UNINSTALL_ID,
 };
+// NOTE — B262: the «marketplace-child actor message/event quintet»
+// family (Q2042 checkForModUpdates :30 / Q2043 initiateModsMarketplace
+// :36 / Q2046 isThemeInstalled :53 / Q2050 handleModUninstallEvent
+// :135 / Q2051 handleModInstallationEvent :144 —
+// ZenModsMarketplaceChild.sys.mjs) rides the EXISTING marketplace_child.rs
+// family module (the action_button / add_buttons precedent). The FIVE fn
+// names + the SIX carriers (ThemeButton / InstallEventSource /
+// ThemeIdPayload / UninstallModPayload / InstallModPayload /
+// InitiateModsMarketplaceOutcome) carry NO twin anywhere in the repo
+// (the src/ scan came back clean — is_theme_installed is DISTINCT from
+// the lifecycle is_mod_installed twin) — FLAT-exported (the B202
+// precedent). The actor-message dispatch rides the boosts/child_ops.rs +
+// marketplace_parent.rs seam convention (`impl FnOnce(&str, Payload)` +
+// private channel-literal consts); the DOM side effects (preventDefault /
+// button.disabled) are RECORDED as comments, NEVER fabricated; the
+// getAttribute read rides the ThemeButton carrier. The channel literals
+// + the zen-theme-id attribute name + the 0 ms delay ride VERBATIM.
 pub use marketplace_parent::{mods_manager, update_child_processes, ModChangedPayload};
 // NOTE — B205: the «preferences ops» family (Q2008 map :87 /
 // Q2025 getModPreferences :457 / Q2026 filter :471 / Q2027 init
