@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1578</span> <span class="badge pending">NOT_STARTED 1255</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1579</span> <span class="badge pending">NOT_STARTED 1254</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -514,7 +514,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0848</td><td>getSidebarMinWidth</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:353</td><td>353</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0849</td><td>_updateEvent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:375</td><td>375</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0850</td><td>rebuildURLBarMenus</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:668</td><td>668</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0851</td><td>rebuildAreas</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:672</td><td>672</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0851</td><td>rebuildAreas</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:672</td><td>672</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0852</td><td>_updateMaxWidth</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:678</td><td>678</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0853</td><td>expandButton</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:694</td><td>694</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0854</td><td>toggleTabsOnRight</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:702</td><td>702</td><td>complex</td><td>-</td></tr>
