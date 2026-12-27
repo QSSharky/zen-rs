@@ -10,3 +10,11 @@ pub use lib::ZenLittleWindow;
 
 pub mod chrome;
 pub use chrome::*;
+
+// NOTE (B243 — the B178/B235-B242 scaffolding precedent): the
+// ZenLittleWindow.sys.mjs service-side ports get their OWN home
+// module (the chrome.rs precedent is the Chrome.mjs UI side); the
+// lib.rs mock methods (is_little_window/get_spaces — R3 stub
+// counterparts) are NOT the ports and stay untouched.
+pub mod service;
+pub use service::*;
