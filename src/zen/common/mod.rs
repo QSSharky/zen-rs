@@ -82,7 +82,10 @@ pub use spring_ops::{
     animate_spring, spring_progress, spring_visual_duration, AnimatedElement, SpringAnimateParams,
     SpringProgressFull, SpringProgressSample,
 };
-pub use startup_delegates::{play_window_sweep_animation, SweepAnimationPromise};
+pub use startup_delegates::{
+    create_update_animation, play_window_sweep_animation, SweepAnimationPromise,
+    UpdateAnimationPromise,
+};
 pub use tabs_toolbar::{
     update_tabs_toolbar, TabsToolbarInput, TabsToolbarUpdate, FLOATING_URLBAR_MAX_WIDTH,
     FLOATING_URLBAR_MIN_HEIGHT,
