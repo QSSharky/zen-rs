@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1576</span> <span class="badge pending">NOT_STARTED 1257</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1577</span> <span class="badge pending">NOT_STARTED 1256</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2261,7 +2261,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2595</td><td>workspaceId</td><td><span class="badge done">DONE</span></td><td>zen/spaces:79</td><td>79</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2596</td><td>previousWorkspaceId</td><td><span class="badge done">DONE</span></td><td>zen/spaces:83</td><td>83</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2597</td><td>elementsToAnimate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:87</td><td>87</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2598</td><td>spaceSwitchDuration</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:99</td><td>99</td><td>complex</td><td>-</td></tr>
+<tr><td>Q2598</td><td>spaceSwitchDuration</td><td><span class="badge done">DONE</span></td><td>zen/spaces:99</td><td>99</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2599</td><td>dimUrlbar</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:106</td><td>106</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2600</td><td>restoreUrlbar</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:127</td><td>127</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2601</td><td>connectedMoveCallback</td><td><span class="badge done">DONE</span></td><td>zen/spaces:154</td><td>154</td><td>easy</td><td>-</td></tr>
