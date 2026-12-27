@@ -130,4 +130,4 @@ pub use vertical_tabs_manager::{
     initialize_preferences, navigator_toolbox, rebuild_areas, rebuild_urlbar_menus, toggle_expand,
     toggle_tabs_on_right, NavToolbox, URLBar,
 };
-pub use watermark::should_use_watermark;
+pub use watermark::{open_watermark, should_use_watermark};
