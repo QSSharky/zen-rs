@@ -29,6 +29,7 @@ pub mod urlbar_delegates;
 pub mod vertical_tabs_manager;
 pub mod watermark;
 pub mod welcome_gate;
+pub mod zen_startup;
 
 pub use actions::{UrlInfo, ZenCommonActions};
 pub use actual_window_buttons::{
@@ -140,3 +141,4 @@ pub use watermark::{close_watermark, open_watermark, should_use_watermark};
 pub use welcome_gate::{
     check_for_welcome_page, WELCOME_SCREEN_ALWAYS_SHOW_PREF, WELCOME_SCREEN_SEEN_PREF,
 };
+pub use zen_startup::{zen_init_browser_layout, NAVBAR_ITEMS, NEW_CONTAINER_ID};
