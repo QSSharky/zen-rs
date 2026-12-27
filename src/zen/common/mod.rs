@@ -28,6 +28,7 @@ pub mod ui_text;
 pub mod urlbar_delegates;
 pub mod vertical_tabs_manager;
 pub mod watermark;
+pub mod welcome_gate;
 
 pub use actions::{UrlInfo, ZenCommonActions};
 pub use actual_window_buttons::{
@@ -136,3 +137,6 @@ pub use vertical_tabs_manager::{
     toggle_tabs_on_right, NavToolbox, URLBar,
 };
 pub use watermark::{close_watermark, open_watermark, should_use_watermark};
+pub use welcome_gate::{
+    check_for_welcome_page, WELCOME_SCREEN_ALWAYS_SHOW_PREF, WELCOME_SCREEN_SEEN_PREF,
+};
