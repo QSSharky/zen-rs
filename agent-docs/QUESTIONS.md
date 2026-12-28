@@ -1006,3 +1006,10 @@ default, допущение явно фиксируется в доках/код
 - doc_lazy_continuation x4 — «/// + the h3» ведущий «+» = markdown-list → перефразировано («+» убран); СВОИ варнинги clippy — ФИКСИЯ, не raise.
 - HARNESS ctx_execute: language ТОЧНО «shell» (опечатка « shell» с ведущим пробелом повторилась 2 раза) — записано.
 - Открытых QUESTIONS: 0 — дизайн закрыт прецедентами (B243-recorded-call/B343-children/B344-Option/B236-truthiness/history-Q1626/FilterChip-Q1671-bool/decision-6/TB3); инциденты — формы (E-code/бейслайн/харнесс), не дизайна.
+
+## B267 (2026-12-29): ZenLibrarySearchSection four-pack — инциденты формы (не вопросы дизайна)
+- E0593 x8 — дефект ТЕСТОВ (on_escape-бин: замыкания || без аргумента при шве impl FnOnce(bool)) — скрыты за E0432 fail-fast RED-прогона; починены на GREEN-этапе (харнесс: сигнатуры/expected values НЕ менялись — только arity замыканий).
+- Квирк cargo подтверждён: --no-run с 4 --test флагами — все 4 бина заявлены в E0432 (drop-а нет).
+- HARNESS ctx_execute: language ТОЧНО «shell» — опечатка « shell» повторилась 3 раза за батч (всего за сессию — 7); квирк рекуррентный (NOTES B266 п.4).
+- Проба: slice-индексация goldens S1b-S10 (c.slice(2)→c.slice(1)) — починена ДО порта (преамбула prev-null одна — schedule).
+- Открытых QUESTIONS: 0 — дизайн закрыт прецедентами (B239/B227/B317-B215-B320/B236/Q1700/Q1687/decision-6); own-module — прецедентный путь, НЕ вопрос.

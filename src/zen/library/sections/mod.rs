@@ -29,6 +29,21 @@ pub use media::*;
 pub mod search;
 pub use search::*;
 
+pub mod search_lifecycle;
+// (NOTE — B267: the search_lifecycle module is NOT
+// glob-re-exported here: its FOUR ports (disconnected_callback — Q1666,
+// colliding with the zen::spaces glob's flat re-export spaces/mod.rs:167
+// → the zen-level ambiguity (the B317/B215 mechanism); on_search_input —
+// Q1669, colliding with the zen::folders glob's flat re-export
+// folders/mod.rs:68 — tabs_popup::on_search_input Q1152 → the zen-level
+// ambiguity; on_escape — Q1677, colliding with the sections/
+// space_routing.rs:216 glob name Q1700 → the sections-level ambiguity
+// (the B266 mechanism); on_library_opened — Q1678, the same-name sibling
+// of space_routing_lifecycle.rs:106 Q1687 — the lifecycle family kept
+// together) follow the B215/B167/B179/B317/B320 own-module precedent —
+// the full path is the reached one:
+// zen::library::sections::search_lifecycle::*.)
+
 pub mod space_routing;
 pub use space_routing::*;
 // (NOTE — B317: the space_routing_lifecycle module is NOT
