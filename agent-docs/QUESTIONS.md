@@ -991,3 +991,9 @@ default, допущение явно фиксируется в доках/код
 ## B264 (2026-12-28): ZenSessionManager триада — mock-заглушка on_new_empty_session ЗАМЕНЕНА реальным портом; full-path prefix-семантика пробы; || [] legs
 - **Наблюдение (не вопрос)**: (1) аудит считал mock struct-метод on_new_empty_session R3-stub («counterparts are mocked/no-op/trivial stubs») — замена на реальный порт перевела строку в DONE через R4 test-citation (R3 78→77; mock был в Rust-пуле — net +2 не +3); (2) проба поймала goldens-ошибку ДО порта: префикс = join(backup_folder, "zen-sessions-") — ПОЛНЫЙ путь, IOUtils.getChildren отвечает полными путями — сравнение full-vs-full; (3) E0308 ×5 — дефект ТЕСТОВ (push &str в Vec<String>) починен ДО подтверждения red (правило «red по правильной причине»); (4) E0382 ×2 — Rc-клон-в-замыкание (оригинал для чтения, клон в closure — семья B263 E0499/E0382).
 - **Открытых QUESTIONS: 0** — новых вопросов нет (дизайн закрыт прецедентами B352/B380/B326/B175/B263-SQ7/Q2066-log_call/little_window-Fn).
+
+## B265 (2026-12-28): ZenLibraryDragAndDrop six-pack — инциденты формы (не вопросы дизайна)
+- E0614 ×6 — дефект ТЕСТОВ (land-бин «*n.borrow_mut()[0]» — приоритет операторов: deref binds tighter than index) починен ДО подтверждения red (правило «red по правильной причине»).
+- E0599 ×4 — HARNESS: carrier DropIndicatorPlacement без Clone (тестовый Rc-clone-паттерн «*got.borrow().clone()» требует T: Clone); #[derive(Clone)] добавлен — семантика пинов НЕ менялась (форма, не логика).
+- Коллизия handle_dragover (Q1040 ZenDragAndDrop.js:704 parent-override vs Q1400 library) РАЗРЕШЕНА аудитом через body-sim (Q1400 0.61 >= 0.60 победил Q1040 0.49) — прогнозировалась R4a import-path affinity, НЕ потребовалась; Q1040 остаётся NS (переклассифицирован R3→collisions).
+- Открытых QUESTIONS: 0 — дизайн закрыт прецедентами (B264-replace-mock/B328-flat/little_window-Fn/Q1405-in-module/B352-Result); инциденты — формы (E-code), не дизайна.
