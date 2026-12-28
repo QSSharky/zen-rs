@@ -4237,3 +4237,264 @@ pub fn remove_workspace(
     // JS: return promise; — HOST-SIDE (the port returns (); the
     // promise handle is host-owned; the caller :3310 ignores it).
 }
+
+/// Clean-room port: the workspace-change engine — the orchestration
+/// skeleton behind `changeWorkspace` (`#performWorkspaceChange`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2018-2074`, Q2730 — size 54,
+/// complex tier; the B272 engine pair with the Q2748 selection
+/// function — the DIRECT call-edge :2057). The original is async and
+/// reads five ambient sources (the active-workspace cache, the
+/// workspace list, the folder popup timer, the pinned-tab containers,
+/// the tab-container cache); the port takes every host-side value as
+/// a parameter and every DOM/state write as a seam (the
+/// manager_getters convention — the `change_tab_workspace`
+/// precedent). The `await`s are host-side (the sync-port convention
+/// B224/B228): the selection (:2057-2061) and the state update
+/// (:2070-2073) ride as seams mirroring the call shapes; the caller
+/// rejects on the seam error (the `change_workspace` perform-seam
+/// precedent — the SAME seam shape this port fills). QUIRKS
+/// (recorded NOT fixed):
+/// - the options destructure takes ONLY the first variadic element
+///   (`{ onInit = false, alwaysChange = false, whileScrolling =
+///   false } = {}` over `...args` — the B404 CW6 quirk); the port
+///   takes the three flags directly;
+/// - the `previousWorkspace &&` guard leg (:2026) is TOTALITY: the
+///   port requires the previous workspace — the JS undefined case
+///   THROWS at :2060 (the host contract; the B220/B192 precedent);
+/// - the pinned legs (:2045-2048) read the manager value ONCE in
+///   the port (the original reads `this.pinnedTabsContainer` twice —
+///   stable ambient); the `||` fallback logic STAYS IN the port (the
+///   two ambient legs fall back INDEPENDENTLY — probe T6);
+/// - the DOUBLE `_invalidateCachedTabs` (:2050 + :2056) is the
+///   original's race-condition workaround (the comment :2042-2043)
+///   — both calls kept;
+/// - `findIndex` (-1 on miss) -> `Option<usize>` (None = -1);
+/// - the tabs and the pinned containers ride as opaque u64 handles
+///   (the Q2724 convention).
+#[allow(clippy::too_many_arguments)]
+pub fn perform_workspace_change(
+    workspace: &Workspace,
+    on_init: bool,
+    always_change: bool,
+    while_scrolling: bool,
+    previous_workspace: &Workspace,
+    workspaces: &[Workspace],
+    this_pinned_tabs_container: Option<u64>,
+    gbrowser_pinned_tabs_container: Option<u64>,
+    tabcontainer_pinned_tabs_container: Option<u64>,
+    set_active_workspace: impl FnOnce(&str),
+    cancel_swipe_animation: impl FnOnce(),
+    cancel_popup_timer: impl FnOnce(),
+    mut set_container_active: impl FnMut(&str, bool),
+    make_sure_empty_tab_is_first: impl FnOnce(),
+    set_gbrowser_pinned_tabs_container: impl FnOnce(Option<u64>),
+    set_tabcontainer_pinned_tabs_container: impl FnOnce(Option<u64>),
+    mut invalidate_cached_tabs: impl FnMut(),
+    organize_workspace_strip_locations: impl FnOnce(&Workspace),
+    handle_tab_selection: impl FnOnce(&Workspace, bool, &str) -> Option<u64>,
+    tab_linked_browser: impl FnOnce(u64) -> bool,
+    warmup_tab: impl FnOnce(u64),
+    update_workspace_state: impl FnOnce(&Workspace, bool, Option<u64>, Option<usize>, &Workspace),
+) {
+    // JS: alwaysChange = alwaysChange || onInit; (:2023 — the fold
+    // BEFORE the guard: the onInit leg forces the full run).
+    let always_change = always_change || on_init;
+    // JS: this.activeWorkspace = workspace.uuid; (:2024 — BEFORE the
+    // guard: the write happens even on the early-return leg).
+    set_active_workspace(&workspace.uuid);
+    // JS :2025-2032 — the early-return leg: the same workspace
+    // without alwaysChange cancels the swipe animation and stops
+    // (the `previousWorkspace &&` totality leg — see the doc).
+    if previous_workspace.uuid == workspace.uuid && !always_change {
+        // JS: this._cancelSwipeAnimation(); (:2030)
+        cancel_swipe_animation();
+        return;
+    }
+    // JS: gZenFolders.cancelPopupTimer(); (:2035)
+    cancel_popup_timer();
+    // JS :2038-2041 — refresh the tab cache: the container-active
+    // loop (the host resolves the workspace element and writes
+    // .active — the DOM-write seam).
+    for other_workspace in workspaces {
+        let active = other_workspace.uuid == workspace.uuid;
+        set_container_active(&other_workspace.uuid, active);
+    }
+    // JS: this.makeSureEmptyTabIsFirst(); (:2044 — the race note
+    // :2042-2043 motivates the DOUBLE invalidate below).
+    make_sure_empty_tab_is_first();
+    // JS :2045-2048 — the pinned || fallback legs (the two ambient
+    // legs fall back INDEPENDENTLY; the manager value read ONCE).
+    set_gbrowser_pinned_tabs_container(
+        this_pinned_tabs_container.or(gbrowser_pinned_tabs_container),
+    );
+    set_tabcontainer_pinned_tabs_container(
+        this_pinned_tabs_container.or(tabcontainer_pinned_tabs_container),
+    );
+    // JS: this.tabContainer._invalidateCachedTabs(); (:2050 — 1st)
+    invalidate_cached_tabs();
+    // JS :2051-2053 — the whileScrolling gate.
+    if !while_scrolling {
+        organize_workspace_strip_locations(previous_workspace);
+    }
+    // JS: this.tabContainer._invalidateCachedTabs(); (:2056 — 2nd,
+    // the race pass — the comment :2055).
+    invalidate_cached_tabs();
+    // JS :2057-2061 — const tabToSelect = await
+    // this._handleTabSelection(workspace, onInit,
+    // previousWorkspace.uuid); — the await is host-side; the seam
+    // mirrors the call shape (the Q2748 port below).
+    let tab_to_select = handle_tab_selection(workspace, on_init, &previous_workspace.uuid);
+    // JS :2062-2064 — the warmup leg (the ?. optional chaining +
+    // the falsy gate: a null selection or a missing linkedBrowser
+    // skips the warmup).
+    if let Some(tab) = tab_to_select {
+        if tab_linked_browser(tab) {
+            warmup_tab(tab);
+        }
+    }
+    // JS :2067-2069 — const previousWorkspaceIndex =
+    // workspaces.findIndex(w => w.uuid === previousWorkspace.uuid);
+    // — the -1 leg models as None.
+    let previous_workspace_index = workspaces
+        .iter()
+        .position(|w| w.uuid == previous_workspace.uuid);
+    // JS :2070-2073 — await this.#updateWorkspaceState(workspace,
+    // onInit, tabToSelect, { previousWorkspaceIndex,
+    // previousWorkspace }); — the await is host-side; the seam
+    // mirrors the call shape.
+    update_workspace_state(
+        workspace,
+        on_init,
+        tab_to_select,
+        previous_workspace_index,
+        previous_workspace,
+    );
+}
+
+/// Clean-room port: the tab-selection engine (`_handleTabSelection`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2676-2728`, Q2748 — size 53,
+/// complex tier; the B272 engine pair with the Q2730 orchestration —
+/// the DIRECT call-edge :2057). The leading underscore is KEPT (the
+/// manager_getters house naming — the `_should_change_to_tab`
+/// precedent; the audit canonical_name trims it — the Q2747
+/// canonical-name-match precedent). The original is async and reads
+/// two ambient sources (gBrowser.selectedTab, the
+/// lastSelectedWorkspaceTabs cache); the port takes the reads as
+/// values and the writes as seams (the `change_tab_workspace`
+/// precedent — the SAME getTabOrGlanceParent / record seam shapes).
+/// The await is host-side (the sync-port convention B224/B228).
+/// QUIRKS (recorded NOT fixed):
+/// - the `containerTabId?.toString()` STRING leg (:2681) STAYS IN
+///   the port (observable: 0 -> "0" — a truthy STRING from a falsy
+///   NUMBER; the ?. skips the undefined/null leg);
+/// - the `!tabToSelect` condition at :2702 is DEAD: the else branch
+///   runs only when the first leg set nothing, so the condition is
+///   ALWAYS true there — kept, not fixed;
+/// - `gBrowser.visibleTabs` is read 3x in the original (:2709 find +
+///   :2710 length + :2711 index); the port reads ONCE via the seam
+///   (stable ambient);
+/// - the stale comment at :2714 ("Never select an essential tab")
+///   names the WRONG gate — the code calls `_shouldChangeToTab`
+///   (pending/closing; the essential check lives in `_shouldShowTab`
+///   :2629) — recorded, not fixed;
+/// - the `previousWorkspaceId` falsy leg: the JS "" / undefined /
+///   null all skip the record (:2685); the port models "" via
+///   `is_empty` (the host contract: the Q2730 caller passes
+///   `previousWorkspace.uuid` — never undefined);
+/// - the tabs ride as opaque u64 handles (the Q2724 convention);
+///   `containerTabId` rides as Option<i64> (the carrier usize CANNOT
+///   express the undefined leg — the Q2747 precedent).
+#[allow(clippy::too_many_arguments)]
+pub fn _handle_tab_selection(
+    workspace_uuid: &str,
+    container_tab_id: Option<i64>,
+    on_init: bool,
+    previous_workspace_id: &str,
+    current_selected_tab: Option<u64>,
+    last_selected_tab: Option<u64>,
+    workspaces: &[Workspace],
+    visible_tabs: impl FnOnce() -> Vec<u64>,
+    tab_pinned: impl Fn(u64) -> bool,
+    tab_closing: impl FnOnce(u64) -> bool,
+    should_show_tab: impl FnOnce(u64, &str, Option<&str>, &[Workspace]) -> bool,
+    empty_tab: Option<u64>,
+    should_change_to_tab: impl FnOnce(u64) -> bool,
+    get_tab_or_glance_parent: impl FnOnce(Option<u64>) -> u64,
+    record_last_selected_tab: impl FnOnce(&str, u64),
+    set_visually_selected: impl FnOnce(u64),
+    set_selected: impl FnOnce(u64, bool),
+) -> Option<u64> {
+    // JS: const oldWorkspaceId = previousWorkspaceId; (:2678)
+    let old_workspace_id = previous_workspace_id;
+    // JS: const containerId = workspace.containerTabId?.toString();
+    // (:2681 — the STRING leg stays IN the port; the ?. skips the
+    // undefined/null leg).
+    let container_id: Option<String> = container_tab_id.map(|id| id.to_string());
+    // JS :2685-2688 — save the current tab as last-selected for the
+    // OLD workspace when its id differs (the JS falsy "" / undefined
+    // / null skips the leg — the port models "" via is_empty).
+    if !old_workspace_id.is_empty() && old_workspace_id != workspace_uuid {
+        // JS: gZenGlanceManager.getTabOrGlanceParent(currentSelectedTab);
+        let parent = get_tab_or_glance_parent(current_selected_tab);
+        record_last_selected_tab(old_workspace_id, parent);
+    }
+    // JS :2690 — let tabToSelect = null;
+    let mut tab_to_select: Option<u64> = None;
+    // JS :2692-2701 — try the last-selected tab when it is visible
+    // (the falsy lastSelectedTab short-circuits the _shouldShowTab
+    // call — the match models it).
+    let show_leg = match last_selected_tab {
+        Some(last) => should_show_tab(last, workspace_uuid, container_id.as_deref(), workspaces),
+        None => false,
+    };
+    if show_leg {
+        tab_to_select = last_selected_tab;
+    } else if !on_init {
+        // JS :2702-2705 — the DEAD-condition leg (the !tabToSelect
+        // at :2702 is ALWAYS true in the else branch — recorded NOT
+        // fixed); the empty tab may itself be null (the host handle
+        // — the Q2724 convention).
+        tab_to_select = empty_tab;
+    }
+    // JS :2708-2717 — find the first suitable tab.
+    let needs_find = match tab_to_select {
+        Some(tab) => tab_closing(tab),
+        None => true,
+    };
+    if needs_find {
+        // JS :2709 — QUIRK: the original reads gBrowser.visibleTabs
+        // 3x; the port reads ONCE (stable ambient — recorded).
+        let visible = visible_tabs();
+        // JS: tabToSelect = gBrowser.visibleTabs.find(tab =>
+        // !tab.pinned); — the find yields undefined on miss.
+        tab_to_select = visible.iter().copied().find(|t| !tab_pinned(*t));
+        // JS :2710-2711 — the last-element fallback when the list
+        // is non-empty.
+        if tab_to_select.is_none() && !visible.is_empty() {
+            tab_to_select = visible.last().copied();
+        }
+        // JS :2713-2716 — the _shouldChangeToTab gate; the
+        // !tabToSelect short-circuit SKIPS the call on the null leg
+        // (the stale :2714 comment — recorded).
+        if let Some(tab) = tab_to_select {
+            if !should_change_to_tab(tab) {
+                tab_to_select = None;
+            }
+        }
+    }
+    // JS :2719-2721 — mark the tab visually selected (NOT on init).
+    if let Some(tab) = tab_to_select {
+        if !on_init {
+            set_visually_selected(tab);
+        }
+    }
+    // JS :2724-2726 — always unselect the tab from the OLD
+    // workspace (the falsy currentSelectedTab skips the write).
+    if let Some(current) = current_selected_tab {
+        if Some(current) != tab_to_select {
+            set_selected(current, false);
+        }
+    }
+    // JS: return tabToSelect; (:2727)
+    tab_to_select
+}
