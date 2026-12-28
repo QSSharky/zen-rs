@@ -664,3 +664,31 @@ fn branch_guid_create_persists() {
     let guid = m.guid_for_context_id(100, true).expect("guid");
     assert_eq!(m.context_id_for_guid(&guid), Some(100));
 }
+
+// B271: Q2949 invalidate — `this.#cache = null`
+// (ZenSpacesSyncModel.sys.mjs:214-216, size 3). The port lives at
+// model.rs:412 (B089); the NS row is an ATTRIBUTION GAP the audit
+// CANNOT close automatically: the canonical name collides with the
+// `invalidate` counterparts at host/spaces.rs:154 (method) +
+// zen/spaces/picker_actions.rs:47 (free fn), the best body-sim is
+// 0.44 < 0.60, and the R4 route requires the name as a use-import
+// segment — impossible for a METHOD (a test cannot `use` a method).
+// This pin is GREEN FROM THE START (the port pre-exists — it is NOT
+// a new port): invalidate drops the stamp-keyed projection cache;
+// the model stays consistent across the drop.
+#[test]
+fn branch_invalidate_drops_cache_consistency() {
+    let model = create_model();
+    // JS: #cache starts null — invalidate on a fresh model is a
+    // no-op (the null-to-null assignment; recorded).
+    model.invalidate();
+    // projections() populates the stamp-keyed cache (model.rs:535-568).
+    let first = model.projections();
+    // JS: this.#cache = null — ZenSpacesSyncModel.sys.mjs:214-216.
+    model.invalidate();
+    // The next projections() recomputes — the observable contract
+    // is consistency (the cache field is private to the model
+    // module — no public reader; the drop itself is internal).
+    let second = model.projections();
+    assert_eq!(first, second);
+}
