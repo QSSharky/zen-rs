@@ -490,3 +490,83 @@ pub fn get_view_update(
         },
     }
 }
+
+// --- B268: the write-side pair (recordExecution + onSearchSessionEnd) ---
+
+/// The JS `details` argument of `onSearchSessionEnd`
+/// (`ZenUBActionsProvider.sys.mjs:545-559`, Q3096) — the carrier
+/// mirrors the JS access path (the B267 SearchInput* carrier
+/// precedent): `has_result` materialises the `details?.result`
+/// TRUTHINESS (the schema: an object — presence; the B236 family),
+/// `provider` the `details?.provider` read, `result_command_id` the
+/// `details.result?.commandId` read (MEANINGFUL ONLY when
+/// `has_result` — the original reads it INSIDE the guard). Probe
+/// b268_probe.js S1-S9.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SearchSessionEndDetails {
+    pub has_result: bool,
+    pub provider: Option<String>,
+    pub result_command_id: Option<String>,
+}
+
+/// Clean-room port: `onSearchSessionEnd(_queryContext, _controller,
+/// details)` (`ZenUBActionsProvider.sys.mjs:545-559`, Q3096 — size
+/// 14): the search-session-end handler. The `details?.result` guard
+/// (the original comment: "We should only record the execution if a
+/// result was actually used. Otherwise we would start de-prioritizing
+/// commands that were never used") gates the record leg: on a match
+/// the provider identity check `details?.provider === this.name`
+/// (STRICT equality — `None` never matches) picks
+/// `details.result?.commandId` as `usedCommand` (else `null` stays);
+/// then `zenUrlbarResultsLearner.recordExecution(usedCommand,
+/// [...this.#seenCommands])` — the DIRECT call edge to Q3106
+/// (results_learner.rs `record_execution`; the original `:553` is the
+/// repo's ONLY recordExecution call site — the B268 pair). The
+/// `#seenCommands = new Set()` reset runs UNCONDITIONALLY — OUTSIDE
+/// the guard (a falsy-result session STILL clears the set).
+///
+/// SEAMS: `provider_name` — `this.name` (the Q3082 pure-constant
+/// getter; the B340 getter convention — host-extracted input);
+/// `record_execution` — the learner-singleton call (the host wires
+/// the Q3106 port or the live singleton); `seen_commands` — the
+/// `#seenCommands` Set as `&mut Vec` (the JS `[...set]` spread
+/// materialises the Set's INSERTION ORDER + dedup HOST-side; the
+/// port passes the slice to the seam verbatim).
+/// `_queryContext`/`_controller` — unused (underscore-prefixed) —
+/// host-side.
+///
+/// QUIRKS (recorded, NOT fixed): (1) `null` vs `undefined`
+/// usedCommand are indistinguishable (both `None` — observationally
+/// identical at every use site: the learner's falsy guard + the
+/// strict `!==`); (2) the guard-falsy path STILL de-prioritises
+/// nothing (no record call) but STILL resets — the reset is not the
+/// guard's business; (3) the seen list passes through the seam
+/// BEFORE the reset (the JS spread copies before the field
+/// replacement — the order pin S10). Probe b268_probe.js S1-S9.
+pub fn on_search_session_end(
+    provider_name: &str,
+    details: &SearchSessionEndDetails,
+    seen_commands: &mut Vec<String>,
+    record_execution: impl FnOnce(Option<&str>, &[String]),
+) {
+    // JS: if (details?.result) { ... } — the object truthiness
+    // materialised as `has_result` (the B236 family).
+    if details.has_result {
+        // JS: let usedCommand = null;
+        // JS: if (details?.provider === this.name) {
+        //         usedCommand = details.result?.commandId;
+        //     } — STRICT equality; None never matches.
+        let used_command = if details.provider.as_deref() == Some(provider_name) {
+            details.result_command_id.as_deref()
+        } else {
+            None
+        };
+        // JS: zenUrlbarResultsLearner.recordExecution(usedCommand,
+        //     [...this.#seenCommands]); — the spread copy is implicit
+        //     (the host materialises the Set; quirk 3).
+        record_execution(used_command, seen_commands);
+    }
+    // JS: this.#seenCommands = new Set(); — UNCONDITIONAL, OUTSIDE
+    // the guard (probe S1/S6).
+    seen_commands.clear();
+}

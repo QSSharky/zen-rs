@@ -13,7 +13,8 @@ pub mod urlbar_providers;
 
 pub use lib::ZenUrlbarController;
 pub use results_learner::{
-    database, get_deprioritize_index, should_prioritize, sort_commands_by_priority,
+    database, get_deprioritize_index, record_execution, should_prioritize,
+    sort_commands_by_priority, DEPRIORITIZE_MAX, PRIORITIZE_MAX,
 };
 pub use site_data_panel::{
     can_copy_url, check_if_tab_is_boosted, current_page_is_bookmarked, get_current_domain,
@@ -45,6 +46,6 @@ pub use ub_sidebar_provider::{
 pub use urlbar_close::{handle_urlbar_close, UrlbarCloseInput, UrlbarCloseUpdate};
 pub use urlbar_providers::{
     add_data_to_lazy, calculate_fuzzy_score, format_value_sync, get_priority, get_view_update,
-    label_for, name, register_zen_urlbar_providers, AttrValue, ViewPart, ViewUpdate,
-    ViewUpdatePayload,
+    label_for, name, on_search_session_end, register_zen_urlbar_providers, AttrValue,
+    SearchSessionEndDetails, ViewPart, ViewUpdate, ViewUpdatePayload,
 };

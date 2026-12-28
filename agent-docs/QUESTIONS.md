@@ -1013,3 +1013,12 @@ default, допущение явно фиксируется в доках/код
 - HARNESS ctx_execute: language ТОЧНО «shell» — опечатка « shell» повторилась 3 раза за батч (всего за сессию — 7); квирк рекуррентный (NOTES B266 п.4).
 - Проба: slice-индексация goldens S1b-S10 (c.slice(2)→c.slice(1)) — починена ДО порта (преамбула prev-null одна — schedule).
 - Открытых QUESTIONS: 0 — дизайн закрыт прецедентами (B239/B227/B317-B215-B320/B236/Q1700/Q1687/decision-6); own-module — прецедентный путь, НЕ вопрос.
+
+## B268 (2026-12-29): urlbar write-side пара (recordExecution + onSearchSessionEnd) — инциденты формы (не вопросы дизайна)
+
+- Standing-ловушка пары: timeAgo Q1875 ОТКЛОНЁН строка-вердиктом (FINDINGS:2757 — POOL-FILTER #7: rtf+Date.now FFI) — family-скан REJECTED НЕ поймал (granularity mismatch) — пара ZenLiveFoldersUI отпала ДО выбора; урок: line-level standing-проверка доков ПЕРЕД фиксацией пары.
+- E0432 x2 (RED) — оба бина заявлены в ошибках (fail-fast drop-а нет) — 20-е протоколирование; E0308 x7 (GREEN) — дефект ТЕСТОВ (&["str"]-массив vs &[String] срез) — сигнатуры/expected values НЕ тронуты (семья B267 E0593).
+- Clippy nonminimal_bool x1 (results_learner.rs:233 `!is_some_and` → `is_none_or`) — принят; ПОВТОРНЫЙ сьёт после правки (строгое правило).
+- Квирк HARNESS: language « shell» (ведущий пробел) — рецидив x25+ за два сегмента B268-цикла; обход: shell-тулза без language-параметра (0 провалов за сегмент).
+- Проба поймала ошибку mental-модели ДО тестов: R5 clamp (7+1 → min(8,5) = 5) — «goldens ДО порта» отработала.
+- Открытых QUESTIONS: 0 — дизайн закрыт прецедентами (B340 номенклатура/i64-схема; B236 truthiness; B340 getter-convention; B338 written-state; B267 carrier-прецедент).

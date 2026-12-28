@@ -32,6 +32,14 @@
 //! the `Math.min`/`Math.max` clamp and the neutral-score delete).
 //! Probe b340_probe.js DB1-DB4, SP1-SP9, GD1-GD7, SC1-SC10 (Node
 //! host-language reimplementation; NOT original-code runs).
+//!
+//! B268 SUPERSEDE: `recordExecution` (Q3106) is NOW PORTED — the
+//! write-side pair with `onSearchSessionEnd` (Q3096, urlbar_providers.rs
+//! — the DIRECT call edge: the original `:553` is the repo's ONLY
+//! recordExecution call site; the B340 doc nominated Q3106 «the next
+//! batch candidate»). The DEFERRED note above is historical.
+//! `saveDatabase` (Q3105 — ffi pref write) stays host-side: it rides
+//! the `save_database` seam. Probe b268_probe.js R1-R15.
 
 use std::collections::HashMap;
 
@@ -147,4 +155,104 @@ pub fn sort_commands_by_priority(commands: Vec<String>, db: &HashMap<String, i64
         score_b.cmp(&score_a)
     });
     sorted
+}
+
+// --- B268: the write-side pair (recordExecution + onSearchSessionEnd) ---
+
+/// The de-prioritisation clamp floor — `DEPRIORITIZE_MAX = -5`
+/// (`ZenUBResultsLearner.sys.mjs:12`, VERBATIM — the B227 precedent;
+/// probe R16). The `i64` score schema is the B340 convention (the
+/// recordExecution arithmetic bounds it to `-5`/`5`).
+pub const DEPRIORITIZE_MAX: i64 = -5;
+
+/// The prioritisation clamp ceiling — `PRIORITIZE_MAX = 5`
+/// (`ZenUBResultsLearner.sys.mjs:13`, VERBATIM; probe R16).
+pub const PRIORITIZE_MAX: i64 = 5;
+
+/// Clean-room port: `recordExecution(commandId, seenCommands = [])`
+/// (`ZenUBResultsLearner.sys.mjs:62-84`, Q3106 — size 23): the learner
+/// WRITE-side core. The increment leg (`if (commandId)` — the falsy guard
+/// covers null, undefined AND the empty string, the B340
+/// should_prioritize convention) adds 1 to the truthy current score (a
+/// MISSING key and `0` are falsy — `|| 0`) and clamps with
+/// `Math.min(..., PRIORITIZE_MAX)` — the increment has NO lower clamp
+/// (a negative score climbs back — probe R10 OBSERVATION). The seen
+/// loop de-prioritises every command STRICTLY DIFFERENT from
+/// `commandId` (`cmd !== commandId` — `None` never equals a string, so
+/// a falsy commandId processes ALL seen): a falsy current (`!db[cmd]` —
+/// missing AND `0`) becomes `-1`, otherwise `Math.max(db[cmd] - 1,
+/// DEPRIORITIZE_MAX)` — and a `newIndex === 0` DELETES the key (the
+/// original comment: "Save some space by deleting commands that are not
+/// used and have a neutral score"). `this.saveDatabase(db)` (Q3105 —
+/// the `Services.prefs.setStringPref` write) rides UNCONDITIONALLY as
+/// the `save_database` seam. Call site: `ZenUBActionsProvider.sys.mjs:553`
+/// (the `onSearchSessionEnd` leg — the DIRECT call edge of the B268
+/// pair; the repo's ONLY recordExecution call site). Probe b268_probe.js
+/// R1-R15 (Node host-language reimplementation).
+///
+/// QUIRKS (recorded, NOT fixed): (1) the JS default parameter
+/// `seenCommands = []` — the port takes a slice; the EMPTY slice IS the
+/// default (the host passes `[]` when the argument is omitted — probe
+/// R12); (2) the `i64` schema — non-integer/NaN scores (a tampered pref)
+/// are unrepresentable (the B165/B340 convention: the port validates
+/// nothing); (3) `-0` is falsy in JS but unrepresentable as `i64` (the
+/// JSON schema never produces it); (4) `null` vs `undefined` commandId
+/// are indistinguishable (both falsy at every use site — the guard and
+/// the strict `!==`); (5) the arithmetic is SATURATING (the B340
+/// sort-overflow-free precedent): JS `f64` `+1`/`-1` beyond the clamp
+/// are unrepresentable — `saturating` gives the identical clamped
+/// result for EVERY host-supplied `i64`; (6) the db mutation is IN
+/// PLACE (the `database` getter returns the SAME `lazyDatabaseData`
+/// object — the `&mut` input mirrors it; the B338 written-state
+/// convention contrasts the sort's new-state return); (7) the
+/// `db || DEFAULT_DB_DATA` double-encoding leg lives INSIDE Q3105
+/// (the seam side — host's business; the port's db is always the
+/// materialised map).
+pub fn record_execution(
+    db: &mut HashMap<String, i64>,
+    command_id: Option<&str>,
+    seen_commands: &[String],
+    save_database: impl FnOnce(&HashMap<String, i64>),
+) {
+    // JS: if (commandId) { ... } — falsy: None AND Some("") (B340
+    // should_prioritize convention; probe R4/R13/R15).
+    if let Some(id) = command_id.filter(|s| !s.is_empty()) {
+        // JS: const numberOfUsages = Math.min((db[commandId] || 0) + 1,
+        //     PRIORITIZE_MAX); — the || maps the falsy reads (missing
+        // AND 0) to 0; a negative score stays (truthy).
+        let current = db.get(id).copied().filter(|v| *v != 0).unwrap_or(0);
+        // JS: Math.min(..., PRIORITIZE_MAX) — saturating add (quirk 5).
+        let number_of_usages = (current.saturating_add(1)).min(PRIORITIZE_MAX);
+        db.insert(id.to_string(), number_of_usages);
+    }
+    // JS: for (const cmd of seenCommands) { if (cmd !== commandId) { ... } }
+    for cmd in seen_commands {
+        // JS: cmd !== commandId — STRICT inequality; None never equals
+        // a string (a falsy commandId processes ALL seen — probe R15);
+        // Some("") compares as a string (probe R13).
+        if command_id.is_none_or(|c| c != cmd.as_str()) {
+            let current = db.get(cmd.as_str()).copied();
+            match current {
+                // JS: if (!db[cmd]) { db[cmd] = -1; } — falsy: missing
+                // (undefined) AND 0 (probe R6/R7).
+                None | Some(0) => {
+                    db.insert(cmd.clone(), -1);
+                }
+                Some(value) => {
+                    // JS: const newIndex = Math.max(db[cmd] - 1,
+                    //     DEPRIORITIZE_MAX); — saturating sub (quirk 5).
+                    let new_index = (value.saturating_sub(1)).max(DEPRIORITIZE_MAX);
+                    db.insert(cmd.clone(), new_index);
+                    // JS: if (newIndex === 0) { delete db[cmd]; } — the
+                    // neutral-score cleanup (probe R9/R14).
+                    if new_index == 0 {
+                        db.remove(cmd.as_str());
+                    }
+                }
+            }
+        }
+    }
+    // JS: this.saveDatabase(db); — UNCONDITIONAL, even when nothing
+    // changed (probe R11); the Q3105 seam (host pref write; quirk 7).
+    save_database(db);
 }
