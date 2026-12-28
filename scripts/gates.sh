@@ -13,7 +13,10 @@
 #   gates.sh deps             cargo audit --no-fetch + cargo deny check
 #   gates.sh progress         compare-progress (exit 0 + сводка покрытия)
 #   gates.sh full             quick + audit + net + dup + originals
-# Baseline-переменные (env): BASE_CHECK=120 BASE_CLIPPY=192 BASE_EQOP=2
+# Baseline-переменные (env): BASE_CHECK=124 BASE_CLIPPY=196 BASE_EQOP=2
+# (B266 raise +4: ambiguous-glob re-exports — канон-имена shown/render_panel/
+#  render_top_button/render_footer коллидируют с glob-экспортами media/search;
+#  достижимы модульным путём zen::library::sections::space_routing::<name>, B317.)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 REPO="$(pwd)"
@@ -21,8 +24,8 @@ OUTER="$(cd .. && pwd)"
 BIN="$REPO/target/debug/rewritten-rust"
 MODE="${1:?usage: gates.sh quick|audit|net|dup|originals|tests|deps|progress|full [args]}"
 shift || true
-BASE_CHECK="${BASE_CHECK:-120}"
-BASE_CLIPPY="${BASE_CLIPPY:-192}"
+BASE_CHECK="${BASE_CHECK:-124}"
+BASE_CLIPPY="${BASE_CLIPPY:-196}"
 BASE_EQOP="${BASE_EQOP:-2}"
 FAILS=0
 pass() { echo "PASS $1"; }

@@ -997,3 +997,12 @@ default, допущение явно фиксируется в доках/код
 - E0599 ×4 — HARNESS: carrier DropIndicatorPlacement без Clone (тестовый Rc-clone-паттерн «*got.borrow().clone()» требует T: Clone); #[derive(Clone)] добавлен — семантика пинов НЕ менялась (форма, не логика).
 - Коллизия handle_dragover (Q1040 ZenDragAndDrop.js:704 parent-override vs Q1400 library) РАЗРЕШЕНА аудитом через body-sim (Q1400 0.61 >= 0.60 победил Q1040 0.49) — прогнозировалась R4a import-path affinity, НЕ потребовалась; Q1040 остаётся NS (переклассифицирован R3→collisions).
 - Открытых QUESTIONS: 0 — дизайн закрыт прецедентами (B264-replace-mock/B328-flat/little_window-Fn/Q1405-in-module/B352-Result); инциденты — формы (E-code), не дизайна.
+
+## B266 (2026-12-28): ZenLibrarySpaceRoutingSection six-pack — инциденты формы (не вопросы дизайна)
+- E0277 x4 — дефект ТЕСТОВ (deref-паттерны *tag/*attrs в match-by-ref — бины top_button/panel/footer) починен ДО подтверждения red (правило «red по правильной причине»); каскад E0432 (нерешаемый тип возврата) — исчезли на GREEN.
+- E0026/E0027 — footer-бин kids→children (опечатка поля) починен ДО RED.
+- Квирк cargo: --no-run с несколькими --test флагами может МОЛЧА drop-нуть цель из вывода (footer пропал в RED-run 1 — fail-fast); проверено — все 6 бинов заявлены в ошибках.
+- Raise бейслайна check 120→124 / clippy 192→196 (gates.sh): 4 ambiguous-glob re-exports — канон-имена Q-очереди; достижимость модульным путём (B317/B167/B179); GOAL разрешает raise с обоснованием; реструктуризация сломала бы cohesion six-pack.
+- doc_lazy_continuation x4 — «/// + the h3» ведущий «+» = markdown-list → перефразировано («+» убран); СВОИ варнинги clippy — ФИКСИЯ, не raise.
+- HARNESS ctx_execute: language ТОЧНО «shell» (опечатка « shell» с ведущим пробелом повторилась 2 раза) — записано.
+- Открытых QUESTIONS: 0 — дизайн закрыт прецедентами (B243-recorded-call/B343-children/B344-Option/B236-truthiness/history-Q1626/FilterChip-Q1671-bool/decision-6/TB3); инциденты — формы (E-code/бейслайн/харнесс), не дизайна.

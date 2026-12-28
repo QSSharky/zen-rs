@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room Rust rewrite; no original code copied.
+use crate::zen::library::sections::downloads::RenderNode;
 use crate::zen::space_routing::lib::{Route, ZenSpaceRoutingManager};
 
 pub struct ZenLibrarySpaceRoutingSection {
@@ -417,4 +418,323 @@ pub fn save_draft(
     close_form();
     // JS: this.#load(); — the Q1688 leg.
     load_routes();
+}
+// --- Q1692: renderDestinationIcon (ZenLibrarySpaceRoutingSection.mjs:127-137) ---
+
+/// Clean-room port: the destination icon template
+/// (`#renderDestinationIcon(openIn)`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:127-137`,
+/// Q1692 — size 10, SYNC, PRIVATE): the `&&` short-circuit (no space ->
+/// the space_icon leg does NOT fire), the `!icon` guard (the empty
+/// string is FALSY — the B236 truthiness family; lit nothing ->
+/// `Option::None`, the B344 Option-wrapped precedent) and the
+/// `endsWith(".svg")` branch (img src vs span+Text). The leg is the
+/// Q1693 seam (the window.gZenWorkspaces host-global —
+/// workspaceHasIcon/getWorkspaceIcon). Probe b266_probe.js G1-G5.
+pub fn render_destination_icon(
+    open_in: &str,
+    spaces: &[RoutingSpaceParts],
+    space_icon: impl Fn(&RoutingSpaceParts) -> String,
+) -> Option<RenderNode> {
+    // JS: const space = this.#space(openIn); — the in-module Q1661 leg.
+    let space = space(open_in, spaces);
+    // JS: const icon = space && this.#spaceIcon(space); — the &&
+    // short-circuit: None -> the leg is NOT called (pin 1).
+    let icon: Option<String> = space.map(space_icon);
+    // JS: if (!icon) return nothing; — "" is FALSY; lit nothing -> None.
+    let icon = icon.filter(|value| !value.is_empty())?;
+    // JS: return icon.endsWith(".svg")
+    //   ? html`<img src=${icon} alt="" />`
+    //   : html`<span class="zen-library-routing-space-icon">${icon}</span>`;
+    if icon.ends_with(".svg") {
+        Some(RenderNode::Element {
+            tag: "img",
+            attrs: vec![("src", icon), ("alt", String::new())],
+            children: vec![],
+        })
+    } else {
+        Some(RenderNode::Element {
+            tag: "span",
+            attrs: vec![("class", "zen-library-routing-space-icon".to_string())],
+            children: vec![RenderNode::Text(icon)],
+        })
+    }
+}
+
+// --- Q1706: renderTopButton (ZenLibrarySpaceRoutingSection.mjs:339-351) ---
+
+/// The recorded @click binding of the top button — the host wires the
+/// DONE start_new_route port (Q1696 — its three legs: the
+/// cancel_draft_timer seam + the Draft contract + the
+/// write_filters_open w-seam). The B243 recorded-call precedent
+/// (search.rs FilterClickBinding Q1671).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum RoutingClickBinding {
+    StartNewRoute,
+}
+
+/// The port-owned descriptor (the decision-6 shape — the sibling
+/// search.rs TopButtonRender Q1672): the static template + the click
+/// marker. Probe b266_probe.js G6-G12.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RoutingTopButtonRender {
+    /// The button tree (button.zen-library-filter-button + img + span).
+    pub node: RenderNode,
+    /// The recorded @click marker.
+    pub click: RoutingClickBinding,
+}
+
+/// Clean-room port: the static top-button template (`renderTopButton()`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:339-351`,
+/// Q1706 — size 12, SYNC, PUBLIC). The literals VERBATIM: the plus.svg
+/// src, draggable="false" (the STRING — the TB3 Q1672 precedent), the
+/// l10n id; the children order [img, span] (the B343 rule — the
+/// template whitespace is NOT modelled).
+pub fn render_top_button() -> RoutingTopButtonRender {
+    RoutingTopButtonRender {
+        node: RenderNode::Element {
+            tag: "button",
+            attrs: vec![("class", "zen-library-filter-button".to_string())],
+            children: vec![
+                RenderNode::Element {
+                    tag: "img",
+                    attrs: vec![
+                        (
+                            "src",
+                            "chrome://browser/skin/zen-icons/plus.svg".to_string(),
+                        ),
+                        ("draggable", "false".to_string()),
+                        ("alt", String::new()),
+                    ],
+                    children: vec![],
+                },
+                RenderNode::Element {
+                    tag: "span",
+                    attrs: vec![(
+                        "data-l10n-id",
+                        "library-space-routing-new-button".to_string(),
+                    )],
+                    children: vec![],
+                },
+            ],
+        },
+        click: RoutingClickBinding::StartNewRoute,
+    }
+}
+
+// --- Q1707: renderPanel (ZenLibrarySpaceRoutingSection.mjs:352-371) ---
+
+/// The port-owned descriptor: the header + panel trees + the two
+/// recorded ?inert boolean bindings (the FilterChipRender Q1671
+/// precedent — the host wires the boolean parts). Probe b266_probe.js
+/// G13-G21.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RoutingPanelRender {
+    /// The header div (class zen-library-filter-header) + its h2.
+    pub header: RenderNode,
+    /// The panel div > inner div (+ the when-guarded form result).
+    pub panel: RenderNode,
+    /// The recorded header ?inert=${!filtersOpen} binding value.
+    pub header_inert: bool,
+    /// The recorded inner ?inert=${!filtersOpen} binding value.
+    pub inner_inert: bool,
+}
+
+/// Clean-room port: the filter panel (`renderPanel()`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:352-371`,
+/// Q1707 — size 19, SYNC, PUBLIC): the header h2 title ternary
+/// (`draft?.id ? edit : new` — JS truthiness: undefined/null FALSY,
+/// the numeric 0 FALSY TOO — probe G15) + the panel when-guard
+/// (`when(!!draft, ...)` — fires on the object's EXISTENCE: id=0 or
+/// id=null STILL fires the leg — probe G16/G18; the title ternary and
+/// the when-guard are TWO different truthiness reads — recorded, NOT
+/// unified). The form leg is the Q1708 seam.
+pub fn render_panel(
+    draft: Option<&Draft>,
+    filters_open: bool,
+    render_form: impl Fn(&Draft) -> RenderNode,
+) -> RoutingPanelRender {
+    // JS: data-l10n-id=${draft?.id
+    //   ? "library-space-routing-edit-title"
+    //   : "library-space-routing-new-title"}
+    let title = match draft.and_then(|candidate| candidate.id) {
+        Some(id) if id != 0 => "library-space-routing-edit-title",
+        _ => "library-space-routing-new-title",
+    };
+    // JS: ?inert=${!this.filtersOpen} — recorded bindings (both divs).
+    let inert = !filters_open;
+    // JS: ${when(!!draft, () => this.#renderForm(draft))} — the Q1708
+    // leg; !!draft fires on the EXISTENCE (the id-truthiness is separate).
+    let form_children: Vec<RenderNode> = match draft {
+        Some(candidate) => vec![render_form(candidate)],
+        None => vec![],
+    };
+    RoutingPanelRender {
+        header: RenderNode::Element {
+            tag: "div",
+            attrs: vec![("class", "zen-library-filter-header".to_string())],
+            children: vec![RenderNode::Element {
+                tag: "h2",
+                attrs: vec![("data-l10n-id", title.to_string())],
+                children: vec![],
+            }],
+        },
+        panel: RenderNode::Element {
+            tag: "div",
+            attrs: vec![("class", "zen-library-filter-panel".to_string())],
+            children: vec![RenderNode::Element {
+                tag: "div",
+                attrs: vec![("class", "zen-library-filter-panel-inner".to_string())],
+                children: form_children,
+            }],
+        },
+        header_inert: inert,
+        inner_inert: inert,
+    }
+}
+
+// --- Q1710: shown (ZenLibrarySpaceRoutingSection.mjs:487-498) ---
+
+/// The port-side route carrier (the B043 Route contract has NO open_in —
+/// the host-extract, the source_url B343 precedent): the fields the
+/// six-pack reads (id — the repeat key; match_type — the Q1712 leg;
+/// open_in — the shown filter + the Q1712 leg; reference — the shown
+/// reference leg). Probe b266_probe.js G22-G28.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RoutingRouteParts {
+    /// `route.id` — the repeat key (rides host-side — lit diffing).
+    pub id: String,
+    /// `route.matchType` — the Q1712 leg reads it (MATCH_TYPES table).
+    pub match_type: String,
+    /// `route.openIn` — the destination (the shown space-name leg).
+    pub open_in: String,
+    /// `route.reference` — the shown reference leg.
+    pub reference: String,
+}
+
+/// Clean-room port: the search filter (the `get #shown()`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:487-498`,
+/// Q1710 — size 11, SYNC, PRIVATE getter): the query toLowerCase once;
+/// the empty query -> the ORIGINAL routes (QUIRK — the JS returns the
+/// SAME array identity; the Rust form returns a copy — recorded, NOT
+/// fixed); else the filter: the reference leg OR the space-name leg
+/// (the in-module Q1662 DONE port — the ??-empty leg: an unknown
+/// openIn reads "" — no crash, probe G27).
+pub fn shown(
+    search_query: &str,
+    routes: &[RoutingRouteParts],
+    spaces: &[RoutingSpaceParts],
+) -> Vec<RoutingRouteParts> {
+    // JS: const query = this.searchQuery.toLowerCase();
+    let query = search_query.to_lowercase();
+    // JS: if (!query) return this.routes; — the identity branch (QUIRK).
+    if query.is_empty() {
+        return routes.to_vec();
+    }
+    // JS: return this.routes.filter(route =>
+    //   route.reference.toLowerCase().includes(query)
+    //   || this.#spaceName(route.openIn).toLowerCase().includes(query));
+    routes
+        .iter()
+        .filter(|route| {
+            route.reference.to_lowercase().contains(query.as_str())
+                || space_name(&route.open_in, spaces)
+                    .to_lowercase()
+                    .contains(query.as_str())
+        })
+        .cloned()
+        .collect()
+}
+
+// --- Q1711: renderItems (ZenLibrarySpaceRoutingSection.mjs:499-519) ---
+
+/// The port-owned items content (the RenderItemsContent history.rs
+/// Q1626 precedent — One = the empty guard div, Many = the repeat
+/// items). Probe b266_probe.js G29-G35.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RoutingItemsContent {
+    /// The empty-guard div (class zen-library-empty + the l10n ternary).
+    One(RenderNode),
+    /// The repeat items — the Q1712 leg results in insertion order;
+    /// the repeat key route.id rides host-side (lit diffing — NEVER
+    /// in the DOM — the history.rs Q1626 precedent).
+    Many(Vec<RenderNode>),
+}
+
+/// Clean-room port: the items list (`renderItems()`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:499-519`,
+/// Q1711 — size 20, SYNC, PUBLIC): the shown.length guard (empty ->
+/// the div.zen-library-empty + the l10n ternary `this.routes.length
+/// ? no-results : empty` — the routes length is a SEPARATE field,
+/// probe G29/G30); else the repeat over shown (the Q1712 leg fires
+/// per item, insertion order — probe G34).
+pub fn render_items(
+    shown_routes: &[RoutingRouteParts],
+    routes_len: usize,
+    render_route: impl Fn(&RoutingRouteParts) -> RenderNode,
+) -> RoutingItemsContent {
+    // JS: const shown = this.#shown; if (!shown.length) return html`...`;
+    if shown_routes.is_empty() {
+        // JS: data-l10n-id=${this.routes.length
+        //   ? "library-space-routing-no-results"
+        //   : "library-space-routing-empty"}
+        let l10n_id = if routes_len > 0 {
+            "library-space-routing-no-results"
+        } else {
+            "library-space-routing-empty"
+        };
+        RoutingItemsContent::One(RenderNode::Element {
+            tag: "div",
+            attrs: vec![
+                ("class", "zen-library-empty".to_string()),
+                ("data-l10n-id", l10n_id.to_string()),
+            ],
+            children: vec![],
+        })
+    } else {
+        // JS: return repeat(shown, route => route.id,
+        //   route => this.#renderRoute(route));
+        RoutingItemsContent::Many(shown_routes.iter().map(render_route).collect())
+    }
+}
+
+// --- Q1713: renderFooter (ZenLibrarySpaceRoutingSection.mjs:580-591) ---
+
+/// The recorded onPick binding — the host wires the DONE
+/// set_default_external port (Q1705). The B243 recorded-call precedent.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct SetDefaultExternalBinding;
+
+/// Clean-room port: the footer (`renderFooter()`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:580-591`,
+/// Q1713 — size 11, SYNC, PUBLIC): the div.zen-library-routing-footer
+/// wrapping the h3 (l10n VERBATIM) + the Q1709 picker leg. The
+/// defaultExternalRoute is the host-extract of the DONE
+/// get_default_external_route (routing_ops.rs:64); the onPick wrapper
+/// `value => #setDefaultExternal(value)` is recorded as the marker
+/// (the host wires Q1705). Probe b266_probe.js G36-G40.
+pub fn render_footer(
+    default_external_route: &str,
+    render_space_picker: impl Fn(&str, SetDefaultExternalBinding) -> RenderNode,
+) -> RenderNode {
+    // JS: return html`<div class="zen-library-routing-footer">
+    //   <h3 data-l10n-id="library-space-routing-external-links"></h3>
+    //   ${this.#renderSpacePicker(
+    //     lazy.gZenSpaceRoutingManager.getDefaultExternalRoute(),
+    //     value => this.#setDefaultExternal(value))}</div>`;
+    RenderNode::Element {
+        tag: "div",
+        attrs: vec![("class", "zen-library-routing-footer".to_string())],
+        children: vec![
+            RenderNode::Element {
+                tag: "h3",
+                attrs: vec![(
+                    "data-l10n-id",
+                    "library-space-routing-external-links".to_string(),
+                )],
+                children: vec![],
+            },
+            render_space_picker(default_external_route, SetDefaultExternalBinding),
+        ],
+    }
 }
