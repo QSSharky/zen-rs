@@ -570,3 +570,356 @@ pub fn on_search_session_end(
     // the guard (probe S1/S6).
     seen_commands.clear();
 }
+
+// --- B269 (Q3081): payloadAndSimpleHighlights -------------------------------
+
+use std::borrow::Cow;
+
+/// JS `MAX_TEXT_LENGTH` — VERBATIM engine-oracle constant
+/// (engine/browser/components/urlbar/content/UrlbarShared.mjs:403).
+/// The truncation list leg cuts the three fixed props at this length.
+pub const MAX_TEXT_LENGTH: usize = 255;
+
+/// JS `HIGHLIGHT.TYPED` — VERBATIM engine-oracle constant
+/// (UrlbarShared.mjs:407-411, the frozen `HIGHLIGHT` object:
+/// TYPED 1 / SUGGESTED 2 / ALL 3; the port sees TYPED only — the
+/// title-fallback leg stamps it). The PROVIDER_TYPE_PROFILE
+/// i64-constant precedent (ub_sidebar_provider.rs:98-102).
+pub const HIGHLIGHT_TYPED: i64 = 1;
+
+/// One `payloadInfo` value — the JS object leg carries HETEROGENEOUS
+/// values (the call-site `ZenUBActionsProvider.sys.mjs:376-395` passes
+/// strings, the `zenAction` boolean, the `keywords` array and the
+/// spread `extraPayload`), so the value is TAGGED by shape. The
+/// function's guards read JS truthiness / `typeof` / `Array.isArray`
+/// — every branch needs the shape visible. Probe b269_probe.js
+/// P1-P22 serializer legs (`__str`/`__num`/`__bool`/`__arr`/
+/// `__undefined__`/`__opaque__`).
+#[derive(Debug, Clone, PartialEq)]
+pub enum PayloadValue<'a> {
+    /// A JS string (rides VERBATIM; `Cow` so the seam-produced
+    /// replacements can own their text).
+    Str(Cow<'a, str>),
+    /// A JS number (the call-site `count`-style legs; `f64` mirrors
+    /// the JS number domain).
+    Num(f64),
+    /// A JS boolean (`zenAction: true`).
+    Bool(bool),
+    /// A JS array (`keywords` split-leg; the nested-array `[0]`
+    /// elements ride as Arr too).
+    Arr(Vec<PayloadValue<'a>>),
+    /// JS `null` — the entries leg SKIPS it (`!= undefined` loose
+    /// equality; probe P5).
+    Null,
+    /// JS `undefined` — the entries leg SKIPS it; the displayUrl
+    /// highlightType COPY can PRODUCE it (probe P6/P7 quirk).
+    Undefined,
+    /// Any other JS value (object et al — the spread `extraPayload`
+    /// legs; the port never inspects it, truthiness is ALWAYS true).
+    Opaque,
+}
+
+/// The token-matching outcome SHAPE for one payload key — the JS
+/// ternary (`Array.isArray(value) ? value.map(...) : getTokenMatches(...)`)
+/// yields TWO different array shapes, and the `.length` guard reads
+/// them differently (the P14b quirk: the Mapped length counts the
+/// SUBVAL SLOTS, so all-empty inner arrays still store the entry).
+#[derive(Debug, Clone, PartialEq)]
+pub enum HighlightLeg<H> {
+    /// The One shape — `getTokenMatches` returned a flat match list
+    /// (the non-array leg; falsy values arrive as the EMPTY STRING).
+    One(Vec<H>),
+    /// The Mapped shape — one match list PER SUBVAL (the array leg;
+    /// `value.map(subval => getTokenMatches(...))`).
+    Mapped(Vec<Vec<H>>),
+}
+
+/// The modeled outcome of one `payloadAndSimpleHighlights` call —
+/// the JS `{ payload, payloadHighlights }` pair (the call-site
+/// destructures exactly these two).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PayloadAndSimpleHighlights<'a, H> {
+    /// JS `payload` — the shaped result object, INSERTION ORDER
+    /// preserved (the JS object assignment semantics: an existing
+    /// key replaces IN PLACE, a new key appends — probes P10/P22 pin
+    /// the in-place leg, P12b the append leg).
+    pub payload: Vec<(&'a str, PayloadValue<'a>)>,
+    /// JS `payloadHighlights` — the token-match map, same insertion
+    /// order rules (the `highlightTypes` iteration order; probe P15).
+    pub payload_highlights: Vec<(&'a str, HighlightLeg<H>)>,
+}
+
+/// JS truthiness of a payload value — EVERY guard leg of the oracle
+/// reads truthiness (`!payload.title`, `payload.url`, `if
+/// (highlightType)`, `value || ""`). FALSY: `false` / `0` / `-0` /
+/// `NaN` / `""` / `null` / `undefined`. TRUTHY: everything else —
+/// INCLUDING `[]` (arrays are ALWAYS truthy in JS, empty or not —
+/// probe P19) and the opaque object (probe P20).
+fn js_truthy(value: &PayloadValue<'_>) -> bool {
+    match value {
+        PayloadValue::Str(s) => !s.is_empty(),
+        // `-0.0 == 0.0` in f64 — both falsy (JS agrees); NaN fails
+        // the `!= 0.0` leg AND the is_nan leg — falsy (JS agrees).
+        PayloadValue::Num(x) => *x != 0.0 && !x.is_nan(),
+        PayloadValue::Bool(b) => *b,
+        PayloadValue::Arr(_) | PayloadValue::Opaque => true,
+        PayloadValue::Null | PayloadValue::Undefined => false,
+    }
+}
+
+/// Truthiness of a possibly-ABSENT value — the JS property reads
+/// (`payload.title` on a missing key yields `undefined` = falsy).
+fn js_truthy_opt(value: Option<&PayloadValue<'_>>) -> bool {
+    value.is_some_and(js_truthy)
+}
+
+/// JS OBJECT ASSIGNMENT semantics on an ordered entry list — an
+/// existing key REPLACES IN PLACE (the reassignment legs keep the
+/// FIRST position — probes P10/P22), a new key APPENDS (probe P12b
+/// the append order). The linear find mirrors the small-key reality
+/// (the JS object has no order guarantee beyond insertion — the port
+/// keeps insertion explicitly).
+fn set_entry<'a>(
+    entries: &mut Vec<(&'a str, PayloadValue<'a>)>,
+    name: &'a str,
+    value: PayloadValue<'a>,
+) {
+    match entries.iter_mut().find(|(k, _)| *k == name) {
+        Some(slot) => slot.1 = value,
+        None => entries.push((name, value)),
+    }
+}
+
+/// Read one entry by key — `None` mirrors the JS missing-property
+/// read (yields `undefined`).
+fn get_entry<'e, 'a>(
+    entries: &'e [(&'a str, PayloadValue<'a>)],
+    name: &str,
+) -> Option<&'e PayloadValue<'a>> {
+    entries.iter().find(|(k, _)| *k == name).map(|(_, v)| v)
+}
+
+/// Clean-room port: the result-payload shaper
+/// (`payloadAndSimpleHighlights(tokens, payloadInfo)`,
+/// `src/zen/urlbar/ZenUBActionsProvider.sys.mjs:77-135`, Q3081 —
+/// size 59, medium). The JS oracle's legs IN ORDER:
+///
+/// 1. THE ENTRIES LEG (:79-95) — per `payloadInfo` entry: an ARRAY
+///    value unpacks `[value, highlightType?]` (the `.length` guard
+///    skips EMPTY arrays ENTIRELY — probe P4; `[0]` rides as the
+///    payload value, `[1]` stamps the highlightType ONLY when
+///    TRUTHY — probe P3/P16/P18); a non-array value rides when
+///    `!= undefined` (the LOOSE equality skips `null` TOO — probe
+///    P5; the falsy scalars 0/""/false are KEPT).
+/// 2. THE TITLE FALLBACK (:97-108) — `!payload.title &&
+///    !payload.fallbackTitle && payload.url && typeof url ==
+///    "string"` (the && legs short-circuit IN ORDER): stamps
+///    `highlightTypes.title = HIGHLIGHT.TYPED` BEFORE the seam, then
+///    `try { payload.title = displayHostPort(url) } catch {}` — the
+///    seam's `None` leg mirrors the catch: title stays UNSET but the
+///    highlightType REMAINS stamped (QUIRK — probe P7).
+/// 3. THE displayUrl LEG (:110-113) — truthy `payload.url` ONLY
+///    (the typeof leg is ABSENT — the non-string url still runs the
+///    leg, probe P11/P20): `payload.displayUrl =
+///    prepareUrlForDisplay(url)` (the seam receives the value
+///    VERBATIM — the non-string leg is honest), then
+///    `highlightTypes.displayUrl = highlightTypes.url` — the copy
+///    assigns UNDEFINED when the url highlightType is missing (the
+///    key EXISTS with an undefined value; `Object.entries` still
+///    yields it — QUIRK, probes P6/P7).
+/// 4. THE TRUNCATION LEG (:115-124) — the FIXED list
+///    `["displayUrl", "title", "suggestion"]` (order VERBATIM):
+///    string values cut at `MAX_TEXT_LENGTH` (255); absent /
+///    non-string keys SKIP (the assignment never runs). LANGUAGE
+///    DIVERGENCE RECORDED (not fixed): JS `substring` counts UTF-16
+///    CODE UNITS, the port counts `chars()` — identical for BMP
+///    text, divergent for non-BMP astral characters (the probe
+///    goldens are ASCII — units == chars there).
+/// 5. THE TOKEN-MATCHING LEG (:126-134) — `tokens` falsy (`None`)
+///    SKIPS the whole leg (probe P13); else per `highlightTypes`
+///    entry (the `Object.entries` SNAPSHOT — the clone mirrors the
+///    materialization; the order is the stamp order, probe P15):
+///    the JS ternary — an ARRAY payload value MAPS per subval (the
+///    Mapped shape), anything else takes the One shape with the
+///    `value || ""` falsy-to-empty-string leg (probe P7 the absent
+///    title arrives as ""); the `.length` guard stores the entry
+///    only when non-empty — the Mapped length counts the SLOTS
+///    (QUIRK — probe P14b: all-empty inner arrays still store).
+///
+/// SEAMS (the engine dependencies ride as caller-injected closures —
+/// the B268 save_database-seam precedent; all three live in
+/// UrlbarShared / Gecko beyond the queue's scope):
+/// - `display_host_port` — `new URL(url).URI.displayHostPort`
+///   (Gecko-specific; the `None` leg mirrors BOTH the parse-failure
+///   catch AND the undefined result — indistinguishable, the B268
+///   Option-seam precedent).
+/// - `prepare_url_for_display` — `UrlbarShared.prepareUrlForDisplay`
+///   (host-conducted: getDisplaySpec + the trimURLs pref +
+///   unEscapeURIForUI — UrlbarShared.mjs:904-933); receives the
+///   url value VERBATIM (the non-string leg visible).
+/// - `get_token_matches` — `UrlbarShared.getTokenMatches`
+///   (UrlbarShared.mjs:1496+; the engine token/result types are
+///   OPAQUE to this port — the generic `T`/`H` ride through, the
+///   port only branches on shapes and lengths).
+///
+/// Probe b269_probe.js P1-P22 (25 goldens — Node host-language
+/// reimplementation; NOT original-code runs).
+pub fn payload_and_simple_highlights<'a, T, H>(
+    tokens: Option<&[T]>,
+    payload_info: &[(&'a str, PayloadValue<'a>)],
+    display_host_port: impl Fn(&str) -> Option<String>,
+    prepare_url_for_display: impl Fn(&PayloadValue<'a>) -> String,
+    get_token_matches: impl Fn(&[T], &PayloadValue<'a>, &PayloadValue<'a>) -> Vec<H>,
+) -> PayloadAndSimpleHighlights<'a, H> {
+    let mut payload: Vec<(&'a str, PayloadValue<'a>)> = Vec::new();
+    let mut highlight_types: Vec<(&'a str, PayloadValue<'a>)> = Vec::new();
+
+    // --- 1. the entries leg (:79-95) ---
+    for (name, value_or_values) in payload_info {
+        if let PayloadValue::Arr(items) = value_or_values {
+            // JS: `if (valueOrValues.length)` — the EMPTY-array
+            // guard skips the entry ENTIRELY (no payload key).
+            if let Some(first) = items.first() {
+                set_entry(&mut payload, name, first.clone());
+                // JS: `let highlightType = valueOrValues[1]; if
+                // (highlightType)` — index 1 reads undefined when
+                // absent (falsy — NOT stored); a present TRUTHY type
+                // stamps (string types ride VERBATIM — probe P16).
+                if let Some(highlight_type) = items.get(1) {
+                    if js_truthy(highlight_type) {
+                        set_entry(&mut highlight_types, name, highlight_type.clone());
+                    }
+                }
+            }
+        } else if !matches!(
+            value_or_values,
+            PayloadValue::Null | PayloadValue::Undefined
+        ) {
+            // JS: `valueOrValues != undefined` — the LOOSE equality
+            // skips null AND undefined; the falsy scalars (0 / "" /
+            // false) are KEPT (probe P5).
+            set_entry(&mut payload, name, value_or_values.clone());
+        }
+    }
+
+    // --- 2. the title fallback (:97-108) ---
+    // The && legs short-circuit IN ORDER: falsy title, falsy
+    // fallbackTitle, truthy url, string url.
+    if !js_truthy_opt(get_entry(&payload, "title"))
+        && !js_truthy_opt(get_entry(&payload, "fallbackTitle"))
+        && js_truthy_opt(get_entry(&payload, "url"))
+    {
+        // The typeof leg — the Str pattern IS the `typeof ==
+        // "string"` check (probe P11/P20 the non-string url blocks).
+        if let Some(PayloadValue::Str(url_str)) = get_entry(&payload, "url") {
+            // QUIRK: the stamp runs BEFORE the seam — a parse
+            // failure leaves highlightTypes.title recorded while
+            // payload.title stays UNSET (probe P7).
+            set_entry(
+                &mut highlight_types,
+                "title",
+                PayloadValue::Num(HIGHLIGHT_TYPED as f64),
+            );
+            // JS: try/catch — the seam's None leg mirrors the catch
+            // (title unset; the stamp above REMAINS).
+            if let Some(title) = display_host_port(url_str) {
+                // In-place replace when the key existed falsy
+                // (probe P10/P22), append when absent (probe P6).
+                set_entry(&mut payload, "title", PayloadValue::Str(Cow::Owned(title)));
+            }
+        }
+    }
+
+    // --- 3. the displayUrl leg (:110-113) ---
+    // Truthiness ONLY (no typeof leg — the non-string url runs the
+    // seam verbatim; probes P11/P20). The falsy url (0) skips the
+    // whole leg (probe P21).
+    if let Some(url_value) = get_entry(&payload, "url") {
+        if js_truthy(url_value) {
+            let prepared = prepare_url_for_display(url_value);
+            set_entry(
+                &mut payload,
+                "displayUrl",
+                PayloadValue::Str(Cow::Owned(prepared)),
+            );
+            // QUIRK: `highlightTypes.displayUrl =
+            // highlightTypes.url` — the missing url type copies as
+            // UNDEFINED (the key EXISTS; Object.entries yields it —
+            // probes P6/P7).
+            let url_type = get_entry(&highlight_types, "url").cloned();
+            set_entry(
+                &mut highlight_types,
+                "displayUrl",
+                url_type.unwrap_or(PayloadValue::Undefined),
+            );
+        }
+    }
+
+    // --- 4. the truncation leg (:115-124) ---
+    // The fixed list order VERBATIM; string values cut at 255 (the
+    // JS substring semantics — the chars() divergence recorded
+    // above); absent / non-string keys skip (the typeof guard).
+    for prop in ["displayUrl", "title", "suggestion"] {
+        if let Some(slot) = payload.iter_mut().find(|(k, _)| *k == prop) {
+            let truncated = match &slot.1 {
+                PayloadValue::Str(current) => {
+                    Some(current.chars().take(MAX_TEXT_LENGTH).collect::<String>())
+                }
+                _ => None,
+            };
+            if let Some(text) = truncated {
+                slot.1 = PayloadValue::Str(Cow::Owned(text));
+            }
+        }
+    }
+
+    // --- 5. the token-matching leg (:126-134) ---
+    let mut payload_highlights: Vec<(&'a str, HighlightLeg<H>)> = Vec::new();
+    if let Some(tokens) = tokens {
+        // JS: `Object.entries(highlightTypes)` MATERIALIZES a
+        // snapshot — the clone mirrors it (the iteration order is
+        // the stamp order: entries-leg stamps first, then the
+        // fallback title, then the displayUrl copy — probe P6/P15).
+        let type_entries: Vec<(&'a str, PayloadValue<'a>)> = highlight_types.clone();
+        for (name, highlight_type) in type_entries {
+            // JS: `let value = payload[name];` — the absent read
+            // yields undefined (the `value || ""` leg below).
+            let value = get_entry(&payload, name).cloned();
+            let leg = match &value {
+                // The ternary's array leg — MAP per subval.
+                Some(PayloadValue::Arr(subvals)) => HighlightLeg::Mapped(
+                    subvals
+                        .iter()
+                        .map(|subval| get_token_matches(tokens, subval, &highlight_type))
+                        .collect(),
+                ),
+                // The ternary's else leg — `value || ""`: the falsy
+                // values (absent/undefined/null/0/""/false/NaN)
+                // arrive as the EMPTY STRING (probe P7).
+                _ => {
+                    let seam_value = match &value {
+                        Some(v) if js_truthy(v) => v.clone(),
+                        _ => PayloadValue::Str(Cow::Borrowed("")),
+                    };
+                    HighlightLeg::One(get_token_matches(tokens, &seam_value, &highlight_type))
+                }
+            };
+            // JS: `if (highlights.length)` — the One length counts
+            // the matches; the Mapped length counts the SUBVAL
+            // SLOTS (QUIRK — probe P14b: all-empty inner arrays
+            // still store the entry).
+            let keep = match &leg {
+                HighlightLeg::One(matches) => !matches.is_empty(),
+                HighlightLeg::Mapped(slots) => !slots.is_empty(),
+            };
+            if keep {
+                payload_highlights.push((name, leg));
+            }
+        }
+    }
+
+    PayloadAndSimpleHighlights {
+        payload,
+        payload_highlights,
+    }
+}

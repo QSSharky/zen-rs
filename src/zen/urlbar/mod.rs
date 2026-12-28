@@ -43,9 +43,13 @@ pub use site_data_panel::{
 pub use ub_sidebar_provider::{
     is_active, score, sidebar_provider_type, start_query, SidebarQueryContext, SidebarQueryToken,
 };
-pub use urlbar_close::{handle_urlbar_close, UrlbarCloseInput, UrlbarCloseUpdate};
+pub use urlbar_close::{
+    clear_session_data, handle_urlbar_close, UrlbarCloseInput, UrlbarCloseUpdate, UrlbarSessionData,
+};
 pub use urlbar_providers::{
     add_data_to_lazy, calculate_fuzzy_score, format_value_sync, get_priority, get_view_update,
-    label_for, name, on_search_session_end, register_zen_urlbar_providers, AttrValue,
-    SearchSessionEndDetails, ViewPart, ViewUpdate, ViewUpdatePayload,
+    label_for, name, on_search_session_end, payload_and_simple_highlights,
+    register_zen_urlbar_providers, AttrValue, HighlightLeg, PayloadAndSimpleHighlights,
+    PayloadValue, SearchSessionEndDetails, ViewPart, ViewUpdate, ViewUpdatePayload,
+    HIGHLIGHT_TYPED, MAX_TEXT_LENGTH,
 };

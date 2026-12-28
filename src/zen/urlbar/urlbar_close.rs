@@ -18,7 +18,9 @@
 //! the lastTab/selectedTab guards, the newtab button count, the
 //! `_untrimmedValue` string, the `waitToClear` delay, the
 //! `prevUrlbarLabel` value, the browser-state existence); the
-//! `clearSessionData` (queue Q3125 NOT_STARTED) and `revert` (queue
+//! `clearSessionData` (queue Q3125 — ported in B269 as the
+//! `UrlbarSessionData` carrier + `clear_session_data` fn below; the
+//! recorded-outcome seam stays) and `revert` (queue
 //! Q3126 — its own println-mock row) calls become recorded outcomes.
 //!
 //! isOwner evaluation points: checks 1 and 3 run in the SAME tick and
@@ -256,4 +258,52 @@ pub fn handle_urlbar_close(input: &UrlbarCloseInput) -> UrlbarCloseUpdate {
         browser_state_urlbar_focused_nulled: selected_tab_guard && input.browser_state_exists,
         owner_nulled_in_else: !nested && input.is_owner,
     }
+}
+
+// --- B269 (Q3125): clearSessionData ------------------------------------------
+
+/// Carrier for the `#clearSessionData()` state leg — the controller's
+/// private fields the function TOUCHES (`ZenUrlbarController.mjs:
+/// 182-186`, Q3125). ONLY those two: the rest of the controller state
+/// is host-side (the probe X4 golden pins the boundary — the `other`
+/// field rides outside the carrier and stays untouched).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UrlbarSessionData {
+    /// JS `this.prevUrlbarLabel` — the previous urlbar label; the
+    /// clear assigns `null` (JS null -> Rust `None`). The B348 input
+    /// carried the SAME field as `prev_urlbar_label` (urlbar_close.rs
+    /// input carrier) — the seam and this carrier read one JS field.
+    pub prev_urlbar_label: Option<String>,
+    /// JS `this.lastSearch` — the last search string; the clear
+    /// assigns `""` (-> `String::new()`).
+    pub last_search: String,
+}
+
+/// Clean-room port: `#clearSessionData()`
+/// (`src/zen/urlbar/ZenUrlbarController.mjs:182-186`, Q3125 — size 4,
+/// easy): the controller's unconditional two-assignment session
+/// clear. The B348 port of `handleUrlbarClose` recorded the CALL-SITE
+/// only (the `clear_session_data_called` outcome field + the module
+/// doc's «queue Q3125 NOT_STARTED» note); this block ports the
+/// SEMANTICS the seam points at — the onSwitch arm's first call (the
+/// module-doc fidelity quirk :32-36: the clear NULLS the label field
+/// BEFORE the later label check, so the check can never fire in the
+/// onSwitch arm).
+///
+/// QUIRKS (recorded, NOT fixed):
+/// - the assignments are UNCONDITIONAL — no guard leg; a prior
+///   `Some("")` is overwritten with `None` like any other value
+///   (probe X3);
+/// - `null` assigned over `null` is a no-op observationally (probe
+///   X5) but the port re-assigns anyway (the oracle has no read leg);
+/// - the two fields are the WHOLE scope — everything else on the
+///   JS controller is untouched (probe X4 boundary).
+///
+/// Probe b269_probe.js X1-X5 (Node host-language reimplementation;
+/// NOT original-code runs).
+pub fn clear_session_data(data: &mut UrlbarSessionData) {
+    // JS: this.prevUrlbarLabel = null; — UNCONDITIONAL.
+    data.prev_urlbar_label = None;
+    // JS: this.lastSearch = ""; — UNCONDITIONAL.
+    data.last_search = String::new();
 }

@@ -1022,3 +1022,13 @@ default, допущение явно фиксируется в доках/код
 - Квирк HARNESS: language « shell» (ведущий пробел) — рецидив x25+ за два сегмента B268-цикла; обход: shell-тулза без language-параметра (0 провалов за сегмент).
 - Проба поймала ошибку mental-модели ДО тестов: R5 clamp (7+1 → min(8,5) = 5) — «goldens ДО порта» отработала.
 - Открытых QUESTIONS: 0 — дизайн закрыт прецедентами (B340 номенклатура/i64-схема; B236 truthiness; B340 getter-convention; B338 written-state; B267 carrier-прецедент).
+
+## B269 (2026-12-29): urlbar shaping-пара (payloadAndSimpleHighlights + clearSessionData) — инциденты формы (не вопросы дизайна)
+
+- RED E0432 x2 — оба бина заявлены в ошибках (fail-fast drop-а нет) — 21-е протоколирование; E0106 x1 + E0308 x1 (GREEN) — дефект СКЕЛДА run-хелпера (generic H vs concrete Match-шов: generic-тело с конкретным швом не типизируется) — хелпер не-generic + 24 редундантных турбофиша ::<Match> сняты на вызовах — assertions/expected values НЕ тронуты (семья B267 E0593 / B268 E0308).
+- quick ПЕРВЫЙ прогон FAILS=2: fmt (присоединённый код не форматирован — cargo fmt применён) + clippy unnecessary_map_or x1 (urlbar_providers.rs:673 map_or(false, js_truthy) → is_some_and) — исправлено; бейслайн БЕЗ изменения (не raise). ЗЕРКАЛО B268: B268 «!is_some_and» → «is_none_or» (nonminimal_bool), B269 «map_or(false)» → «is_some_and» — противоположные направления одного семейства.
+- Проба поймала Mapped-shape квирк ДО тестов (P14b: Mapped length считает SUBVAL-слоты — все-пустые внутренние массивы сохраняются) — «goldens ДО порта» отработала ВТОРОЙ батч подряд (B268 R5 clamp).
+- ТРИАЖ: ZenZapDissolve main/markup — GLSL-шейдеры в пуле скана size≤20 — body-read отклонил (не JS-логика) — семейная заметка для будущих сканов (шейдерные файлы не исключены из пула автоматом).
+- Харнесс: обрезка shell-вывода ~4-6 КБ («Cut, stored whole») — обход read/targeted-grep; grep «слой 5» захлебнулся 40 КБ (GOAL line-5 — giant-line со всей историей маркеров) — обход точечный grep -o; git grep без pathspec-фильтра выкатил 1.2 МБ (git show HEAD --) — урок: git grep ВСЕГДА с -- pathspec. Квирк языка « shell» — 0 рецидивов за сегмент (shell-тулза без language / чистый language:"shell").
+- Очередь одиночек (будущие батчи): serialize Q1884 / toggle Q0979 / invalidate Q2949 / mergeZenTokens Q3043 — все ЧИСТЫЕ но ОДИНОЧКИЕ (§1 pair-minimum — default-решение: модульная пара urlbar; запись в DECISIONS).
+- Открытых QUESTIONS: 0 — дизайн закрыт прецедентами (B268 save_database-шов x3 engine-шов: displayHostPort/prepareUrlForDisplay/getTokenMatches; PROVIDER_TYPE_PROFILE i64-константа; AttrValue carrier; B236 truthiness; chars()-vs-UTF-16 truncation — языковой квирк записан, goldens ASCII).
