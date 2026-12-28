@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1635</span> <span class="badge pending">NOT_STARTED 1198</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1637</span> <span class="badge pending">NOT_STARTED 1196</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2744,7 +2744,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q3078</td><td>handleEvent</td><td><span class="badge done">DONE</span></td><td>zen/urlbar:895</td><td>895</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3079</td><td>maybeShowFeatureCallout</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:910</td><td>910</td><td>complex</td><td>-</td></tr>
 <tr><td>Q3080</td><td>checkEmptyTab</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:919</td><td>919</td><td>medium</td><td>-</td></tr>
-<tr><td>Q3081</td><td>payloadAndSimpleHighlights</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:77</td><td>77</td><td>medium</td><td>-</td></tr>
+<tr><td>Q3081</td><td>payloadAndSimpleHighlights</td><td><span class="badge done">DONE</span></td><td>zen/urlbar:77</td><td>77</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3082</td><td>name</td><td><span class="badge done">DONE</span></td><td>zen/urlbar:143</td><td>143</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3083</td><td>type</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:150</td><td>150</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3084</td><td>isActive</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:161</td><td>161</td><td>easy</td><td>-</td></tr>
@@ -2788,7 +2788,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q3122</td><td>isOwner</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:70</td><td>70</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3123</td><td>handleNewTab</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:85</td><td>85</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3124</td><td>matchesCloseToken</td><td><span class="badge done">DONE</span></td><td>zen/urlbar:175</td><td>175</td><td>easy</td><td>-</td></tr>
-<tr><td>Q3125</td><td>clearSessionData</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:182</td><td>182</td><td>easy</td><td>-</td></tr>
+<tr><td>Q3125</td><td>clearSessionData</td><td><span class="badge done">DONE</span></td><td>zen/urlbar:182</td><td>182</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3126</td><td>revert</td><td><span class="badge done">DONE</span></td><td>zen/urlbar:191</td><td>191</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3127</td><td>handleUrlbarClose</td><td><span class="badge done">DONE</span></td><td>zen/urlbar:208</td><td>208</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3128</td><td>onUrlbarOpen</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:304</td><td>304</td><td>medium</td><td>-</td></tr>
