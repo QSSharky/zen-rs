@@ -379,3 +379,86 @@ pub fn options(
         ]),
     ]
 }
+
+// --- B270: the SATURATION PAIR part 2 (Q1884 —
+//     GithubLiveFolder serialize; the tail block joins the
+//     family file — the build_search_options B394 / options
+//     B398 precedent). NON-FLAT export: the canonical name
+//     COLLIDES with the DONE rss_provider `serialize` (Q1898)
+//     at the zen::live_folders glob level (the B355/B398/B401
+//     pattern) — access via `github_provider::serialize`.
+
+/// Clean-room port: the GithubLiveFolder state materializer for
+/// persistence (`serialize`,
+/// `src/zen/live-folders/providers/GithubLiveFolder.sys.mjs:425-437`,
+/// Q1884 — size 12, easy): the nested spread
+/// `{...state, repos: Array.from(state.repos), options:
+/// {...state.options, repoExcludes: Array.from(state.options.repoExcludes)}}`
+/// wrapped in the single-key `{state}` object (probe S7).
+/// Carrier domain (B394 precedent): the spread legs ride
+/// host-extract ordered pair lists; the two Set legs ride
+/// `&[String]` (the Set semantics — INSERTION order — ride
+/// host-side, B394 RECORD; the Vec order IS the meaningful
+/// order, probe S2). The serde_json::Map is the default
+/// BTreeMap (NO preserve_order — B398 precedent): the OUTPUT
+/// key order is ALPHABETIC, the JS insertion order is NOT
+/// observable (JSON objects are unordered by spec — the
+/// meaningful order is the ARRAY order). QUIRKS (recorded, NOT
+/// mirrored): the JS shallow-spread SHARES nested non-options
+/// objects (SHARED-REF aliasing — the owned Value carrier
+/// CLONES; recorded divergence, probe S8); `Array.from(undefined)`
+/// throws a TypeError when repoExcludes is ABSENT — the Rust
+/// carrier has NO absent-Set (the slice is always present; the
+/// TypeError leg is HOST-conducted; probe S5); the in-place
+/// key position (an existing key keeps its ORIGINAL position —
+/// probe S3) is NOT observable through the BTreeMap carrier.
+/// Probe b270_probe.js S1-S9 (Node host-language
+/// reimplementation; NOT original-code runs).
+pub fn serialize(
+    fields: &[(&str, Value)],
+    repos: &[String],
+    options_fields: &[(&str, Value)],
+    repo_excludes: &[String],
+) -> Value {
+    // JS :427-428 — the state spread leg (`...state`).
+    let mut state = Map::new();
+    for (key, value) in fields {
+        state.insert((*key).to_string(), value.clone());
+    }
+    // JS :429 — repos: Array.from(state.repos) — the SET leg
+    //     (the insertion order rides the slice — probe S2); the
+    //     assignment REPLACES an existing key IN PLACE (the
+    //     position differential is NOT observable through the
+    //     BTreeMap carrier — probe S3).
+    state.insert(
+        "repos".to_string(),
+        Value::Array(
+            repos
+                .iter()
+                .map(|repo| Value::String(repo.clone()))
+                .collect(),
+        ),
+    );
+    // JS :430-433 — the options spread + the nested
+    //     repoExcludes SET materialization (the same in-place
+    //     replacement — probe S3 placeholder leg).
+    let mut options = Map::new();
+    for (key, value) in options_fields {
+        options.insert((*key).to_string(), value.clone());
+    }
+    options.insert(
+        "repoExcludes".to_string(),
+        Value::Array(
+            repo_excludes
+                .iter()
+                .map(|repo| Value::String(repo.clone()))
+                .collect(),
+        ),
+    );
+    state.insert("options".to_string(), Value::Object(options));
+    // JS :426 + :435 — the single-key {state} wrapper (probe
+    //     S7 — obj.len() == 1).
+    let mut root = Map::new();
+    root.insert("state".to_string(), Value::Object(state));
+    Value::Object(root)
+}
